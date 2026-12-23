@@ -1,0 +1,10 @@
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

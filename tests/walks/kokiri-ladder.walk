@@ -1,0 +1,15 @@
+# Kokiri Forest's ladder (spot04: wall type 2 poly 786/787 at x -29, z 1004, y -80..115; its top edge is wall type 3 poly 784/785 at z 1008, y 100..120):
+# from the river channel floor (y -80) up the ladder onto the ledge at y 100, back to the edge, and down again by the ladder's top start (climb_startB).
+# The N64 does the same: n64/ladder.pilot (grab at VI frame 40580, out at 40790) and n64/ladder-down.pilot (the descent from 40990).
+scene spot04
+start -29 -80 940 0
+wait 20
+goto -29 975 r 8 label to the foot of the ladder
+hold 128 0 until py ge 99 timeout 150 label up the ladder
+wait 30
+goto -29 1060 r 15 label onto the ledge
+wait 20
+goto -29 1035 r 8 label back to the edge
+goto -29 1000 r 5 cap 30 label over the edge: the top start turns him round
+hold 128 255 until ram OOT_PLAYER_HEALTH+8 eq 0 timeout 250 host 110 label down the ladder, until he stands at the foot
+wait 40

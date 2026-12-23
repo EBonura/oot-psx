@@ -1,0 +1,59 @@
+# Hyrule Field (spot00, scene 0x51): the first scene added through the scene manifest alone (scenes/scenes.toml, no scene code).
+# A build with the `fieldtest` feature (test-only) and `skipfront,skipprologue` so the route starts in Kokiri: as soon as Kokiri
+# gameplay is live the hook sends Link through the Field's first entrance (ENTR_HYRULE_FIELD_0, 0x0CD, the real scene load: fade,
+# teardown of Kokiri's code, the Field bundle from its manifest chunks, the forest kit, the Field's own actor list). The Field
+# then runs for 400 ticks with nobody at the pad. What it shows:
+#  * the scene id word is 0x51 (81) and the load raised no error;
+#  * the Overworld collision table holds all 1,579 polys of the Field's collision (0 would mean every query runs through the vertex tests);
+#  * the music state is the stand-in (the Kokiri theme: no Field bank is cooked yet) and the stack stayed inside the reserve.
+# Build: OOT_FEATURES=skipfront,skipprologue,fieldtest,gatelock,gateseed tools/qualified/build-disc.sh (docs/gate-lock-journeys.md).
+name = "oot-field-enter"
+title = "Hyrule Field: entered through the manifest alone"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook starts the scene exit as soon as Kokiri gameplay is live; the scene id word switches to Hyrule Field (0x51)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 81 }
+timeout = 4000
+
+[[step]]
+label = "the Field runs on its own for 400 ticks"
+wait = 400
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 81
+note = "still in Hyrule Field"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the scene load raised no error"
+
+[[step]]
+label = "the collision cache and the stack"
+checkpoint = "field-cache-stack"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 1579
+note = "the Overworld scene table holds the collision boxes of all 1,579 polys of the Field"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

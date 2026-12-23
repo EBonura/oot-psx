@@ -1,0 +1,115 @@
+# Original-source review: source, full-byte FNV64, classification, stable game IDs, game name, rationale.
+# These classify original candidates only. Port evidence remains in evidence.tsv.
+# original-source-tree-fnv64=fecee057642783af
+src/overlays/actors/ovl_En_Bom_Bowl_Man/z_en_bom_bowl_man.c	fd8ae23bafa8ef0c	game	minigame:En_Bom_Bowl_Man	Bombchu Bowling	Bombchu bowling host and prize selection; minigame:En_Bom_Bowl_Man.
+src/overlays/actors/ovl_En_Bom_Bowl_Pit/z_en_bom_bowl_pit.c	b0915a826282fd6b	participant	minigame:En_Bom_Bowl_Man	-	Bowling pit resolves target hits and prize delivery for the bowling host; same game.
+src/overlays/actors/ovl_En_Changer/z_en_changer.c	432e8f0fded819c0	participant	minigame:En_Takara_Man	-	Chest-game room chest generation and prize delivery; minigame:En_Takara_Man.
+src/overlays/actors/ovl_En_Diving_Game/z_en_diving_game.c	b61b49191fb69603	game	minigame:En_Diving_Game	Diving Game	Diving host starts countdown and checks collected rupees before awarding scale; minigame:En_Diving_Game.
+src/overlays/actors/ovl_En_Dnt_Demo/z_en_dnt_demo.c	e70e43609ea7ed4b	game	minigame:En_Dnt_Demo	Forest Stage Mask Judging	Forest stage controller judges equipped masks and dispatches scrub reactions; minigame:En_Dnt_Demo.
+src/overlays/actors/ovl_En_Dnt_Jiji/z_en_dnt_jiji.c	292dd3c35fcb8461	participant	minigame:En_Dnt_Demo	-	Forest-stage elder responds to stage results and offers upgrades; same mask-judging game.
+src/overlays/actors/ovl_En_Dnt_Nomal/z_en_dnt_nomal.c	bf0bf3b8cdb0c44e	game	minigame:En_Dnt_Nomal	Forest Target Game	Target hitCounter threshold three dispatches bullet-bag prize; also forest-stage participant; minigame:En_Dnt_Nomal.
+src/overlays/actors/ovl_En_Ex_Item/z_en_ex_item.c	08a8abd38eced5ce	participant	minigame:En_Bom_Bowl_Man,minigame:En_Takara_Man,minigame:En_Dnt_Nomal	-	Shared bowling, chest-game and forest-target reward presentation; does not create another game.
+src/overlays/actors/ovl_En_Fr/z_en_fr.c	eab69cfe2e3c4267	game	minigame:En_Fr	Frog Songs and Bug-catching	Frog song and bug-catching game controller; minigame:En_Fr.
+src/overlays/actors/ovl_En_Ge1/z_en_ge1.c	6339b7c2aca067d0	game	minigame:En_Ge1	Horseback Archery	Gerudo horseback archery host; minigame:En_Ge1.
+src/overlays/actors/ovl_En_Horse/z_en_horse.c	4f1808ba8961e4b4	participant	minigame:En_In,minigame:En_Ge1,minigame:En_Ma3	-	Race horse movement and archery/ranch result-dependent behavior; game controllers are separate.
+src/overlays/actors/ovl_En_Horse_Game_Check/z_en_horse_game_check.c	da2953edeffb6843	participant	minigame:En_In,minigame:En_Ge1,minigame:En_Ma3	-	Shared Ingo race, Gerudo archery and Malon obstacle-race controller; the three hosts identify their games.
+src/overlays/actors/ovl_En_In/z_en_in.c	db0dd045f5d6b099	game	minigame:En_In	Ranch Horse Race	Ingo ranch race host; minigame:En_In.
+src/overlays/actors/ovl_En_Ma3/z_en_ma3.c	283e49445b7b05e2	game	minigame:En_Ma3	Malon Ranch Obstacle Race	Malon obstacle race HIGH_SCORE(HS_HORSE_RACE) reward and timer result; minigame:En_Ma3.
+src/overlays/actors/ovl_En_Mm2/z_en_mm2.c	b757265f7309fbf2	game	minigame:En_Mm2	Running Man Marathon	Running-man marathon contest host; minigame:En_Mm2.
+src/overlays/actors/ovl_En_Niw_Lady/z_en_niw_lady.c	d1e93fd9761b21a6	game	minigame:En_Niw_Lady	Cucco Collection	Cucco collection count and bottle reward; minigame:En_Niw_Lady.
+src/overlays/actors/ovl_En_Po_Relay/z_en_po_relay.c	0d0772136651956e	game	minigame:En_Po_Relay	Dampe Grave Race	Dampe timed grave race controller; minigame:En_Po_Relay.
+src/overlays/actors/ovl_En_Skj/z_en_skj.c	39e48f85f54c3199	game	minigame:En_Skj	Lost Woods Ocarina Memory Game	Two Skull Kids and stump control ocarina memory rounds; minigame:En_Skj. En_Skb is Stalchild and is excluded.
+src/overlays/actors/ovl_En_Syateki_Man/z_en_syateki_man.c	adf8e9c3208c6a58	game	minigame:En_Syateki_Itm	Shooting Gallery	Shooting gallery host pays prize for En_Syateki_Itm target controller; same game.
+src/overlays/actors/ovl_En_Ta/z_en_ta.c	3ac33cdf7aff1b79	game	minigame:En_Ta	Talon Super Cucco Game	Talon super-cucco timed selection and bottle reward; minigame:En_Ta.
+src/overlays/actors/ovl_En_Takara_Man/z_en_takara_man.c	fb733464e8f29355	game	minigame:En_Takara_Man	Treasure Chest Game	Treasure chest-game host; minigame:En_Takara_Man.
+src/overlays/actors/ovl_Fishing/z_fishing.c	c9587d30d79b9854	game	minigame:Fishing	Fishing	Fishing game controller, fish weight and prize rules; minigame:Fishing.
+src/overlays/actors/ovl_En_Box/z_en_box.c	f23346943ed55169	non_game	-	-	Chest Actor_OfferGetItemNearby delivers normal chest contents; no contest controller.
+src/overlays/actors/ovl_En_Cow/z_en_cow.c	5e5f724d69b280c7	non_game	-	-	Epona-song milk offer is an item interaction; no score or contest result.
+src/overlays/actors/ovl_En_Dns/z_en_dns.c	486b7fb4478a15de	non_game	-	-	Business scrub sells inventory/upgrades through dnsItemEntry; item trade, no game controller.
+src/overlays/actors/ovl_En_Ds/z_en_ds.c	a91c93be3c732093	non_game	-	-	Odd-potion trade and blue-potion purchase offers; trading quest/shop, no contest.
+src/overlays/actors/ovl_En_Du/z_en_du.c	59e7eb982c893c8e	non_game	-	-	Darunia offers Goron bracelet after quest song; story reward, no contest.
+src/overlays/actors/ovl_En_Ossan/z_en_ossan.c	27a5fe7188b7b947	non_game	-	-	Shop shelf cursorIndex item transaction; shop delivery, no contest.
+src/overlays/actors/ovl_En_Sth/z_en_sth.c	cef0d127fd34cce0	non_game	-	-	Skulltula family token-threshold reward offers; collection quest, no timed game.
+src/overlays/actors/ovl_Item_B_Heart/z_item_b_heart.c	7794b15317c16675	non_game	-	-	Boss heart-container pickup; no contest controller.
+src/overlays/actors/ovl_Item_Ocarina/z_item_ocarina.c	d9cb3f6d6e7efb98	non_game	-	-	Ocarina of Time pickup and story cutscene reward; no minigame.
+src/overlays/actors/ovl_Item_Shield/z_item_shield.c	20042b2fb18f6b6d	non_game	-	-	Deku shield pickup; no minigame controller.
+src/overlays/actors/ovl_Obj_Roomtimer/z_obj_roomtimer.c	05061254036542fc	non_game	-	-	Dungeon room enemy-clear countdown starts Interface_SetTimer and stops on clear; timed challenge, no separate contest host.
+src/overlays/actors/ovl_En_Tk/z_en_tk.c	431da498cf7400be	game	minigame:En_Tk	Dampe Gravedigging Tour	Lines389,593-662: ten-rupee fee starts dig animation; valid digging spots and weighted currentReward dispatch collectible prize at632.
+src/overlays/actors/ovl_En_It/z_en_it.c	249bb16b4b124fac	participant	minigame:En_Tk	-	Lines62-82: static digging spot cylinder participates in Dampe tour; no independent reward or game state.
+src/overlays/actors/ovl_Bg_Bom_Guard/z_bg_bom_guard.c	467fd1249ccfef63	participant	minigame:En_Bom_Bowl_Man	-	Bowling alley wall geometry; original minigame description and collision controller belong to bowling host.
+src/overlays/actors/ovl_Bg_Relay_Objects/z_bg_relay_objects.c	db563ca0484aff91	participant	minigame:En_Po_Relay	-	Line170 freezes race timer when windmill route finishes; same Dampe grave race.
+src/overlays/actors/ovl_En_Wall_Tubo/z_en_wall_tubo.c	5e45b2e76784d2ca	participant	minigame:En_Bom_Bowl_Man	-	Bowling bullseye/pit controller; one target mechanism within existing bowling game.
+src/overlays/actors/ovl_Bg_Po_Event/z_bg_po_event.c	94e7b8b35d5b2ecb	non_game	-	-	Lines335,361 start/stop Forest Temple Poe block puzzle timer; dungeon puzzle, no contest host or separate game reward.
+src/overlays/actors/ovl_Demo_Ec/z_demo_ec.c	3aad32eeb14ccba4	non_game	-	-	Line1100 reads fishing stolen-hat score to select credits rendering; no playable fishing controller.
+src/overlays/actors/ovl_En_Ani/z_en_ani.c	cb06830128128eda	non_game	-	-	Lines140,148 offer roof-guy heart piece after talk; story/exploration reward, no score or contest.
+src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.c	281a003ea1612bcc	non_game	-	-	Line1038 offers enemy stick loot; enemy destruction pickup, no contest.
+src/overlays/actors/ovl_En_Fish/z_en_fish.c	ca1657d80eb99cb9	non_game	-	-	Line731 GI_MAX bottle-capture interaction for ordinary fish; fishing contest is separate Fishing overlay.
+src/overlays/actors/ovl_En_Ge2/z_en_ge2.c	f55ffcb0f121e956	non_game	-	-	Lines468,477 offer membership card after Gerudo story progress; story reward.
+src/overlays/actors/ovl_En_Ge3/z_en_ge3.c	c0e1743795a69772	non_game	-	-	Lines156,165 Gerudo membership-card offer; story reward, no contest.
+src/overlays/actors/ovl_En_Gm/z_en_gm.c	b70ff3480d7a6251	non_game	-	-	Lines261,278 Medi-Goron giant-knife sale; shop transaction.
+src/overlays/actors/ovl_En_Hs/z_en_hs.c	f164b969f6dd900f	non_game	-	-	Lines140,169 start odd-mushroom expiration timer and offer trade item; timed adult trading quest.
+src/overlays/actors/ovl_En_Ice_Hono/z_en_ice_hono.c	b67f04c088c87dca	non_game	-	-	Line233 GI_MAX bottle-capture interaction for blue fire; collectible, no contest.
+src/overlays/actors/ovl_En_Insect/z_en_insect.c	4d57997d8059452f	non_game	-	-	Line800 GI_MAX bottle-capture interaction for bugs; collectible, no contest.
+src/overlays/actors/ovl_En_Ishi/z_en_ishi.c	6f94e44d33ae580b	non_game	-	-	Lines391,393 GI_NONE handles carrying rocks; interaction, no contest.
+src/overlays/actors/ovl_En_Js/z_en_js.c	43ecb23781142cf1	non_game	-	-	Line140 carpet salesman Bombchu sale; shop transaction.
+src/overlays/actors/ovl_En_Karebaba/z_en_karebaba.c	afff93b1f026aae2	non_game	-	-	Line377 enemy stick loot offer; no contest controller.
+src/overlays/actors/ovl_En_Ko/z_en_ko.c	4c06e3ba58c79927	non_game	-	-	Line1261 Fado offers poachers saw in adult trading quest; item trade.
+src/overlays/actors/ovl_En_Kz/z_en_kz.c	adcadacdeb17f145	non_game	-	-	Lines515,527 offer trade item and timed frog delivery; timed adult trading quest.
+src/overlays/actors/ovl_En_Ma1/z_en_ma1.c	9ed5900620fbc0fa	non_game	-	-	Line334 child Malon offers Weird Egg story item; no contest.
+src/overlays/actors/ovl_En_Ms/z_en_ms.c	8b1d3cda5720bcc8	non_game	-	-	Lines147,164 magic-bean sale offers; shop transaction.
+src/overlays/actors/ovl_En_Toryo/z_en_toryo.c	0762f7e69e0d754d	non_game	-	-	Line325 carpenter offers broken Goron sword; adult trading quest.
+src/overlays/actors/ovl_En_Zl1/z_en_zl1.c	a33aa2dda630141e	non_game	-	-	Lines543,558 Zelda letter offer follows story conversation; no contest.
+src/overlays/actors/ovl_En_Zl3/z_en_zl3.c	b4b1c8124875f79d	non_game	-	-	Lines2589,2633 start timed castle-collapse story escape; no minigame host or contest prize.
+src/overlays/actors/ovl_En_Zl4/z_en_zl4.c	26067aa14c35c0c3	non_game	-	-	Lines1134,1145 Zelda letter story reward; no contest.
+src/overlays/actors/ovl_Item_Etcetera/z_item_etcetera.c	d0418185d38b3a35	non_game	-	-	Lines170,183 collectible getItemId pickup; reward mechanism, no game controller.
+src/overlays/actors/ovl_Obj_Tsubo/z_obj_tsubo.c	abbd70979e68e4ef	non_game	-	-	Line285 GI_NONE carrying-pot interaction; no contest.
+src/overlays/actors/ovl_En_Mk/z_en_mk.c	2afbbc12ead0c999	game	minigame:En_Mk	Lakeside Laboratory Diving Challenge	Lines242,328-346 track deepest dive and threshold8; lines210-217 offer heart piece and ITEMGETINF_10. Trade timer106 is separate story behavior.
+src/overlays/actors/ovl_Bg_Spot18_Basket/z_bg_spot18_basket.c	79a789d74da7d2ab	game	minigame:Bg_Spot18_Basket	Goron City Spinning Vase Challenge	Line241 bomb collision starts stopping; lines322-326 select prize face; lines383-440 dispatch repeat rupees or first heart piece with collectible flag.
+src/overlays/actors/ovl_Bg_Haka_Tubo/z_bg_haka_tubo.c	05c5437b32d0725e	non_game	-	-	Lines180,217 destroyed Shadow Temple skull jar drops; dungeon object puzzle, no contest controller.
+src/overlays/actors/ovl_Bg_Jya_Ironobj/z_bg_jya_ironobj.c	1bc55974afd608ae	non_game	-	-	Line275 destructible Iron Knuckle object heart drop; no game state or prize selection.
+src/overlays/actors/ovl_Boss_Sst/z_boss_sst.c	a9a04796414f136c	non_game	-	-	Lines1744,1858,2576 Bongo Bongo battle drops; boss battle, no separate minigame.
+src/overlays/actors/ovl_Demo_Gj/z_demo_gj.c	4f53f8d9cec1dbc8	non_game	-	-	Line181 Ganon battle rubble collectible drop; boss environment object, no contest.
+src/overlays/actors/ovl_En_Crow/z_en_crow.c	1616ea27bbda7540	non_game	-	-	Line374 defeated crow red-rupee loot; ordinary enemy death reward.
+src/overlays/actors/ovl_En_GeldB/z_en_geldb.c	8e932921a722c041	non_game	-	-	Line1409 defeated Gerudo fighter drops carpenter-cell small key; story combat reward.
+src/overlays/actors/ovl_En_Kusa/z_en_kusa.c	a862066c975a1668	non_game	-	-	Lines154,156 cut bush seed/heart drops; ordinary object loot.
+src/overlays/actors/ovl_En_Ny/z_en_ny.c	41147b3f29b61d64	non_game	-	-	Line462 defeated spike enemy arrow loot; enemy combat, no contest.
+src/overlays/actors/ovl_En_Po_Sisters/z_en_po_sisters.c	9abdceed55945d15	non_game	-	-	Line1167 Forest Temple Poe sister arrow drop; dungeon boss behavior, no contest.
+src/overlays/actors/ovl_En_Poh/z_en_poh.c	2a52eaa1ab748748	non_game	-	-	Line231 graveyard Poe blue-rupee drop; enemy combat, no game controller.
+src/overlays/actors/ovl_En_Rr/z_en_rr.c	b43334024c610da6	non_game	-	-	Lines702-731 Like Like returns swallowed equipment and drops ordinary loot; enemy combat, no contest.
+src/overlays/actors/ovl_En_Sb/z_en_sb.c	552e7706957675c1	non_game	-	-	Line476 defeated Shellblade arrow drop; ordinary enemy loot.
+src/overlays/actors/ovl_En_Skb/z_en_skb.c	f27416977065e898	non_game	-	-	Lines448-452 Stalchild rupee death drops; unrelated to Skull Kid ocarina memory game.
+src/overlays/actors/ovl_En_Tubo_Trap/z_en_tubo_trap.c	60ac054b8089b088	non_game	-	-	Line91 flying-pot enemy drops collectible by actor parameter; no game controller.
+src/overlays/actors/ovl_Obj_Comb/z_obj_comb.c	103487780ad24e77	non_game	-	-	Line156 broken beehive collectible drop; ordinary destructible-object loot.
+src/overlays/actors/ovl_Obj_Kibako/z_obj_kibako.c	1ca76e01dedb3706	non_game	-	-	Line83 small wooden-box contents and collectible flag; breakable-object loot.
+src/overlays/actors/ovl_Obj_Kibako2/z_obj_kibako2.c	911084c99155ed4d	non_game	-	-	Line124 large crate contents and collectible flag; breakable-object loot.
+src/overlays/actors/ovl_En_Cs/z_en_cs.c	9643e5012db4640b	non_game	-	-	Lines199-206 Skull Mask sale marks ITEMGETINF_3A and pays30; mask trading quest.
+src/overlays/actors/ovl_En_Elf/z_en_elf.c	3109775aae3994ae	non_game	-	-	Line688 GI_MAX fairy capture; lines1449-1456 diagnostic score display reads HS_HBA, not game logic.
+src/overlays/actors/ovl_En_Ex_Ruppy/z_en_ex_ruppy.c	ac26007ce1e48d62	participant	minigame:En_Diving_Game	-	Lines301-303 rupee pickup increments divingGame grabbedRupees; shared diving-game collectible, not forest target host.
+src/overlays/actors/ovl_En_Fu/z_en_fu.c	cc76576d9549af89	non_game	-	-	Lines169-198 Song of Storms story teaching/checking and windmill reaction; no independent scored contest.
+src/overlays/actors/ovl_En_Gb/z_en_gb.c	2508ba50f5fea04c	non_game	-	-	Lines339-381 exchange bottled Poes, accumulate collection points and give bottle at1000; collection/trading quest, no separate contest controller.
+src/overlays/actors/ovl_En_GirlA/z_en_girla.c	ab97f8b06042b0f2	non_game	-	-	Lines732-902 purchase-price deductions for shop shelf items; shop inventory helper.
+src/overlays/actors/ovl_En_Gs/z_en_gs.c	671add8079332e3c	non_game	-	-	Lines173-187 Gossip Stone song interaction; hint/fairy trigger, no contest result.
+src/overlays/actors/ovl_En_Hy/z_en_hy.c	5f27fdd092c92b92	non_game	-	-	Lines1318-1342 lost-dog return reward and INFTABLE_191; collection side quest, no scored/timed contest controller.
+src/overlays/actors/ovl_En_Kakasi/z_en_kakasi.c	a8ccf5013bd997bd	non_game	-	-	Lines254-293 Pierre records/plays custom long song; song customization, no score or prize contest.
+src/overlays/actors/ovl_En_Kakasi2/z_en_kakasi2.c	f903bf572dd422bd	non_game	-	-	Lines157-163 Scarecrow song spawn enables traversal; song-triggered actor appearance, no contest.
+src/overlays/actors/ovl_En_Kakasi3/z_en_kakasi3.c	f2d2f2f4bcd5974a	non_game	-	-	Lines295-416 Bonooru records/checks custom Scarecrow song; song customization and later progression, no scored contest.
+src/overlays/actors/ovl_En_Ma2/z_en_ma2.c	779713a2b0f8e1cd	non_game	-	-	Lines314-322 pre-Epona adult Malon song response; actual obstacle race belongs to En_Ma3.
+src/overlays/actors/ovl_En_Md/z_en_md.c	402e6a980facb7cd	non_game	-	-	Lines814-823 Mido checks Saria song to allow story traversal; no contest.
+src/overlays/actors/ovl_En_Niw/z_en_niw.c	96991031169ea3d9	participant	minigame:En_Niw_Lady,minigame:En_Ta	-	Line494 GI_NONE handles cucco carry; shared cucco actor participates in collection and Talon selection but is not a new game.
+src/overlays/actors/ovl_En_Syateki_Itm/z_en_syateki_itm.c	2bfbb25328463f07	participant	minigame:En_Syateki_Itm	-	Lines180,286 shootingGalleryStatus coordinates target controller with shooting-gallery host; same stable game ID.
+src/overlays/actors/ovl_Bg_Dy_Yoseizo/z_bg_dy_yoseizo.c	0dcc96796843f675	non_game	-	-	Lines223-256 Great Fairy story song/reward interaction; no contest controller.
+src/overlays/actors/ovl_En_G_Switch/z_en_g_switch.c	7f1027df6a9827b5	participant	minigame:En_Syateki_Itm,minigame:En_Ge1	-	Line263 silver-rupee collection; overlay also implements shooting-gallery target and horseback-archery pot roles. Shared targets and dungeon puzzle objects, no new host game.
+src/overlays/actors/ovl_En_Go/z_en_go.c	acca2ebe2575d02a	non_game	-	-	Lines244,995 Goron quest tunic/trade reward offers; no scored contest controller.
+src/overlays/actors/ovl_En_Go2/z_en_go2.c	069d8ac8fe87a03c	non_game	-	-	Lines291,1820 Goron story/trading getItemId offer; no independent game controller.
+src/overlays/actors/ovl_En_Heishi2/z_en_heishi2.c	e544c1924c164ce9	non_game	-	-	Lines255,535,590 guard gate fee and mask-trade payment; story/trading transaction.
+src/overlays/actors/ovl_En_Kanban/z_en_kanban.c	85f2ce3e7c0cb6f0	non_game	-	-	Lines749-758 Zelda Lullaby repairs cut sign; object song effect, no score or contest.
+src/overlays/actors/ovl_En_Mm/z_en_mm.c	7a04b9f0c3f8ae7d	non_game	-	-	Line255 child running-man Bunny Hood payment; marathon host is separate adult En_Mm2.
+src/overlays/actors/ovl_En_Okarina_Tag/z_en_okarina_tag.c	39803f2d6a3af548	non_game	-	-	Lines66-68 parameterized song/switch trigger; lines217-228 select Lullaby, Storms or Time checks for story/puzzles. No contest score/reward controller.
+src/overlays/actors/ovl_En_Wonder_Item/z_en_wonder_item.c	1408a6a0570e30d7	non_game	-	-	Lines80-357 parameterized secret item-drop triggers and switch conditions; generic puzzle/reward mechanism, not a separate minigame controller.
+src/overlays/actors/ovl_Obj_Bean/z_obj_bean.c	bb1080b6ded0382c	non_game	-	-	Line722 bean-spot flexible collectible drop; planting/traversal object, no contest.
+src/overlays/actors/ovl_Obj_Timeblock/z_obj_timeblock.c	e8e78d005ac6f384	non_game	-	-	Line201 Song of Time block response; puzzle/traversal object, no game result.
+src/overlays/actors/ovl_Obj_Warp2block/z_obj_warp2block.c	2ce7cc3ba98493bc	non_game	-	-	Line188 Song of Time block response; puzzle/traversal object, no contest.
+src/overlays/actors/ovl_Oceff_Spot/z_oceff_spot.c	e2ae48304446e4d6	non_game	-	-	Lines117,124 Suns Song visual effect and message-mode reset; effect actor, no contest.
+src/overlays/actors/ovl_Shot_Sun/z_shot_sun.c	a7981b526469d277	non_game	-	-	Lines162,197 sun/song secret and fairy/magic reward trigger; story/exploration secret, no contest controller.
+src/overlays/actors/ovl_player_actor/z_player.c	8cfc9c16e4ccabd4	participant	minigame:En_Syateki_Itm,minigame:En_Ge1,minigame:En_Diving_Game	-	Lines2757-3121 shooting-gallery controls and timer interaction; shared player runtime participates in existing games, ocarina and ordinary pickups; does not define another contest host.
+src/overlays/actors/ovl_En_Syateki_Niw/z_en_syateki_niw.c	d557e2428f89eb93	participant	minigame:En_Bom_Bowl_Man	-	Lines91-98 select mode by actor params; observed retail placement spot01_room_0/header0xfc0/actor14@0x10f4 has params1. Bowling host z_en_bom_bowl_man.c85-88 also spawns SYATEKI_MINIGAME_ALLEY. Header enum73-76 distinguishes unused archery mode0 from alley mode1; no separate retail game is established by that unused branch.

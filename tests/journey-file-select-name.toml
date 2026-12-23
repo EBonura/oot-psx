@@ -1,0 +1,562 @@
+# The file select's name entry and file confirmation (z_file_nameset.c, z_file_choose.c select mode) on a card with no file:
+# A on File 1 opens the control card. Confirm Classic to open the keyboard, "Link" is typed, END makes the file, the main menu shows its name box, A opens
+# "Open this file?" with the file's hearts, Quit goes back, A again and Yes starts the game. Closed-loop on
+# OOT_FILE_SELECT_MODE (game/src/menu.rs; byte 0 mode, 1 keyboard cell, 2 name length, 3 button). The same moves as
+# tests/prelude-new-game-file1.toml, with checkpoints between them. Gate build; front end and the start of the prologue.
+name = "oot-file-select-name"
+title = "File select: name entry, the named file and Open this file?"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "boot, wait for the title"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title reads presses as edges (z_en_mag.c EnMag_Update, input->press): one held from before its loop runs never counts, so give the loop time to start"
+wait = 700
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "the window has slid into place"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT", offset = 2, size = 1, op = "eq", value = 1 }
+timeout = 600
+
+# gate-lock: vblanks
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "New Game: A on the empty File 1 opens the control scheme card, Classic under the cursor"
+press = ["cross"]
+hold_until = { kind = "expr", expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 2" }
+timeout = 120
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "Confirm Classic to open the name entry"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "the name entry is up"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 3 }
+timeout = 300
+
+[[step]]
+checkpoint = "name-entry"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [255, 255, 255]
+color_tol = 60
+region = { x = 58, y = 78, w = 216, h = 84 }
+min_count = 400
+note = "the keyboard's white letters (z_file_nameset.c FileSelect_DrawKeyboard)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT_MODE"
+offset = 1
+size = 1
+op = "eq"
+value = 0
+note = "the cursor on A"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT_MODE"
+offset = 2
+size = 1
+op = "eq"
+value = 0
+note = "an empty name"
+
+[[step]]
+label = "left to M"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 12 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to L"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 11 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "A types the key under the cursor (1 of Link)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 2, size = 1, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "down to Y"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 27 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "down to l"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 43 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to k"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 42 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to j"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 41 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to i"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 40 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "A types the key under the cursor (2 of Link)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 2, size = 1, op = "eq", value = 2 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "down to v"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 56 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "right to w"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 57 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "right to x"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 58 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "right to y"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 59 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "right to z"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 60 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "right to n"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 48 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "A types the key under the cursor (3 of Link)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 2, size = 1, op = "eq", value = 3 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "up to a"
+press = ["up"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 32 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to m"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 44 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to l"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 43 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "left to k"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 1, size = 1, op = "eq", value = 42 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "A types the key under the cursor (4 of Link)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 2, size = 1, op = "eq", value = 4 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "START puts the cursor on END"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 3, size = 1, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+checkpoint = "name-typed"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [255, 255, 255]
+color_tol = 60
+region = { x = 140, y = 46, w = 50, h = 14 }
+min_count = 30
+note = "the name in the name box"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT_MODE"
+offset = 2
+size = 1
+op = "eq"
+value = 4
+note = "Link: four characters"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT_MODE"
+offset = 3
+size = 1
+op = "eq"
+value = 5
+note = "END under the cursor"
+
+[[step]]
+label = "A on END makes the file; the window turns back"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 4 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "back on the main menu"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+checkpoint = "named-file"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [255, 255, 255]
+color_tol = 60
+region = { x = 132, y = 72, w = 50, h = 16 }
+min_count = 30
+note = "File 1's name beside its button"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT_MODE"
+offset = 0
+size = 1
+op = "eq"
+value = 0
+note = "the main menu"
+
+[[step]]
+label = "Wait for the new file write to finish before pressing A"
+# menu.rs sets MAIN while the SAVING frame still owns input. Bit 31 is create_pending.
+wait_until = { kind = "expr", expr = "i32(OOT_FILE_SELECT_MODE) >= 0" }
+timeout = 1200
+
+[[step]]
+label = "A on File 1: Open this file?"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "Yes waits under the cursor"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 6 }
+timeout = 300
+
+[[step]]
+checkpoint = "open-this-file"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [230, 60, 50]
+color_tol = 60
+region = { x = 125, y = 88, w = 40, h = 14 }
+min_count = 20
+note = "the file's three hearts"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT_MODE"
+offset = 3
+size = 1
+op = "eq"
+value = 0
+note = "Yes under the cursor"
+
+[[step]]
+label = "down to Quit"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 3, size = 1, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "A on Quit: the file goes back"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 7 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "back on the main menu"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+label = "A on File 1 again"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "Yes waits under the cursor"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 6 }
+timeout = 300
+
+[[step]]
+label = "A on Yes: the screen fades to the game"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT_MODE", offset = 0, size = 1, op = "eq", value = 8 }
+timeout = 60
+
+[[step]]
+label = "release"
+lstick = [128, 128]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "the file select hands over to the prologue: its music ends"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "ne", value = 87 }
+timeout = 600

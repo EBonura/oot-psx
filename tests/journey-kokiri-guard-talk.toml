@@ -1,0 +1,128 @@
+# Cold file 1. Buy and equip the Deku Shield. No L1 focus when guarding.
+# Keep the checkpoint on the hold step to avoid sampling neutral before Cross.
+name = "oot-kokiri-guard-talk"
+title = "Speak to Mido while guarding, then resume defense and release"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+# gate-lock: include openings/kokiri-shop-return-to-mido.toml
+# gate-lock: vblanks
+
+[[step]]
+sync = "poll"
+wait = 6
+
+[[step]]
+checkpoint = "ready-to-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 14
+checkpoint = "talk-while-guarding"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+
+[[step]]
+sync = "poll"
+label = "Cross while holding R1 in Mido's normal range"
+press = ["r1","cross"]
+hold = 3
+
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 34
+checkpoint = "guard-to-dialogue"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4147
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 5
+
+[[step]]
+label = "Keep R1 down through Mido's linked text and advance ready pages only"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 0 }
+max_iter = 9
+timeout = 8000
+[[step.body]]
+sync = "poll"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 800
+[[step.body]]
+sync = "poll"
+press = ["r1","cross"]
+hold = 2
+[[step.body]]
+sync = "poll"
+press = ["r1"]
+hold = 5
+
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 90
+checkpoint = "guard-after-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_STATE"
+offset = 8
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+
+[[step]]
+sync = "poll"
+wait = 24
+checkpoint = "release-after-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+
+# gate-lock: ticks
+# gate-lock: include openings/kokiri-blocks.toml

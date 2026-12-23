@@ -1,0 +1,168 @@
+# Cold file 1, no spawn hook or item grants. Pick up the small rock at
+# (248,0,601), ask Navi while carrying it and throw with an empty C button.
+name = "oot-kokiri-carry"
+title = "Keep carrying on C-up and throw with Triangle before earning an item"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: vblanks
+
+[[step]]
+sync = "poll"
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 4000
+
+[[step]]
+sync = "poll"
+label = "settle native Parallel1 initialization before movement"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+sync = "poll"
+label = "northwest lower floor"
+press = ["l1"]
+lstick = [23, 57]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 480 }
+timeout = 6000
+[[step]]
+sync = "poll"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+sync = "poll"
+label = "Cross the lower floor toward the rock"
+press = ["l1"]
+lstick = [245,81]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 195 }
+timeout = 850
+[[step]]
+sync = "poll"
+lstick = [128,128]
+hold = 16
+[[step]]
+sync = "poll"
+lstick = [185,117]
+hold = 6
+[[step]]
+sync = "poll"
+lstick = [128,128]
+hold = 12
+[[step]]
+checkpoint = "grab"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 7
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", size = 1, op = "eq", value = 2 }
+timeout = 240
+[[step]]
+sync = "poll"
+wait = 12
+[[step]]
+checkpoint = "throw-offered"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+size = 1
+offset = 2
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 8
+[[step]]
+sync = "poll"
+press = ["r2"]
+hold = 8
+[[step]]
+sync = "poll"
+wait = 8
+[[step]]
+checkpoint = "reject-look"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 60
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+size = 1
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 8
+[[step]]
+sync = "poll"
+label = "Triangle throws the rock after C-up without equipping an item"
+press = ["triangle"]
+hold_until = {kind = "ram", sym = "OOT_LIFT", offset = 3, size = 1, op = "eq", value = 1}
+timeout = 280
+[[step]]
+sync = "poll"
+label = "Rock lands"
+wait_until = {kind = "ram", sym = "OOT_LIFT", offset = 6, size = 1, op = "eq", value = 1}
+timeout = 600
+[[step]]
+checkpoint = "broken"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 3
+size = 1
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+op = "eq"
+value = 0
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+sync = "poll"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 400

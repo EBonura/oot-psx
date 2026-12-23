@@ -1,0 +1,125 @@
+# Inside the Deku Tree: Link's roll from the tree's own sound set (tools/oot-extract/src/audio_cook.rs TREE_IDS). sRollAnimSfxList:
+# his voice on frame 1 (resident), a footstep and NA_SE_PL_ROLL (0x083C) on frame 6, the landing on frame 18 (NA_SE_PL_LAND + the
+# floor's sound offset: 0x0820 dirt, 0x082A wood, Player_PlayLandingSfx). Navi's text by door 0 also turns and closes with the text
+# box's resident sounds. OOT_SFX_LAST_ID is the last sound played, OOT_SFX_UNKNOWN the requests no table held.
+# Build `skipfront,skipprologue,dekutest,doortest,gatelock,gateseed` (the gate-sounds build): the start of journey-deku-sounds.
+
+name = "oot-move-sounds-deku"
+title = "Inside the Deku Tree: Link's roll and its landing make their sounds"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+[[step]]
+sync = "poll"
+label = "R1: Link is set 40 units in front of door 0 on the room 0 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+# gate-lock: ticks
+
+[[step]]
+label = "room 0 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+label = "Navi's spot by the door (Elf_Msg 0x103, forced): Link talks to her at once"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 259 }
+timeout = 100
+
+[[step]]
+label = "A turns each page of her text as it finishes printing until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+checkpoint = "text-closed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_LAST_ID"
+offset = 0
+op = "eq"
+value = 18440
+note = "NA_SE_SY_DECIDE as A closed her box"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "the text box's sounds are resident"
+
+[[step]]
+label = "Link turns away from the door and runs: his footsteps (resident) are the last sounds"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "between", value = 2048, value_hi = 2061 }
+timeout = 300
+
+[[step]]
+label = "A with the stick forward: a roll, NA_SE_PL_ROLL on its frame 6"
+press = ["cross"]
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 2108 }
+timeout = 60
+
+[[step]]
+label = "frame 18: the landing on the floor he rolls over (NA_SE_PL_LAND + its sound offset)"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "between", value = 2080, value_hi = 2093 }
+timeout = 60
+
+[[step]]
+checkpoint = "rolled"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "every sound asked for since boot was in a table (resident or the tree's own)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# As in journey-deku-sounds: wait for the page to finish printing, then hold A until the game takes it.
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

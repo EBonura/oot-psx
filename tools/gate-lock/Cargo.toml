@@ -1,0 +1,13 @@
+[package]
+name = "gate-lock"
+version = "0.1.0"
+edition = "2021"
+description = "Journey tooling for the gatelock build: expand tick-denominated routes to gate VBlanks, migrate old routes, compare per-tick state traces."
+
+# Standalone host workspace, like tools/perf-gate.
+[workspace]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

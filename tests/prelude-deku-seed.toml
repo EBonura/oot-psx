@@ -1,0 +1,58 @@
+# Seeded fixture only. Start here for the controlled reward and ending tests.
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+[[step]]
+label = "the heart container floats where Gohma fell"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the item get plays out (Cross turns its text) and the heart is gone"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "heart-taken"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "ge"
+value = 64
+note = "a fourth heart"
+
+[[step]]
+label = "the blue warp waits for Link"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+checkpoint = "warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Link steps in and the white fade takes him to Kokiri Forest"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 4000

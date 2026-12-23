@@ -1,0 +1,11 @@
+# WORLD.PAK placement (tools/qualified/build-disc.sh writes mkisopsx's --world-pack-order-file from it). Every chunk goes in id
+# order, except the ids listed here: each `after <id> : <ids>` line places its ids right after chunk <id>, in that order. The plan
+# copies (load-plans.txt) stay last, in id order. The guest sorts its chunk table at boot (loader.rs build_table), so the directory
+# need not ascend. A multi-part read (consecutive ids read as one) must not be split: none of these ids is read with another.
+#
+# A Deku Tree room change (main.rs change_tree_room) reads the room's actor list or bundle (176 + room; room 0's is in the image),
+# its mesh (160 + room; room 0: 48), then its sound set (331 + set, music.rs TREE_SET_OF) when it differs from the last room's. Each
+# room's three sit back to back, the rooms in the order the route meets them, so a change reads front to back with no long seek. A
+# set two rooms share sits with the first of them (set 6 rooms 1 and 4, set 5 rooms 3 and 6, set 7 rooms 7 and 8, set 0 rooms 0 and 11).
+after 49 : 331
+after 160 : 177 161 337 178 162 335 179 163 336 180 164 181 165 332 182 166 183 167 338 184 168 185 169 333 186 170 334 187 171

@@ -1,0 +1,15 @@
+# The approach can leave the camera on either side of south. Keep the
+# shield aimed at the western scrub on both sides of the signed yaw wrap.
+[[step]]
+when = { kind = "expr", expr = "i32(OOT_CAMERA_YAW) < 0" }
+label = "Angle the shield with negative camera yaw"
+[[step.body]]
+lstick = [30, 81]
+hold = 2
+
+[[step]]
+when = { kind = "expr", expr = "i32(OOT_CAMERA_YAW) >= 0" }
+label = "Angle the shield with positive camera yaw"
+[[step.body]]
+lstick = [21, 110]
+hold = 2

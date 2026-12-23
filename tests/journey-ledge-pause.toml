@@ -1,0 +1,771 @@
+# Same route as journey-ledge-climb, but the child is held in the hang (gentle push, below the
+# stick magnitude that climbs), the game is paused and resumed mid-hang, then he climbs. The pause
+# retires and re-admits every clip bank, so the hang must resume with its ledge clips.
+# Cold New Game pad-only native child ledge climb: from the spawn across the lower
+# village floor to the 60-unit platform, jump, catch, hang, climb.
+# Default-feature disc, normal pad input, no debug spawn.
+
+name = "oot-ledge-pause"
+title = "Native child ledge hang survives a pause"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+# The House, the greeting, the ladder and the walk to spawn 0 (shared by every cold New Game journey):
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+
+[[step]]
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 200
+
+[[step]]
+label = "settle native Parallel1 before movement"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "northwest lower floor"
+press = ["l1"]
+lstick = [23,57]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 480 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north village ramp"
+press = ["l1"]
+lstick = [10,81]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 110 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north ramp bend"
+press = ["l1"]
+lstick = [6,92]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -70 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "east along the lower floor"
+press = ["l1"]
+lstick = [205,64]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -350 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north across the lower floor"
+press = ["l1"]
+lstick = [64,51]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -400 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north-north-east toward the platform"
+press = ["l1"]
+lstick = [86,37]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -560 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "push gently into the platform wall: jump and catch without climbing"
+press = ["l1"]
+lstick = [70,59]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 58 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [70,59]
+hold = 10
+
+[[step]]
+checkpoint = "ledge-hanging"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 58
+value_hi = 62
+note = "hanging at the ledge height"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -640
+value_hi = -600
+note = "at the wall"
+[[step.assert]]
+kind = "presenting"
+window = 20
+min_changes = 3
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 20
+
+[[step]]
+label = "pause mid-hang"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 100
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "ledge-paused"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 100
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 800
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "ledge-resumed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 58
+value_hi = 62
+note = "still hanging at the ledge height"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -640
+value_hi = -600
+note = "still at the wall"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "presenting"
+window = 20
+min_changes = 3
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 20
+
+[[step]]
+label = "push up: the child climbs onto the platform"
+press = ["l1"]
+lstick = [46,31]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -700 }
+timeout = 60
+
+[[step]]
+checkpoint = "ledge-after-pause"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 50
+value_hi = 62
+note = "standing on the platform"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -760
+value_hi = -650
+note = "beyond the platform edge it climbed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "presenting"
+window = 20
+min_changes = 3
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 20

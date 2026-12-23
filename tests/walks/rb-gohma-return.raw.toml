@@ -1,0 +1,25 @@
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, op = "eq", value = 3 }
+timeout = 5
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, op = "eq", value = 85 }
+timeout = 225
+[[step]]
+checkpoint = "gohma-return-kokiri"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0

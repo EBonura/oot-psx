@@ -1,0 +1,443 @@
+# Ocarina of Time's test description for psoxide-test (the SDK's harness, tools/psoxide-test).
+# It declares what to build and check; the harness decides how. Baseline: psoxide-test.baseline.toml.
+#
+# The game's build entry point is tools/qualified/build-disc.sh (raw link, publication plan, guards,
+# capacity, pack, disc). It needs the extracted data/ and rom/ (the original game, [inputs] and
+# `make extract`) and the hydrated .psoxide in the repo, like any build here.
+#
+# Journeys are written in simulation ticks (`# gate-lock: ticks`) and are expanded for a gatelock
+# build's frame period before the gate can play them; `gate-lock bind` (tools/gate-lock, the game's own
+# tool) does that, points disc and symbols at the build and writes the expanded journeys into
+# build/journeys, which `[journeys] files` selects (REQUESTS.md: journeys prepared per build).
+schema = 1
+name = "Ocarina of Time"
+repository = "EBonura/oot-psx"
+
+# The shipping disc (what the library gets): the stock features.
+[[build]]
+name = "ship"
+out = "build/ship"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+]
+collect = { "oot-psx.bin" = "build/ship/disc/oot-psx.bin", "oot-psx.cue" = "build/ship/disc/oot-psx.cue", "publication.map" = "build/ship/publication/game.map" }
+disc = "oot-psx.cue"
+map = "game.map"
+# The spawn frame rate tool (a different binary of tools/perf-gate than the soft-float ratchet the build runs)
+# does not change the disc.
+exclude = ["tests/", "psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+
+# The base journey build: the shipping code with the fixed tick period (gatelock) and the fixed seed (gateseed).
+[[build]]
+name = "gate"
+out = "build/gate"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-entry.toml", "tests/journey-file-select-window.toml", "tests/journey-file-select-name.toml", "tests/journey-earned-sword-equipment.toml", "tests/journey-message-continuation.toml", "tests/journey-kokiri-shop-entry.toml", "tests/journey-kokiri-shopkeeper.toml", "tests/journey-ledge-climb.toml", "tests/journey-ledge-pause.toml", "tests/journey-link-crawl.toml", "tests/journey-message-button-glyph.toml", "tests/journey-message-fill.toml", "tests/journey-mido-denial.toml", "tests/journey-pause-shop-restore.toml", "tests/journey-nightmare-sounds.toml", "tests/journey-nightmare-closeup.toml", "tests/journey-prologue-first-control.toml", "tests/journey-prologue-shots.toml", "tests/journey-nightmare-chains.toml", "tests/journey-nightmare-horse.toml", "tests/journey-flight-look.toml", "tests/journey-cs-script-events.toml", "tests/journey-title-cast.toml", "tests/journey-flight-cast.toml", "tests/journey-flight-fade.toml", "tests/journey-start-camera-shop-exit.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate/disc/oot-psx.bin", "oot-psx.cue" = "build/gate/disc/oot-psx.cue", "publication.map" = "build/gate/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# Boots into Kokiri gameplay with no front end, prologue or music and a hook that walks Link onto the Deku Tree mouth exit: the pause journeys and the cross-emulator smoke.
+[[build]]
+name = "gate-pause"
+out = "build/gate-pause"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,nomusic,doortest,gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-pause-brightness.toml", "tests/journey-deku-pause.toml", "tests/journey-deku-pause-held.toml", "tests/journey-deku-pause-room1.toml", "tests/journey-deku-pause-pages.toml", "tests/smoke-boot-play.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-pause/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-pause/disc/oot-psx.cue", "publication.map" = "build/gate-pause/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree's rooms: the door tour's hooks put Link in a room, the pad does the rest (room 5's dive onto the sunken switch).
+[[build]]
+name = "gate-deku-rooms"
+out = "build/gate-deku-rooms"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,nomusic,dekutest,diveroom,gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-room5-dive.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-deku-rooms/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-deku-rooms/disc/oot-psx.cue", "publication.map" = "build/gate-deku-rooms/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree's big chests through their kits (room 2's Slingshot, the lobby's Map, room 10's Compass), room 2's collapsing platform and its ladder climbed, room 7's eggs and bombable wall (the chest room hooks).
+[[build]]
+name = "gate-deku-chest"
+out = "build/gate-deku-chest"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed,devram" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-chest-slingshot.toml", "tests/journey-deku-room2-lift.toml", "tests/journey-deku-map-chest.toml", "tests/journey-deku-compass-chest.toml", "tests/journey-deku-room2-ladder.toml", "tests/journey-deku-withered-baba.toml", "tests/journey-deku-small-chest.toml", "tests/journey-deku-gohma-eggs.toml", "tests/journey-deku-breakwall.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-deku-chest/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-deku-chest/disc/oot-psx.cue", "publication.map" = "build/gate-deku-chest/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree's chest fanfares with the music on (the chest room hooks): the lobby's Map chest plays NA_BGM_OPEN_TRE_BOX and NA_BGM_ITEM_GET
+# from the tree's own bank. A `devram` build, as gate-deku-chest.
+[[build]]
+name = "gate-deku-fanfare"
+out = "build/gate-deku-fanfare"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,chestroom,gatelock,gateseed,devram" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-chest-fanfare.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-deku-fanfare/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-deku-fanfare/disc/oot-psx.cue", "publication.map" = "build/gate-deku-fanfare/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree walked room by room with the closed-loop pad (game/src/steer.rs: the waypoint on the second pad, the game steers the
+# stick). A `devram` build: the Tree's room kits do not fit the 2 MB arena yet, so it runs on the devkit-RAM gate.
+[[build]]
+name = "gate-deku-walk"
+out = "build/gate-deku-walk"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,walktest,walkgear,padsteer,gatelock,gateseed,devram" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-tree-walk.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-deku-walk/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-deku-walk/disc/oot-psx.cue", "publication.map" = "build/gate-deku-walk/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The gate-pause build with the pause grants (R2 held at the pause: the Deku Tree map, compass, a song, heart pieces and tokens): the compass marks and the quest page.
+[[build]]
+name = "gate-pause-marks"
+out = "build/gate-pause-marks"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,nomusic,doortest,gatelock,gateseed,pausegrants" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-pause-marks.toml", "tests/journey-deku-pause-marks-opened.toml", "tests/journey-deku-pause-quest-marks.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-pause-marks/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-pause-marks/disc/oot-psx.cue", "publication.map" = "build/gate-pause-marks/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree and Gohma test hooks, with the VRAM ownership ledger asserted at the end.
+[[build]]
+name = "gate-boss"
+out = "build/gate-boss"
+bind_min = 99.7
+bind_reason = "the committed sample profile names one function (0.2% of samples) that the boss test build does not link; measured at 0187c5f4fab8, where the guest code differs from aaf06b0ffa5d only in psx-fmv, which no Ocarina build links; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw, until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "dekutest,bosstest,bosspilot,gatelock,gateseed,vramcheck" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-through-gohma.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-boss/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-boss/disc/oot-psx.cue", "publication.map" = "build/gate-boss/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree and item test hooks.
+[[build]]
+name = "gate-item"
+out = "build/gate-item"
+bind_min = 99.7
+bind_reason = "the committed sample profile names one function (0.2% of samples) that the boss test build does not link; measured at 0187c5f4fab8, where the guest code differs from aaf06b0ffa5d only in psx-fmv, which no Ocarina build links; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw, until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "dekutest,itemtest,gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-items-stick.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-item/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-item/disc/oot-psx.cue", "publication.map" = "build/gate-item/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The item hit table (game/src/item_hits.rs): a Slingshot seed on a Deku Baba (the Baba test hook with the item test hook's Slingshot).
+[[build]]
+name = "gate-hits"
+out = "build/gate-hits"
+bind_min = 99.7
+bind_reason = "the committed sample profile names one function (0.2% of samples) that the boss test build does not link; measured at 0187c5f4fab8, where the guest code differs from aaf06b0ffa5d only in psx-fmv, which no Ocarina build links; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw, until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,babatest,itemtest,gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-hits-seed-baba.toml", "tests/journey-stick-baba.toml", "tests/journey-sword-hostile-baba.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-hits/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-hits/disc/oot-psx.cue", "publication.map" = "build/gate-hits/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree's own sound set (the door test hook with the music on).
+[[build]]
+name = "gate-sounds"
+out = "build/gate-sounds"
+bind_min = 99.7
+bind_reason = "the carried sample profile names two functions the Deku Tree sound build (the door test hook with the music on) does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw; until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,doortest,gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-sounds.toml", "tests/journey-deku-door-navi.toml", "tests/journey-move-sounds-deku.toml", "tests/journey-deku-door-held.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-sounds/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-sounds/disc/oot-psx.cue", "publication.map" = "build/gate-sounds/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# Gohma's lair's music and sounds (the boss test hook and bot, from Kokiri).
+[[build]]
+name = "gate-bossfight"
+out = "build/gate-bossfight"
+bind_min = 99.7
+bind_reason = "the carried sample profile names two functions the lair music build (the boss test hook and bot, from Kokiri Forest) does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw; until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,bosstest,bosspilot,gatelock,gateseed" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-gohma-audio.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-bossfight/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-bossfight/disc/oot-psx.cue", "publication.map" = "build/gate-bossfight/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree's ending after Gohma (the boss test hook and bot, the boss already beaten: the heart, the blue warp, the three Kokiri
+# parts, play again at ENTR_KOKIRI_FOREST_11). A `devram` build: the ending's resident scripts do not fit the 2 MB build yet.
+[[build]]
+name = "gate-ending"
+out = "build/gate-ending"
+bind_min = 99.7
+bind_reason = "the carried sample profile names two functions the lair music build (the boss test hook and bot, from Kokiri Forest) does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw; until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,bosstest,bosscleared,bosspilot,gatelock,gateseed,devram" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-emerald.toml", "tests/journey-deku-ending-return.toml", "tests/journey-deku-ending-script.toml", "tests/journey-forest-sound-phases.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-ending/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-ending/disc/oot-psx.cue", "publication.map" = "build/gate-ending/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# Saria's farewell on the bridge: the farewell test hook takes the Kokiri Forest bridge exit's entrance with the ending's flags set.
+[[build]]
+name = "gate-farewell"
+out = "build/gate-farewell"
+bind_min = 99.7
+bind_reason = "as gate-ending: the carried sample profile names <psx_io::cd::reader::SectorReader>::stop (0.06%) and room::skel_fold_view (0.04%), which no build links any more, until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,farewelltest,gatelock,gateseed,devram" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-saria-farewell.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-farewell/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-farewell/disc/oot-psx.cue", "publication.map" = "build/gate-farewell/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The ledge hit test hook.
+[[build]]
+name = "gate-hit"
+out = "build/gate-hit"
+bind_min = 99.7
+bind_reason = "the committed sample profile names one function (0.2% of samples) that the boss test build does not link; measured at 0187c5f4fab8, where the guest code differs from aaf06b0ffa5d only in psx-fmv, which no Ocarina build links; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw, until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "gatelock,gateseed,hittest" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-ledge-hit.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-hit/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-hit/disc/oot-psx.cue", "publication.map" = "build/gate-hit/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The ledge hang hit test hook.
+[[build]]
+name = "gate-hang"
+out = "build/gate-hang"
+bind_min = 99.7
+bind_reason = "the committed sample profile names one function (0.2% of samples) that the boss test build does not link; measured at 0187c5f4fab8, where the guest code differs from aaf06b0ffa5d only in psx-fmv, which no Ocarina build links; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw, until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "gatelock,gateseed,hanghit" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-ledge-hang-hit.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-hang/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-hang/disc/oot-psx.cue", "publication.map" = "build/gate-hang/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The talk camera (Camera_KeepOn3) journeys: Kokiri gameplay with no front end or prologue, the start hook standing Link where
+# the retail pilots (tools/n64ref) walk up to a Kokiri, Mido and a signpost, and the OC journeys (Link runs into the signpost
+# and a Kokiri and stops where the retail Link does); the starts are tests/walks/talk.env, picked by the shoulder buttons the
+# journey holds.
+[[build]]
+name = "gate-talk"
+out = "build/gate-talk"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed" }
+commands = [
+  ["sh", "-c", ". tests/walks/talk.env && exec tools/qualified/build-disc.sh . \"$0\"", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-talk-ko1b.toml", "tests/journey-talk-ko-repeat.toml", "tests/journey-talk-ko-emerald.toml", "tests/journey-ko-emerald-poses.toml", "tests/journey-navi-hint-kokiri.toml", "tests/journey-kokiri-sounds.toml", "tests/journey-lift-rock-kokiri.toml", "tests/journey-lift-bush-kokiri.toml", "tests/journey-talk-midob.toml", "tests/journey-talk-signb.toml", "tests/journey-oc-signpost.toml", "tests/journey-oc-kokiri.toml", "tests/journey-hover-arrow-kokiri.toml", "tests/journey-hover-arrow-sign.toml", "tests/journey-arrow-pause-kokiri.toml", "tests/journey-minimap-kokiri.toml", "tests/journey-talk-saria.toml", "tests/journey-saria-gestures.toml", "tests/journey-talk-fado.toml", "tests/journey-kokiri-shop-goods.toml", "tests/journey-system-sounds-kokiri.toml", "tests/journey-text-codes-kokiri.toml", "tests/journey-river-sound-kokiri.toml", "tests/journey-talk-ko-wipe.toml", "tests/journey-talk-ko-block.toml", "tests/journey-ko-exit-blocker.toml", "tests/journey-kokiri-pause-quest.toml", "tests/journey-kankyo-fairies-kokiri.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-talk/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-talk/disc/oot-psx.cue", "publication.map" = "build/gate-talk/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+[[build]]
+name = "gate-world"
+out = "build/gate-world"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed" }
+commands = [
+  ["sh", "-c", ". tests/walks/world.env && exec tools/qualified/build-disc.sh . \"$0\"", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-wonder-proximity-kokiri.toml", "tests/journey-wonder-ordered-kokiri.toml", "tests/journey-wonder-free-kokiri.toml", "tests/journey-wonder-slash-kokiri.toml", "tests/journey-talk2-navi-kokiri.toml", "tests/journey-sign-cut-kokiri.toml", "tests/journey-boulder-kokiri.toml", "tests/journey-hana-push-kokiri.toml", "tests/journey-house-mido.toml", "tests/journey-house-mido-chests.toml", "tests/journey-house-walk-out.toml", "tests/journey-house-indoor-run.toml", "tests/journey-house-saria.toml", "tests/journey-house-know-it-all.toml", "tests/journey-house-twins.toml", "tests/journey-house-know-it-all-talk.toml", "tests/journey-house-saria-hearts.toml", "tests/journey-house-know-it-all-three-choice.toml", "tests/journey-links-house-records.toml", "tests/journey-house-hover-arrow.toml", "tests/journey-links-house-pot.toml", "tests/journey-kokiri-slope-slide.toml", "tests/journey-idle-fidget-kokiri.toml", "tests/journey-idle-start-kokiri.toml", "tests/journey-house-heart-scroll.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-world/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-world/disc/oot-psx.cue", "publication.map" = "build/gate-world/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+[[build]]
+name = "gate-sword"
+out = "build/gate-sword"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed" }
+commands = [
+  ["sh", "-c", ". tests/walks/sword.env && exec tools/qualified/build-disc.sh . \"$0\"", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-sword-combo-kokiri.toml", "tests/journey-sword-spin-kokiri.toml", "tests/journey-sword-quick-spin-kokiri.toml", "tests/journey-sword-jump-kokiri.toml", "tests/journey-sword-hops-kokiri.toml", "tests/journey-sword-walk-charge-kokiri.toml", "tests/journey-stick-wall-kokiri.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-sword/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-sword/disc/oot-psx.cue", "publication.map" = "build/gate-sword/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# The Deku Tree's door camera (Camera_ChangeDoorCam, Camera_Special9) through the door tour's first crossing; dev RAM (the combined features do not fit 2 MB).
+[[build]]
+name = "gate-door-camera"
+out = "build/gate-door-camera"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,doortest,scenecheck,gatelock,gateseed,devram" }
+commands = [
+  ["tools/qualified/build-disc.sh", ".", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-deku-door-camera.toml", "tests/journey-deku-elf-msg2.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-door-camera/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-door-camera/disc/oot-psx.cue", "publication.map" = "build/gate-door-camera/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+# Kokiri Forest's crawlspace camera (Camera_Subj4) from a start against the crawl wall (tests/walks/cameras.env); dev RAM.
+[[build]]
+name = "gate-crawl-camera"
+out = "build/gate-crawl-camera"
+bind_min = 99.9
+bind_reason = "the carried sample profile names two functions the scene-core build does not link: <psx_io::cd::reader::SectorReader>::stop (0.06% of samples), deleted with SectorReader when the loader moved onto psx_core's read and stream slots; and room::skel_fold_view (0.04%), which the nightmare close-up folded into the skeleton draw (absent from main a3ceb120cf10's map too); until the profile is collected again"
+exclude = ["psoxide-test.toml", "psoxide-test.baseline.toml", "tools/perf-gate/src/main.rs"]
+env = { OOT_FEATURES = "skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram" }
+commands = [
+  ["sh", "-c", ". tests/walks/cameras.env && exec tools/qualified/build-disc.sh . \"$0\"", "{out}"],
+  ["rm", "-rf", "{out}/target", "{out}/target-twin", "{out}/pgo-target", "{out}/perf-gate-target"],
+  ["cargo", "run", "-q", "--release", "--manifest-path", "tools/gate-lock/Cargo.toml", "--", "bind", "{out}", "build/journeys", "tests/journey-crawl-camera-kokiri.toml"],
+]
+collect = { "oot-psx.bin" = "build/gate-crawl-camera/disc/oot-psx.bin", "oot-psx.cue" = "build/gate-crawl-camera/disc/oot-psx.cue", "publication.map" = "build/gate-crawl-camera/publication/game.map" }
+disc = "oot-psx.cue"
+map = "publication.map"
+
+[[size]]
+build = "ship"
+
+# The spawn route tools/perf-gate measures, as a window by state. A New Game now starts in Link's House, so the frontend's own
+# `--press` list on the route clock (no tape) plays the opening up to the old spawn: A through the prologue as before, then the
+# stick walks Link out of the House (13/74 for 200 route ticks), A closes Saria's greeting, the stick takes him down the ladder
+# and back to Kokiri Forest's spawn 0 (128/255 for 213, 136/255 for 24), one tick of 11/143 turns him to the spawn heading
+# (25486), L1 for 45 puts the camera behind him, and A every 150 follows as before. The window measures that Kokiri play from
+# the gameplay tick counter (OOT_GATE_STATE+8, 20 per second) passing 1000 to 1800: the old 400..1200 started 400 ticks after
+# the spawn, this one starts about 400 ticks after he stands at spawn 0 (the counter is about 600 there), and is as long.
+[[speed]]
+name = "spawn-route"
+build = "ship"
+from = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, size = 4, op = "ge", value = 400 }
+until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, size = 4, op = "ge", value = 1200 }
+max_polls = 9000
+offsets = [-48, -36, -24, -12, 0, 12, 24, 36]
+launch_args = ["--dualshock-pad", "--press", "1400:cross:20,1550:cross:20,2500:cross:20,6500:cross:6,6650:cross:6,6800:cross:6,6950:cross:6,7100:cross:6,7250:cross:6,7400:cross:6,7550:cross:6,7700:cross:6,7850:cross:6,8000:cross:6,8150:cross:6,8300:cross:6,8450:cross:6,8600:cross:6,8750:cross:6,8900:cross:6,9050:cross:6,9200:cross:6,9350:cross:6,9500:cross:6,9650:cross:6,9800:cross:6,9950:cross:6,10100:cross:6,10250:cross:6,10400:cross:6,10550:cross:6,10700:cross:6,10850:cross:6,11000:cross:6,11150:cross:6,11300:cross:6,11450:cross:6,11600:cross:6,11750:cross:6,11900:cross:6,12050:cross:6,12200:cross:6,12350:cross:6,12500:cross:6,12650:cross:6,12800:cross:6,12950:cross:6,13100:cross:6,13250:cross:6,13400:cross:6,13550:cross:6,13700:cross:6,13850:cross:6,14000:cross:6,14150:cross:6,14300:cross:6,14450:cross:6,14600:cross:6,14750:cross:6,14900:cross:6,15050:cross:6,15200:cross:6,15350:cross:6,15500:cross:6,15650:cross:6,15800:cross:6,15950:cross:6,16100:cross:6,16250:cross:6,16400:cross:6,16550:cross:6,16700:cross:6,16850:cross:6,17000:cross:6,17150:cross:6,17300:cross:6,17450:cross:6,17600:cross:6,17750:cross:6,17900:cross:6,18050:cross:6,18200:cross:6,18350:cross:6,18500:cross:6,18650:cross:6,18800:cross:6,18950:cross:6,19100:cross:6,19250:cross:6,19400:cross:6,19550:cross:6,19700:cross:6,19850:cross:6,20000:cross:6,20150:cross:6,20300:cross:6,20450:cross:6,20600:cross:6,20750:cross:6,20900:cross:6,21050:cross:6,21200:cross:6,21350:cross:6,21500:cross:6,21650:cross:6,21800:cross:6,21950:cross:6,22100:cross:6,22250:cross:6,22400:cross:6,22550:cross:6,22700:cross:6,22850:cross:6,23000:cross:6,23150:cross:6,23300:cross:6,23450:cross:6,23600:cross:6,23750:cross:6,23900:cross:6,24050:cross:6,24200:cross:6,24350:cross:6,24500:cross:6,24650:cross:6,24800:cross:6,24950:cross:6,25100:cross:6,25250:cross:6,25400:cross:6,25550:cross:6,25700:cross:6,25850:cross:6,26000:cross:6,26150:cross:6,26300:cross:6,26450:cross:6,26600:cross:6,26750:cross:6,26900:cross:6,27050:cross:6,27200:cross:6,27350:cross:6,27500:cross:6,27650:cross:6,27800:cross:6,27950:cross:6,28100:cross:6,28250:cross:6,28400:cross:6,28550:cross:6,28700:cross:6,28850:cross:6,29000:cross:6,29150:cross:6,29300:cross:6,29450:cross:6,29600:cross:6,29750:cross:6,29900:cross:6,30050:cross:6,30200:cross:6,30350:cross:6,30500:cross:6,30650:cross:6,30800:cross:6,30950:cross:6,31100:cross:6,31250:cross:6,31400:cross:6,31550:cross:6,31700:cross:6,31850:cross:6,32000:cross:6,32150:cross:6,32300:cross:6,32450:cross:6,32600:cross:6,32750:cross:6,32900:cross:6,33050:cross:6,33200:cross:6,33350:cross:6,33500:cross:6,33650:cross:6,33800:cross:6,33950:cross:6,34100:cross:6,34250:cross:6,34400:cross:6,34550:cross:6,34700:cross:6,34850:cross:6,35000:cross:6,35150:cross:6,35300:cross:6,35450:cross:6,35600:cross:6,35750:cross:6,35900:cross:6,36050:cross:6,36200:cross:6,36350:cross:6,36500:cross:6,36650:cross:6,36800:cross:6,36950:cross:6,37100:cross:6,37250:cross:6,37400:cross:6,37550:cross:6,37700:cross:6,37850:cross:6,38000:cross:6,38150:cross:6,38300:cross:6,38450:cross:6,38600:cross:6,38750:cross:6,38900:cross:6,39050:cross:6,39200:cross:6,39350:cross:6,39500:cross:6,39650:cross:6,39800:cross:6,39950:cross:6"]
+
+[journeys]
+files = "build/journeys/*.toml"
+precheck = ["smoke-boot-play", "journey-kokiri-shop-entry"]
+
+[cross]
+smoke = ["tests/smoke-boot-play.toml"]
+# The shipping disc (front end, intro, music) boots and presents with no input on every emulator.
+boot = { build = "ship", frames = 3000 }
+
+[[host]]
+name = "player-check"
+command = ["tools/player-check/run-tests.sh"]
+
+# The spawn-window frame rate and tick rate of the shipping disc against tools/perf-gate/baseline.txt
+# (5 percent). The frontend comes from the user config.
+[[host]]
+name = "perf-gate"
+env = { FRONTEND = "{tool:frontend}" }
+command = ["tools/perf-gate/run.sh", "build/ship/oot-psx.cue", "build/ship/game.map"]
+# The presented frame rate of the spawn window, times 1000 (the installed build: 8400). The
+# tolerance is perf-gate's own 5 percent bar.
+metric = { key = "fps_x1000", better = "higher", tolerance = 420, reason = "tools/perf-gate allows 5 percent against its baseline" }
+
+[clean]
+build = "ship"
+seed = [".psoxide", "data", "rom"]
+compare = ["oot-psx.bin", "oot-psx.cue"]
+
+[[install]]
+build = "ship"
+name = "Ocarina of Time (oot-psx)"

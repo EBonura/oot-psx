@@ -1,0 +1,170 @@
+# Cold New Game into Navi's flight over Kokiri Forest (beat 2). The flight plays on the village's layer 7, whose room 0 list stands
+# its own props: Obj_Mure2 rock ring at (-340, 0, -414) with the Obj_Hana in its middle, a scattered bush group at (797, 0, 643)
+# and a bush circle at (-761, 120, 947) (ObjMure2_SpawnActors), and the bean soil (Obj_Bean); none of the default layer's grass,
+# bushes, rocks, direction signs or Gossip Stone. The cook bakes layer 7's props into room 0 as layer instances, the flight switches
+# them on and the default layer's off once the camera leaves the clearing (room 1 draws first, x > 2800; the cast is read at
+# frame 440, over the village, since before that OOT_LAYER_CAST still holds the title's counts). OOT_LAYER_CAST counts the switched-on layer actors by kind (rock, bush, direction sign,
+# bean soil, boulder, tree, large tree): 2 rocks (the ring and the Obj_Hana), 2 bush groups, 1 soil. The rock lifter (En_Ko type 0)
+# stands in that ring. Checkpoints at flight frames for side-by-side frames with the retail captures.
+# Layer 7 also places an Item_Shield (params 0) at (-450, 215, -555): the Deku Shield lying there (OOT_FLIGHT_SHIELD: model loaded, frames placed, frames drawn).
+# The title and text presses copy journey-flight-look; the New Game is the shared File 1 prelude. Gate build, no debug spawn.
+
+name = "oot-flight-cast"
+title = "Navi's flight: Kokiri Forest's own cutscene props"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: through the nightmare to the flight's speech ----------------
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c); the prelude runs in VBlank mode.
+# gate-lock: vblanks
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the flight starts under the gray the nightmare left (frame 30); its first text box opens at 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 15000
+
+[[step]]
+label = "the Deku Tree's call is up: its box opened after frame 50 and holds the clock at its end frame, 60 (CutsceneCmd_Text)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 60" }
+timeout = 600
+
+[[step]]
+label = "A until the call closes and the clock moves on (a press while it prints only finishes the printing)"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 61" }
+max_iter = 20
+timeout = 1800
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the speech is up: 0x109A opened after frame 120 and holds the clock at its end frame, 150"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 150" }
+timeout = 1200
+
+[[step]]
+label = "A turns the speech's pages until its last one closes and the clock moves on"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 151" }
+max_iter = 60
+timeout = 9000
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the flight reaches frame 240: still in the Deku Tree clearing (room 1), whose cast is the default layer's"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 240" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-cast-cs0240"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the flight reaches frame 296"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 296" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-cast-cs0296"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the flight reaches frame 360"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 360" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-cast-cs0360"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the flight reaches frame 440"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 440" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-cast-cs0440"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LAYER_CAST"
+offset = 0
+size = 4
+op = "eq"
+value = 16777730
+note = "layer 7's rock ring and Obj_Hana (2), its two bush groups (2), no direction sign, its bean soil (1): bytes 2, 2, 0, 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LAYER_CAST"
+offset = 4
+size = 4
+op = "eq"
+value = 0
+note = "no boulder or trees on the flight's layer"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FLIGHT_SHIELD"
+offset = 0
+size = 4
+op = "eq"
+value = 1
+note = "Item_Shield's model (gLinkChildDekuShieldDL, chunk 265) loaded for the flight"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FLIGHT_SHIELD"
+offset = 4
+size = 4
+op = "ge"
+value = 1
+note = "layer 7's Item_Shield at (-450, 215, -555) went through room 0's flight draw (word 2 counts the frames it was in view and drawn; not asserted: it depends on the camera)"

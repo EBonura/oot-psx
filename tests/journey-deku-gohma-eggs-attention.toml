@@ -1,0 +1,151 @@
+# Inside the Deku Tree, room 7 (the route of journey-deku-gohma-eggs.toml up to the hatch): the placed Gohma egg Link stands under, and
+# the larva out of it, are attention targets (z_en_goma.c EnGoma_Init: ATTENTION_ENABLED | HOSTILE, ATTENTION_RANGE_3), so Navi hovers
+# over them. OOT_ATTENTION_ARROW word 0 is the hover actor's profile << 16 | category << 8 | arrow triangles (En_Goma's profile 0x002B).
+# Build `skipfront,skipprologue,nomusic,chestroom,scenecheck,gatelock,gateseed,devram` (the eggs build with scenecheck for the arrow word).
+
+name = "oot-deku-gohma-eggs-attention"
+title = "Inside the Deku Tree: room 7's Gohma egg and its larva are attention targets"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# The door set is built while the entrance fade still runs; the door tour hook reads the pad only once the scene test's phase 2 starts
+# (exit transition done), and it acts on a press edge, so a button already held when the hook goes live is never seen.
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+[[step]]
+label = "UP, held until the hook has read it (OOT_TEST_HOOK word 1 is 3: a real-time frame can fall over a short press whole)"
+press = ["up"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 3 }
+timeout = 60
+
+[[step]]
+label = "UP released: the hook sets Link 40 units from door 7 on its room 7 side"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "room 7 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+label = "the room's three eggs are built (the Gohma owner ran EggsInit)"
+wait_until = { kind = "ram", sym = "OOT_EGG_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 120
+
+[[step]]
+checkpoint = "room7-eggs-built"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 7's list bundle (chunk 183: the list, the larva skeleton, the egg, the fragment) is the resident room kit"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "no larva is out of its shell"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = -320
+note = "the first egg hangs at its placement's height"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+[[step]]
+label = "R2: Link stands on the floor 38 units south of the first egg, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 12, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "ten ticks under it: the egg drops, lands and hatches"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_EGG_STATE", offset = 4, signed = true, op = "ge", value = 1 }
+timeout = 600
+
+[[step]]
+checkpoint = "room7-larva-hatched"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 0
+signed = true
+op = "le"
+value = 2
+note = "at most two eggs are left on the ceiling"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+note = "nothing is gone yet"
+
+
+[[step]]
+label = "Navi hovers over the larva (or an egg): the arrow word names En_Goma"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_ATTENTION_ARROW", offset = 0, op = "between", value = 2819329, value_hi = 2819583 }
+timeout = 300
+
+[[step]]
+checkpoint = "room7-larva-hover"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 0
+op = "between"
+value = 2819329
+value_hi = 2819583
+note = "hover on En_Goma (profile 0x002B) with the arrow drawn (triangles > 0)"

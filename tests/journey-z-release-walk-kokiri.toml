@@ -1,0 +1,44 @@
+# A Z press with nothing to target, then the stick: Link must run (Player_Action_808407CC returns to Player_Action_Idle as soon as
+# Player_FriendlyLockOnOrParallel is false, and the next Idle tick starts the run from the stick). Until 12-01 the port held the
+# released Z in its release clip for about 60 ticks, so a tap of Z left Link standing still with the stick held (l1204 probes).
+# Start: the default forestwalk start (1722,0,110), R1 held at the hook (no preset in tests/walks/sword.env). Build
+# `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/sword.env.
+name = "oot-z-release-walk-kokiri"
+title = "Kokiri Forest: after a Z tap with no target, the stick walks Link"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the default start (R1 held)"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 1722 }
+timeout = 6000
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "tap Z"
+press = ["l1"]
+hold = 2
+[[step]]
+lstick = [128, 128]
+hold = 4
+[[step]]
+label = "stick forward"
+lstick = [128, 0]
+hold = 40
+[[step]]
+checkpoint = "walked"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = 120
+note = "he walked: the start is z 110 (the probe walked to z 123 in its first 9 ticks without the Z tap)"

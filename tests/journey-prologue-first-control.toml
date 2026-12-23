@@ -1,0 +1,689 @@
+# New Game to first control (gate build, gatelock,gateseed): the wake-up cutscene stops at 647 with Link where its last player cue
+# put him, and play starts inside Link's House (z_demo.c CS_MISC_STOP_CUTSCENE; gLinkHouseIntroWakeUpCs). He walks out of the door
+# (entrance 0x211, fast black fade, the KOKIRI FOREST card), the balcony camera (bgcam 4, CAM_SET_PIVOT_IN_FRONT, Camera_Fixed4) holds
+# while Saria's greeting plays (gKokiriForestSariaGreetingCs: Link steps out, Saria runs to the ladder, text 0x1001, stop at 270),
+# then he climbs down the ladder.
+
+name = "oot-prologue-first-control"
+title = "New Game: first control in Link's House, out onto the balcony, Saria's greeting, down the ladder"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 40000
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold = 20
+wait = 100
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "first control: the House under its fixed camera, Link where the wake-up left him"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 52 }
+timeout = 3600
+
+[[step]]
+label = "the House is built and Link stands (the HUD hearts)"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 1200
+
+[[step]]
+lstick = [128, 128]
+hold = 30
+
+[[step]]
+checkpoint = "house-first-control"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 50
+value_hi = 70
+note = "z of the wake-up's last player cue (60)"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "walk to the door (the exit floor, x -36..36, z -216..-136; the stick is read against the House's fixed camera)"
+lstick = [13, 74]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 4000
+
+[[step]]
+label = "the balcony: the place-name card fades in"
+lstick = [128, 128]
+hold = 300
+
+[[step]]
+checkpoint = "balcony-card"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+lstick = [128, 128]
+hold = 900
+
+[[step]]
+checkpoint = "greeting-run"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Saria runs from the village to the ladder (cue 3, gSariaRunAnim), no HUD under the script's letterbox"
+lstick = [128, 128]
+hold = 1600
+
+[[step]]
+checkpoint = "saria-running"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+lstick = [128, 128]
+hold = 1200
+
+[[step]]
+checkpoint = "saria-arrives"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Saria's greeting runs: her text opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 12000
+
+[[step]]
+lstick = [128, 128]
+hold = 40
+
+[[step]]
+checkpoint = "saria-greeting-text"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4097
+note = "text 0x1001"
+
+[[step]]
+label = "close the greeting"
+press = ["cross"]
+hold = 20
+wait = 300
+
+[[step]]
+press = ["cross"]
+hold = 20
+wait = 300
+
+[[step]]
+press = ["cross"]
+hold = 20
+wait = 300
+
+[[step]]
+press = ["cross"]
+hold = 20
+wait = 300
+
+[[step]]
+press = ["cross"]
+hold = 20
+wait = 300
+
+[[step]]
+label = "the script stops; play returns on the balcony"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 2000
+
+[[step]]
+label = "the clock runs on to the stop at 270; Saria back at her placement, the balcony camera settles"
+lstick = [128, 128]
+hold = 1200
+
+[[step]]
+checkpoint = "after-greeting"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "straight at the ladder's top (x -45..-13, z 1008): down and right against the balcony camera's yaw"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 60 }
+timeout = 3000
+
+[[step]]
+checkpoint = "ladder-descent"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "down the ladder to the channel floor"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = -78 }
+timeout = 3000
+
+[[step]]
+label = "stick released at the ladder's foot: the climb's end steps him onto the channel floor (held down, he would run on at the camera and pin it against the channel wall in his face)"
+lstick = [128, 128]
+hold = 300
+
+[[step]]
+lstick = [128, 128]
+hold = 300
+
+[[step]]
+checkpoint = "ladder-foot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -82
+value_hi = -78

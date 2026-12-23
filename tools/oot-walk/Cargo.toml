@@ -1,0 +1,7 @@
+[package]
+name = "oot-walk"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[dependencies]
+oot-player-check = { path = "../player-check" }

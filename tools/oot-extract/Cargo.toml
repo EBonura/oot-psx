@@ -1,0 +1,40 @@
+[package]
+name = "oot-extract"
+version = "0.1.0"
+edition = "2021"
+description = "ROM -> PS1 asset blobs (PRM rooms, ...) for oot-psx. Single Rust toolchain."
+
+# Standalone workspace: builds for the HOST (not the mipsel-sony-psx game crate).
+# Mirrors the layout of the game/ crate so neither leaks cargo config onto the
+# other.
+[workspace]
+
+[[bin]]
+name = "oot-extract"
+path = "src/main.rs"
+
+# Study tool: collapse the 8-bit room/actor textures to 16 colours and score the change.
+[[bin]]
+name = "tex4bit"
+path = "src/tex4bit/main.rs"
+
+[dependencies]
+# Validate cue layouts without embedding the cartridge sequence.
+sha2 = "0.10"
+# Reuse PSoXide's cooked-texture format definition so the `.psxt` blobs we emit
+# are exactly what the runtime `psx_asset::Texture` parses (and the editor uses).
+psxed-format = { path = "../../.psoxide/crates/psxed-format" }
+# The audio cook: the SDK's clean-room reader of the cartridge's sequence, soundfont and sample data.
+psx-audio-cook = { path = "../../.psoxide/crates/psx-audio-cook" }
+psx-seq-cook = { path = "../../.psoxide/crates/psx-seq-cook" }
+# The live sequencer, to run the cooked songs through the host model (the audio gate).
+psx-seq = { path = "../../.psoxide/sdk/crates/psx-seq" }
+# The sound-effect hardware seam, for the nightmare probe (`src/nightmare_sfx.rs`).
+psx-sfx = { path = "../../.psoxide/sdk/crates/psx-sfx" }
+# Decode OoT's pre-rendered room backgrounds (JFIF/JPEG) on the host.
+jpeg-decoder = "0.3"
+# Offline texture-parity dumps (--dump-textures): N64 truth vs cooked PS1 PNGs.
+png = "0.18"
+
+[profile.release]
+opt-level = 3

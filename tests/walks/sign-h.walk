@@ -1,0 +1,8 @@
+# Kokiri Forest (spot04): directional signpost 0x314 (En_A_Obj A_OBJ_SIGNPOST_ARROW). The signpost walk build (forestwalk) stands Link
+# about 90 units BEHIND the board facing it (the arrow sign reads from behind too, EnAObj_WaitTalk); he walks to 28 units from it, inside the talk reach (50) and Navi's range (70).
+scene spot04
+start -214 380 -1256 27489
+wait 20
+autocheck 30 40
+goto -184 -1311 r 8 cap 200 label walk up to the signpost
+wait 10

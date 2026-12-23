@@ -1,0 +1,363 @@
+# Cold New Game: the nightmare's sound sheet. Every row of the cooked cue sheet (rain, thunder, the cut stings, the
+# horses, the drawbridge) plays on its cutscene frame, read off the receipts `sfx.rs` writes (OOT_SFX_CUE, OOT_SFX_CUE_LOG, OOT_SFX_EXT).
+# Default-feature disc (gate build), normal pad input, no debug spawn.
+
+name = "oot-nightmare-sounds"
+title = "The nightmare plays each sound of its cue sheet on its cutscene frame"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed after File 1 is confirmed: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+
+[[step]]
+label = "the file select's music stops"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the narration, then the nightmare's bank with its sounds (16 effects armed)"
+wait_until = { kind = "ram", sym = "OOT_SFX_EXT", offset = 0, op = "eq", value = 16 }
+timeout = 9000
+
+[[step]]
+label = "the nightmare runs to its last cue row (frame 502)"
+wait_until = { kind = "ram", sym = "OOT_SFX_CUE", offset = 0, op = "ge", value = 33 }
+timeout = 3000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE"
+offset = 0
+op = "eq"
+value = 33
+note = "every cue row played once"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE"
+offset = 16
+op = "between"
+value = 67
+value_hi = 69
+note = "held rows struck again: the gallop every 73.1 updates over frames 51 to 144 and 181 to 419 (11 + 29), the drawbridge's creak every 35.6 updates over frames 30 to 147 (29)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+op = "eq"
+value = 0
+note = "no sound asked for that the tables do not hold"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 0
+op = "between"
+value = 0
+value_hi = 18
+note = "row 0: 0xf0e0 on frame 0, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 4
+op = "between"
+value = 131078
+value_hi = 131096
+note = "row 1: 0x2804 on frame 2, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 8
+op = "between"
+value = 655390
+value_hi = 655408
+note = "row 2: 0x283d on frame 10, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 12
+op = "between"
+value = 786468
+value_hi = 786486
+note = "row 3: 0x280c on frame 12, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 16
+op = "between"
+value = 1310780
+value_hi = 1310798
+note = "row 4: 0x481d on frame 20, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 20
+op = "between"
+value = 1310780
+value_hi = 1310798
+note = "row 5: 0xf100 on frame 20, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 24
+op = "between"
+value = 1966170
+value_hi = 1966188
+note = "row 6: 0xf200 on frame 30, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 28
+op = "between"
+value = 2097248
+value_hi = 2097266
+note = "row 7: 0x282b on frame 32, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 32
+op = "between"
+value = 3342489
+value_hi = 3342507
+note = "row 8: 0x2805 on frame 51, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 36
+op = "between"
+value = 3342489
+value_hi = 3342507
+note = "row 9: 0x2878 on frame 51, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 40
+op = "between"
+value = 3866801
+value_hi = 3866819
+note = "row 10: 0x481d on frame 59, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 44
+op = "between"
+value = 4653269
+value_hi = 4653287
+note = "row 11: 0x481d on frame 71, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 48
+op = "between"
+value = 8454531
+value_hi = 8454549
+note = "row 12: 0x481d on frame 129, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 52
+op = "between"
+value = 9175460
+value_hi = 9175478
+note = "row 13: 0x481d on frame 140, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 56
+op = "between"
+value = 9699772
+value_hi = 9699790
+note = "row 14: 0x280e on frame 148, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 60
+op = "between"
+value = 10682857
+value_hi = 10682875
+note = "row 15: 0xf101 on frame 163, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 64
+op = "between"
+value = 11862559
+value_hi = 11862577
+note = "row 16: 0x2878 on frame 181, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 68
+op = "between"
+value = 14353041
+value_hi = 14353059
+note = "row 17: 0x481d on frame 219, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 72
+op = "between"
+value = 16188133
+value_hi = 16188151
+note = "row 18: 0x282c on frame 247, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 76
+op = "between"
+value = 18350920
+value_hi = 18350938
+note = "row 19: 0x481d on frame 280, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 80
+op = "between"
+value = 20972480
+value_hi = 20972498
+note = "row 20: 0x481d on frame 320, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 84
+op = "between"
+value = 21431253
+value_hi = 21431271
+note = "row 21: 0x282c on frame 327, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 88
+op = "between"
+value = 23135267
+value_hi = 23135285
+note = "row 22: 0x0808 on frame 353, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 92
+op = "between"
+value = 23397423
+value_hi = 23397441
+note = "row 23: 0x0808 on frame 357, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 96
+op = "between"
+value = 23397423
+value_hi = 23397441
+note = "row 24: 0x0866 on frame 357, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 100
+op = "between"
+value = 24249430
+value_hi = 24249448
+note = "row 25: 0x283d on frame 370, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 104
+op = "between"
+value = 24249430
+value_hi = 24249448
+note = "row 26: 0xf100 on frame 370, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 108
+op = "between"
+value = 24904820
+value_hi = 24904838
+note = "row 27: 0x481d on frame 380, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 112
+op = "between"
+value = 25691288
+value_hi = 25691306
+note = "row 28: 0x282b on frame 392, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 116
+op = "between"
+value = 26805451
+value_hi = 26805469
+note = "row 29: 0x481d on frame 409, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 120
+op = "between"
+value = 27657458
+value_hi = 27657476
+note = "row 30: 0x282c on frame 422, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 124
+op = "between"
+value = 28706082
+value_hi = 28706100
+note = "row 31: 0x481d on frame 438, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_CUE_LOG"
+offset = 128
+op = "between"
+value = 32900578
+value_hi = 32900596
+note = "row 32: 0x282c on frame 502, played within 18 VBlanks of its time (3 a frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 0
+op = "eq"
+value = 10280
+note = "the waterfall below the castle (NA_SE_EV_WATER_WALL) held over the nightmare"
+
+[[step]]
+label = "the nightmare ends: its sounds stop with it"
+wait_until = { kind = "ram", sym = "OOT_SFX_EXT", offset = 0, op = "eq", value = 0 }
+timeout = 3000

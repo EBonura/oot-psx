@@ -1,0 +1,92 @@
+# Fall damage (z_player.c Player_Action_8084411C's landing, func_80843E64): a fall of 400 units or more, not onto a FLOOR_TYPE 6 or 9
+# floor, takes D_80854600's damage (-8, half a heart, under 800 units; -16 from 800), gives Link 40 frames of Player_SetIntangibility,
+# shakes the camera (Player_RequestQuake(32967, 2, 30), a type-3 quake) and lands him in the landing clip held at frame 8 (endFrame 8)
+# for fallDamageStunTimer 10 updates of Player_Action_Idle, after which the clip plays on.
+# The retail pilot (oot-fix/s1204/s1204-world5/n64/fall.pilot) teleports Link 590 units up over (300,200), whose floor is at 40, and
+# pokes his fall start height (Player +0x884) to 590: he lands at VI 40238 and the health reads 48 then 40 (three hearts to two and a
+# half). The hook stands him at the same spot (set_pos_units sets the fall start height); with no stick he falls straight down.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/talk.env, holding
+# L1, R2 and L2.
+
+name = "oot-fall-damage-kokiri"
+title = "Kokiri Forest: a 550-unit fall takes half a heart and stuns Link"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link 590 units up over (300,200) once Kokiri gameplay is live (L1, R2 and L2 held)"
+press = ["l1", "r2", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 300 }
+timeout = 120000
+
+[[step]]
+label = "the new save's three hearts before the landing"
+lstick = [128, 128]
+hold = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 48
+note = "health 0x30"
+
+[[step]]
+label = "he falls and lands on the floor at 40"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "eq", value = 40 }
+timeout = 120
+
+[[step]]
+label = "the landing hurts: half a heart"
+checkpoint = "fall-landed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 40
+note = "func_80843E64: D_80854600[0].damage -8 for a fall under 800 units (retail 48 to 40)"
+
+[[step]]
+label = "the stun holds the landing clip at frame 8"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 0, op = "eq", value = 524298 }
+timeout = 20
+
+[[step]]
+label = "the stick is ignored while the stun lasts (fallDamageStunTimer gates Player_Action_Idle's handlers)"
+lstick = [128, 0]
+hold = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+offset = 0
+op = "eq"
+value = 524298
+note = "landing clip (10), action Idle (0), frame 8"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "eq"
+value = 300
+note = "he has not moved"
+
+[[step]]
+label = "the stun ends and the stick runs him again"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 210 }
+timeout = 60
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 40
+note = "one hurt only"

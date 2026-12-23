@@ -1,0 +1,251 @@
+# Inside the Deku Tree: the floor web of room 3 (Bg_Ydan_Sp params 0x0fc6, at -635 -820 0) burnt by a burning Deku Stick. A build with `dekutest,doortest,torchtest`
+# (test-only, with `skipfront,skipprologue,nomusic`): R1 x5 stands in room 3 (see journey-deku-torch). L1 sets Link 130 units from the web on its first side with floor,
+# facing it, with the stand-in stick burning (tip 20 above his feet; the web reaches the tip 0..50 above web height minus 50). The pad walks him up to it: the web burns
+# (OOT_WEB_STATE action 3, then 4 when it is gone, its destroyed switch 6 set) and the hole under it opens onto room 9 (En_Holl 3|9): Link drops into the scrubs room.
+# The scene id word is 85 (spot04) in Kokiri and 0 (ydan) inside.
+
+name = "oot-deku-web-burn"
+title = "Inside the Deku Tree: a burning stick burns the floor web of room 3 and Link drops to room 9"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks nested
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+label = "R1 (crossing 0): room 0"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 1): room 1"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 2): room 5"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 3): room 6"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 6 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 4): room 3"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+label = "L1: Link 130 units from the web with a burning stick"
+press = ["l1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "web-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the pad walks Link up to the web (closed loop on his position and the camera heading): it burns"
+until = { kind = "expr", expr = "i32(OOT_WEB_STATE + 8) == 3 || (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 16)" }
+max_iter = 700
+timeout = 700
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0" }
+[[step.body.body]]
+wait_until = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE + 20) == 1 || i32(OOT_MESSAGE_STATE) == 0" }
+timeout = 600
+[[step.body.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0" }
+[[step.body.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 20
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 251 - f * -50 >= 0 && f * 50 - s * 251 > 0)" }
+[[step.body.body]]
+lstick = [128, 68]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 251 - f * 50 >= 0 && f * 142 - s * 213 > 0)" }
+[[step.body.body]]
+lstick = [105, 73]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 213 - f * 142 >= 0 && f * 213 - s * 142 > 0)" }
+[[step.body.body]]
+lstick = [86, 86]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 142 - f * 213 >= 0 && f * 251 - s * 50 > 0)" }
+[[step.body.body]]
+lstick = [73, 105]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 50 - f * 251 >= 0 && f * 251 - s * -50 > 0)" }
+[[step.body.body]]
+lstick = [68, 128]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -50 - f * 251 >= 0 && f * 213 - s * -142 > 0)" }
+[[step.body.body]]
+lstick = [73, 151]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -142 - f * 213 >= 0 && f * 142 - s * -213 > 0)" }
+[[step.body.body]]
+lstick = [86, 170]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -213 - f * 142 >= 0 && f * 50 - s * -251 > 0)" }
+[[step.body.body]]
+lstick = [105, 183]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -251 - f * 50 >= 0 && f * -50 - s * -251 > 0)" }
+[[step.body.body]]
+lstick = [128, 188]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -251 - f * -50 >= 0 && f * -142 - s * -213 > 0)" }
+[[step.body.body]]
+lstick = [151, 183]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -213 - f * -142 >= 0 && f * -213 - s * -142 > 0)" }
+[[step.body.body]]
+lstick = [170, 170]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -142 - f * -213 >= 0 && f * -251 - s * -50 > 0)" }
+[[step.body.body]]
+lstick = [183, 151]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * -50 - f * -251 >= 0 && f * -251 - s * 50 > 0)" }
+[[step.body.body]]
+lstick = [188, 128]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 50 - f * -251 >= 0 && f * -213 - s * 142 > 0)" }
+[[step.body.body]]
+lstick = [183, 105]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 142 - f * -213 >= 0 && f * -142 - s * 213 > 0)" }
+[[step.body.body]]
+lstick = [170, 86]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) == 0 && (let dx = -635 - i32(OOT_PLAYER_POS) in let dz = 0 - i32(OOT_PLAYER_POS + 8) in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let f = dx * fx + dz * fz in let s = dx * fz - dz * fx in s * 213 - f * -142 >= 0 && f * -50 - s * 251 > 0)" }
+[[step.body.body]]
+lstick = [151, 73]
+hold = 1
+
+[[step]]
+lstick = [128, 128]
+hold = 2
+
+[[step]]
+checkpoint = "web-burning"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the web is gone"
+wait_until = { kind = "ram", sym = "OOT_WEB_STATE", offset = 8, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "Link drops through the hole onto room 9"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 9 }
+timeout = 600
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "web-room9"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864

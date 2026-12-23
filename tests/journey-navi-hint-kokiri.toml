@@ -1,0 +1,166 @@
+# Navi's C-up hint before the Deku Tree (func_80A053F0, QuestHint_GetNaviTextId over gOverworldNaviQuestHints; game/src/navi.rs): on a fresh
+# save, once naviTimer reaches 600 with no lock-on, Kokiri Forest's hint is 0x140 ("The Great Deku Tree has summoned you!"). C-up (R2)
+# opens it even with a villager's talk offer up (Player_ActionHandler_Talk: C-up goes to Navi, A to the villager); giving it sets
+# naviTimer to 3001, so the call stops. A then still talks to the Kokiri.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk build).
+
+name = "oot-navi-hint-kokiri"
+title = "Kokiri Forest: C-up opens Navi's hint before the Deku Tree"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the type 1 Kokiri (tests/walks/talk.env default) once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+
+[[step]]
+label = "naviTimer reaches 600: the hint is pending"
+wait_until = { kind = "ram", sym = "OOT_NAVI_HINT", offset = 4, op = "eq", value = 320 }
+timeout = 6000
+
+[[step]]
+checkpoint = "call"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 0
+op = "between"
+value = 600
+value_hi = 3000
+note = "naviTimer in the call window"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "no box yet"
+
+[[step]]
+label = "C-up talks to Navi"
+press = ["r2"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "hint-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 320
+note = "0x140: EVENTCHKINF_05 is clear"
+
+[[step]]
+label = "the first page finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "hint-printed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 320
+note = "the hint, its first page printed (the picture to set beside the retail one)"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "call-given"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 4
+op = "eq"
+value = 0
+note = "the hint was given: no call"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 0
+op = "between"
+value = 3001
+value_hi = 3100
+note = "naviTimer set to 3001 when she spoke, counting again after the box"
+
+[[step]]
+label = "A still talks to the Kokiri"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "kokiri-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4101
+note = "0x1005: the type 1 Kokiri's fresh-save line"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

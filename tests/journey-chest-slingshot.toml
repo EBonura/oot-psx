@@ -1,0 +1,506 @@
+# Inside the Deku Tree, room 2: the Slingshot chest (En_Box 00a1 at -1391, 480, 1391, get-item 0x05) through the room kit. A build with
+# `skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed`: R1 sets Link before door 5 on the room 2 side and requests room 2 (R1 again: the
+# room 1 side, then room 2 again); R2 sets him 38 units in front of the chest, facing it. The room kit (chest, collision, light, Slingshot model and text)
+# is admitted for room 2 and released with it: OOT_ROOM_KIT = [live, base mark, end mark, mark after the last retire], the base and the mark after a
+# retire are equal after a round trip. OOT_CHEST_STATE words: 0 room, 1 chest (1 closed, 2 opening, 3 open), 2 treasure flag, 3 item phase + 1,
+# 4 owned equipment, 5 equipped, 6 sword awards, 7 Slingshot (item 6) | seeds << 8. OOT_TREE_ROOM_VBLANKS: vblanks the last room change took.
+
+name = "oot-chest-slingshot"
+title = "Inside the Deku Tree: the Slingshot chest of room 2 opens through the room kit"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-map-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 0 (the lobby) has its Map chest's kit: room 2's replaces it at the room change"
+
+[[step]]
+label = "R1: Link is set before door 5 on the room 2 side and room 2 is requested"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 2 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room2-kit-admitted"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the room kit is live"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 2
+note = "room 2"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Slingshot chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 255
+note = "no Slingshot yet (item 0xff)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM_VBLANKS"
+offset = 0
+signed = true
+op = "le"
+value = 110
+note = "the room 2 change (black frame, room kit from the disc, mesh, actors) took at most 110 vblanks (91 measured with the resident directory table, the kit as one bundle chunk and the actor list read once; 275 before)"
+
+[[step]]
+label = "L1: Link on room 2's lower floor (y 280), 64 units south of the climbable wall that leads up to the chest's platform"
+press = ["l1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait = 30
+
+[[step]]
+label = "the stick forward (L1 re-initialises the camera behind him, so that is due +z, into the wall): with the kit resident Link still climbs (the lean ledge and climb bank loads above the kit) up to the platform at y 480"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 470 }
+timeout = 900
+
+[[step]]
+lstick = [128, 128]
+wait = 60
+
+[[step]]
+checkpoint = "climbed-with-the-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+op = "eq"
+value = 1
+note = "the kit is still resident after the climb"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 12
+op = "eq"
+value = 15
+note = "the ledge and climb bank (bit 0), the hurt clips (1), the kit (2) and the light workspace (3) are resident together"
+
+[[step]]
+label = "R2: Link stands in front of the chest, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait = 30
+
+[[step]]
+label = "fresh action button opens the chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+note = "the chest is opening"
+
+[[step]]
+label = "the item textbox opens on the Slingshot's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+checkpoint = "slingshot-textbox"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 7686
+note = "the Slingshot is in the pack with 30 seeds (items[6] = 6, ammo 30 << 8)"
+
+[[step]]
+label = "A: 1"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 2"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 3"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 4"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 5"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 6"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 7"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 8"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "the item flow is over and the chest stays open"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+checkpoint = "slingshot-obtained"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+note = "its treasure flag (1) is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 7686
+note = "the Slingshot and its 30 seeds"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the kit is still resident in the room"
+
+[[step]]
+label = "R1: the room 1 side of door 5: room 1 is requested, room 2 and its kit leave"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room1-kit-retired"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "the kit is retired"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "no chest in room 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM_VBLANKS"
+offset = 0
+signed = true
+op = "le"
+value = 50
+note = "the room 1 change (no kit) took at most 50 vblanks (34 to 38 measured)"
+
+[[step]]
+label = "R1: back to room 2"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room2-again"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the kit is live again"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is still open (its treasure flag persisted)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM_VBLANKS"
+offset = 0
+signed = true
+op = "le"
+value = 100
+note = "the second room 2 change took at most 100 vblanks (83 measured; 236 before)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 7686
+note = "the Slingshot is still in the pack"
+
+[[step]]
+label = "R1: room 1 again, to read the retire mark"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "mark-round-trip"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "retired"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 0
+note = "the mark after the last retire equals the kit's base mark: a clean round trip"
+
+[[step]]
+label = "R1: back to room 2 for the pause"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+label = "pause in the kit room"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+wait = 30
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "pause-resume-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the kit is resident again after the pause (the pause released it with the clips)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 15
+note = "the clip bank, hurt clips, kit and light workspace resident again (the resume re-admits the bank with the clips)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is still open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

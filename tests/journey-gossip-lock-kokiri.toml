@@ -1,0 +1,128 @@
+# OOT_PLAYER_START="-537 380 -1223 -16384" OOT_FOREST_SLING=1
+# skipfront,skipprologue,dekutest,forestwalk,scenecheck,gateseed,gatelock. Target and shot are ordinary pad inputs.
+name = "oot-sling-lock"
+title = "Kokiri Forest, strafe and shoot a locked Gossip Stone"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "eq", value = -537 }
+timeout = 6000
+
+[[step]]
+sync = "poll"
+wait = 12
+checkpoint = "start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 30
+
+[[step]]
+sync = "poll"
+press = ["l1", "circle"]
+hold = 17
+checkpoint = "draw"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 441
+
+[[step]]
+sync = "poll"
+press = ["l1", "circle"]
+lstick = [210, 128]
+hold = 8
+checkpoint = "aim"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "lt"
+value = -1230
+note = "the stick moved Link sideways while the slingshot stayed raised"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 441
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 8
+checkpoint = "shot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 29
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 4
+op = "ge"
+value = 4
+
+[[step]]
+sync = "poll"
+wait = 34
+checkpoint = "ready"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 4
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 16
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold = 2
+checkpoint = "cancel"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 29
+note = "cancel did not consume a second seed"

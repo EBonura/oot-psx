@@ -1,0 +1,96 @@
+# En_River_Sound (z_en_river_sound.c) in Kokiri Forest's room 0: params 1 (RS_SMALL_WATERFALL) at (398,-29,-483), the small
+# waterfall where the stream comes in. EnRiverSound_Draw asks for NA_SE_EV_WATER_WALL (0x2828) on every frame and the audio
+# engine keeps its looped voice going with the volume of the distance and the pan of the side (Audio_ComputeSfxVolume,
+# Audio_ComputeSfxPanSigned; game/src/river_sound.rs, sfx::hold_at). OOT_SFX_HELD_AT is [id, gain Q8, left << 16 | right].
+# Link starts about 416 units from it: Audio_ComputeSfxVolume gives (0.81 + 0.19 x 84 / 400) squared, about 0.72 (gain 184).
+# Running toward the camera's side and back moves the levels; leaving the scene would end the loop 8 VBlanks after the last ask.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the
+# gate-talk build): Link at the default start (65,0,-235), facing -z.
+
+name = "oot-river-sound-kokiri"
+title = "Kokiri Forest: the small waterfall's sound loops, placed by distance and side"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the default start once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+[[step]]
+label = "the waterfall's sound is held (NA_SE_EV_WATER_WALL)"
+wait_until = { kind = "ram", sym = "OOT_SFX_HELD_AT", offset = 0, op = "eq", value = 10280 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 30 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "river-at-start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 0
+op = "eq"
+value = 10280
+note = "still asked for on every frame"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 4
+op = "ge"
+value = 150
+note = "about 416 units off: Audio_ComputeSfxVolume about 0.72 (184 / 256)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 4
+op = "le"
+value = 220
+note = "not full: Link is past the 100-unit full-volume radius"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 8
+op = "ne"
+value = 0
+note = "the voice has levels"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "the forest's bank holds the waterfall's sound"
+
+[[step]]
+label = "run back toward the camera (stick down) until the waterfall is past 600 units (gain 160 and less)"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_SFX_HELD_AT", offset = 4, op = "le", value = 160 }
+timeout = 200
+
+[[step]]
+label = "stop"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SFX_HELD_AT", offset = 0, op = "eq", value = 10280 }
+timeout = 20
+
+[[step]]
+checkpoint = "river-farther"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 4
+op = "ge"
+value = 1
+note = "quieter with distance, still heard (nothing past 10000 units)"

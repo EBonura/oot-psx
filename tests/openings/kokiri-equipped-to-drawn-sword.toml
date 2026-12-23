@@ -1,0 +1,438 @@
+
+[[step]]
+label = "a full pull straight back: on the first frame that reads it Link snaps to face the chest (heading = camera yaw -32768 minus the stick's -32768 = 0) and the stick lets go as soon as his shape yaw reads 0. Held longer (it was 3 frames), the follow camera swings with him and each later frame re-aims him (heading = camera + stick), so the turn ended at -1710 and the L1 latch copied it; a light pull turns him in place but the camera chases him the same way"
+lstick = [128,242]
+hold_until = { kind = "expr", expr = "i16(OOT_SWORD_MOVE + 22) == 0" }
+timeout = 30
+
+[[step]]
+lstick = [128,128]
+hold = 12
+
+[[step]]
+label = "retain original northward training camera"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = -64, value_hi = 64 }
+timeout = 300
+[[step]]
+label = "finish Parallel1 native sixteen-update entry before movement"
+press = ["l1"]
+lstick = [128,128]
+hold = 18
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "follow original chest-side corridor to axis8 2215"
+press = ["l1"]
+lstick = [128, 178]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2215 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-1"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+sync = "poll"
+label = "take the lock again before steering"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "follow original chest-side corridor to axis0 -248"
+press = ["l1"]
+lstick = [178, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -260 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-2"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+sync = "poll"
+label = "take the lock again before steering"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "follow original chest-side corridor to axis8 2235"
+press = ["l1"]
+lstick = [128, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2235 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-3"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+sync = "poll"
+label = "take the lock again before steering"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "follow original chest-side corridor to axis0 -268"
+press = ["l1"]
+lstick = [178, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -280 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-4"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+sync = "poll"
+label = "take the lock again before steering"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "follow original chest-side corridor to axis8 2255"
+press = ["l1"]
+lstick = [128, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2255 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-5"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+sync = "poll"
+label = "take the lock again before steering"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "follow original chest-side corridor to axis0 -292"
+press = ["l1"]
+lstick = [178, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -296 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-6"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+sync = "poll"
+label = "take the lock again before steering"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "follow original chest-side corridor to axis8 2275"
+press = ["l1"]
+lstick = [128, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2275 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-7"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "original-regenerating-grass-approach"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -306
+value_hi = -286
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 2270
+value_hi = 2283
+[[step]]
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 1 }
+timeout = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 2 }
+timeout = 40
+[[step]]
+wait = 7

@@ -1,0 +1,22 @@
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, op = "eq", value = 0 }
+timeout = 20
+
+[[step]]
+label = "Read the heart container message"
+block = "turn-page"
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 4, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+sync = "poll"
+wait = 30
+checkpoint = "gohma-heart-taken"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "eq"
+value = 64

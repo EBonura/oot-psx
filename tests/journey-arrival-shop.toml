@@ -1,0 +1,138 @@
+# Arrival and transitions on the Kokiri Shop pair (z_play.c transitions, z_player.c Player_Init / Player_StartMode_*, z_actor.c TitleCard_*):
+# the door into the shop fades fast and Link walks in (spawn 0, start mode 14: 15 ticks at the slow stick), the shop's place-name card
+# (entrance 0x0c1 carries the title flag, the shop has a title file) rises from nothing after its delay, and the way back out
+# (entrance 0x266, no title flag) shows no card and starts Link walking from spawn 4 (params 0x0e03).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk build):
+# L1+R1+R2+L2 held at the start hook stands Link at the shop door.
+
+name = "oot-arrival-shop"
+title = "Arrival: fast fade, walk-in, place-name card"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1+R2+L2 for the start hook: Link at the shop door (tests/walks/talk.env OOT_PLAYER_START_L1R1R2L2)"
+press = ["l1", "r1", "r2", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 854 }
+timeout = 6000
+
+[[step]]
+label = "stand still"
+lstick = [128, 128]
+wait = 20
+
+[[step]]
+checkpoint = "no-card-before-a-scene-change"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLACE_NAME"
+op = "eq"
+value = 0
+
+[[step]]
+label = "walk through the door into the shop"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 45 }
+timeout = 900
+
+[[step]]
+label = "the shop room is loaded"
+wait_until = { kind = "ram", sym = "OOT_KEEPER_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+checkpoint = "shop-arrival"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 4
+op = "eq"
+value = 44
+note = "spawn 0 of the shop starts in mode 14 (MOVE_FORWARD_SLOW): the stick that walks at speed 2.0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0e00
+note = "the shop spawn's player params as the ROM has them"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 85
+note = "the music faded with the screen and the shop's (NA_BGM_SHOP) started on arrival"
+
+[[step]]
+label = "the card is drawn after its 20 tick delay"
+wait_until = { kind = "ram", sym = "OOT_PLACE_NAME", offset = 8, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+label = "and reaches full alpha"
+wait_until = { kind = "ram", sym = "OOT_PLACE_NAME", offset = 12, op = "eq", value = 255 }
+timeout = 400
+
+[[step]]
+checkpoint = "shop-place-name"
+golden = false
+[[step.assert]]
+kind = "pixels"
+color = [255, 255, 255]
+color_tol = 40
+region = { x = 88, y = 108, w = 144, h = 24 }
+min_count = 120
+note = "the card's white letters over the shop"
+
+[[step]]
+label = "walk to the shop exit floor"
+lstick = [166, 230]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 600
+
+[[step]]
+label = "Kokiri after the shop"
+lstick = [128, 128]
+wait = 30
+
+[[step]]
+checkpoint = "kokiri-after-the-shop"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0e03
+note = "spawn 4: mode 14, start camera 3"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri's music (NA_BGM_KOKIRI) after the shop"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 4
+op = "eq"
+value = 44
+
+[[step]]
+label = "wait out the card's delay"
+wait = 140
+
+[[step]]
+checkpoint = "no-card-leaving-the-shop"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLACE_NAME"
+op = "eq"
+value = 0

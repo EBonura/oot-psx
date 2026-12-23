@@ -1,0 +1,5 @@
+[[step]]
+# gate-lock: polls-only
+# Fine correction between the 16-way approach and raising the shield.
+lstick = [109, 32]
+hold = 2

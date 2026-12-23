@@ -1,0 +1,15 @@
+[package]
+name = "warpcheck"
+version = "0.1.0"
+edition = "2021"
+description = "Affine texture warp of an oot-psx frame against analytic ground truth, plus approval sheets."
+
+# Standalone host workspace, like tools/oot-extract.
+[workspace]
+
+[dependencies]
+png = "0.18"
+psx-disasm = { path = "../../.psoxide/crates/psx-disasm" }
+
+[profile.release]
+opt-level = 3

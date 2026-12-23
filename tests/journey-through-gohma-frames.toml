@@ -1,0 +1,789 @@
+# journey-through-gohma with a checkpoint frame at every stage (g01..g30), for reviewing the whole chain by eye.
+# Through Gohma, one run from a cold boot: the title, File 1, the opening, the prologue and the Navi dialogue (journey-deku-admission's first
+# part), then the fight with the `bosspilot` bot and everything after it up to the blue warp's exit to Kokiri Forest (journey-gohma-fight).
+# Build `dekutest,bosstest,bosspilot,gatelock,gateseed,vramcheck` (no skipfront, no skipprologue). The test hooks `dekutest` and `bosstest`
+# stand in for the Deku Tree's interior (Link is placed on the mouth exit, inside the tree the hook sends him on to the lair): the rooms between
+# the mouth and the boss door are covered by the deku-* journeys. Every wait after the prologue is on game state, not on a tick count.
+
+name = "oot-through-gohma-frames"
+title = "New game to Gohma's blue warp and back to Kokiri, with a frame at every stage"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 4000000
+pad = "dualshock"
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+checkpoint = "g01"
+golden = false
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+checkpoint = "g02"
+golden = false
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "g03"
+golden = false
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "g04"
+golden = false
+
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g05"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g06"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g07"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g08"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g09"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g10"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g11"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g12"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g13"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g14"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g15"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g16"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+checkpoint = "g17"
+golden = false
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+
+# gate-lock: ticks
+# gate-lock: ticks
+# gate-lock: include openings/new-game-to-greeting-end.toml
+[[step]]
+checkpoint = "g18"
+golden = false
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon once Saria's greeting is over (the House door was the first exit contact)"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+checkpoint = "g19"
+golden = false
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+checkpoint = "g20"
+golden = false
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+[[step]]
+checkpoint = "g21"
+golden = false
+
+[[step]]
+wait = 60
+
+[[step]]
+label = "walk forward until the encounter takes Link over (cutscene state 1)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "ge", value = 1 }
+timeout = 400
+
+[[step]]
+checkpoint = "g22"
+golden = false
+
+[[step]]
+lstick = [128, 128]
+wait = 30
+
+[[step]]
+label = "the meeting plays and gives Link back (cutscene state 0)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+checkpoint = "g23"
+golden = false
+
+[[step]]
+checkpoint = "fight-begins"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "Gohma is alive when Link is his own again"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 152
+note = "the lair is in the Tree class: its scene table holds the 152 collision boxes of ydan_boss (0 would mean every query silently runs through the vertex tests)"
+
+[[step]]
+label = "Gohma falls to the floor and the nut stuns it (FloorStunned)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 8 }
+timeout = 4000
+
+[[step]]
+checkpoint = "g24"
+golden = false
+
+[[step]]
+checkpoint = "stunned"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the sword takes its health down"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 8, signed = true, op = "le", value = 5 }
+timeout = 4000
+
+[[step]]
+checkpoint = "g25"
+golden = false
+
+[[step]]
+checkpoint = "half-health"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Gohma is defeated (the death sequence, action Defeated)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "g26"
+golden = false
+
+[[step]]
+checkpoint = "defeated"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the heart container floats where Gohma fell"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "g27"
+golden = false
+
+[[step]]
+checkpoint = "heart"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the item get plays out (Cross turns its text) and the heart is gone"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+checkpoint = "g28"
+golden = false
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "heart-taken"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "ge"
+value = 64
+note = "a fourth heart"
+
+[[step]]
+label = "the blue warp waits for Link"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+checkpoint = "g29"
+golden = false
+
+[[step]]
+checkpoint = "warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Link steps in and the white fade takes him to Kokiri Forest"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 4000
+
+[[step]]
+checkpoint = "g30"
+golden = false
+
+[[step]]
+wait = 120
+
+[[step]]
+checkpoint = "kokiri-after-warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"

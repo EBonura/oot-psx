@@ -1,0 +1,88 @@
+# skipfront,skipprologue,dekutest,forestwalk,scenecheck,gatelock,gateseed
+# OOT_PLAYER_START="2294 0 -455 -9699 1" OOT_PLAYER_START_L2="2173 0 -300 27038 1" OOT_FOREST_SLING=1 OOT_FOREST_NUT=1
+name = "oot-karebaba-items"
+title = "Kokiri Forest, hard Withered Deku Baba body stops a seed and ignores a Deku Nut"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "eq", value = 2294 }
+timeout = 6000
+
+[[step]]
+sync = "poll"
+wait = 18
+checkpoint = "idle"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 4
+op = "eq"
+value = 1
+
+[[step]]
+sync = "poll"
+press = ["circle"]
+hold = 17
+
+[[step]]
+sync = "poll"
+press = ["circle"]
+lstick = [128, 196]
+hold = 1
+checkpoint = "aim"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 8
+checkpoint = "impact"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KAREBABA_CONTACTS"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 29
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 40
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+press = ["triangle"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait = 15
+checkpoint = "after"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KAREBABA_CONTACTS"
+op = "eq"
+value = 9
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+op = "eq"
+value = 0

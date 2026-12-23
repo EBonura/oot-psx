@@ -1,0 +1,10 @@
+[[step]]
+checkpoint = "r1-reflected"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 8
+op = "eq"
+value = 1
+note = "The first scrub has turned friendly after the reflection."

@@ -1,0 +1,191 @@
+# Inside the Deku Tree, room 2: Obj_Lift (0x012c at -1188, 390, 1190, yaw -45 degrees, params 0x0050) and the falling ladder (Bg_Ydan_Maruta type 1,
+# 0x0051 at -1066, 560, 1066, params 0x0123) in the Room owner, their boxes turned -45 degrees in the Dyna pool. A build with
+# `skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed`: R1 brings room 2 in (the door tour), L2 drops Link onto the lift, facing the ladder. OOT_ROOM_ACTOR_STATE
+# words: 0 ladder phase | live << 8, 1 ladder y, 2 lift phase | live << 8 (0 waits, 1 shakes, 2 falls), 3 lift y, 4 pool boxes in use, 5 the lift's flag 0x14.
+
+name = "oot-deku-room2-lift"
+title = "Inside the Deku Tree, room 2: Link stands on the collapsing platform, it shakes, falls and breaks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-no-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 0 (the lobby) has its Map chest's kit: room 2's replaces it at the room change"
+
+[[step]]
+label = "R1: Link is set before door 5 on the room 2 side and room 2 is requested"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 2 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room2-ladder-and-lift"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 256
+note = "the ladder is live and hangs, waiting for a seed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 560
+note = "at its placement, 280 over its foot"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 256
+note = "the lift is live and waits"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 3
+note = "three pool boxes, the ladder's, the lift's and the Slingshot chest's"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the Slingshot chest's kit (with the room's two models) is live"
+
+[[step]]
+label = "L2: Link is dropped onto the lift"
+press = ["l2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "he lands on its turned box (its top at 408) and it starts to shake"
+wait_until = { kind = "ram", sym = "OOT_ROOM_ACTOR_STATE", offset = 8, signed = true, op = "eq", value = 257 }
+timeout = 120
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "lift-shakes"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "ge"
+value = 400
+note = "Link stands on the lift's top, not on the floor 110 below"
+
+[[step]]
+label = "after its 20 tick shake it falls"
+wait_until = { kind = "ram", sym = "OOT_ROOM_ACTOR_STATE", offset = 8, signed = true, op = "eq", value = 258 }
+timeout = 60
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "lift-falls"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 12
+signed = true
+op = "lt"
+value = 390
+note = "the lift is under its home, Link on it"
+
+[[step]]
+label = "it breaks on the floor below: gone, its flag set, its box released"
+wait_until = { kind = "ram", sym = "OOT_ROOM_ACTOR_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "lift-broken"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 8
+signed = true
+op = "lt"
+value = 256
+note = "the lift is gone"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 2
+note = "only the ladder's and the chest's boxes are left"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "lt"
+value = 320
+note = "Link came down with it, to the lower floor"

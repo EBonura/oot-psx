@@ -1,0 +1,147 @@
+# Epona on the title: the attract ride's shots that show her (far at the first shot's end, close past the tree, the gallop
+# beside the camera and the legs' close-up), a picture at each, and the frames between for the title's frame rate. Compared
+# with the retail title (oot-next/n64/title, VI about 30 + 3 x the title's frame). No presses: the title runs on its own.
+
+name = "oot-title-epona"
+title = "The title: Epona's gallop"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "frame 490"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 490" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0490"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 510"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 510" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0510"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 530"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 530" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0530"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 580"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 580" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0580"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 590"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 590" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0590"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 600"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 600" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0600"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 760"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 760" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0760"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 780"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 780" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0780"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 800"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 800" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0800"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 820"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 820" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0820"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 850"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 850" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0850"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 880"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 880" }
+timeout = 3000
+
+[[step]]
+checkpoint = "epona-cs0880"
+golden = false
+[[step.assert]]
+kind = "not_flat"

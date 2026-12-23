@@ -1,0 +1,195 @@
+# The Slingshot as the Player runs it (z_player.c func_8083442C, func_808351D4, func_808353D8, Player_Action_8084B1D8), in Gohma's lair, whose
+# sound set carries its sounds. A build with `skipfront,skipprologue,dekutest,bosstest,itemtest,gatelock,gateseed`: the hook takes Link to
+# the lair with the Slingshot on C-down and two seeds. Holding C-down raises it (the arms change, the first person view), draws once the
+# raise is over and lets the seed go on release; the view stays up, and the next press of C-down draws again. The third draw finds the
+# pack empty: the release only flicks the string. B puts the view away; with no seeds left C-down still raises it.
+# OOT_ITEMS_STATE words: 8 aiming, 9 seeds in the pack, 10 seeds in the air. OOT_SFX_UNKNOWN: sounds asked for that no table holds.
+name = "oot-sling-lair"
+title = "The Slingshot: raise, draw, shoot, stay in the view, the empty pack, put away"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 60
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "lair"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+signed = true
+op = "eq"
+value = 2
+note = "two seeds"
+
+[[step]]
+label = "hold C-down: the Slingshot comes up, is drawn once the raise is over, and the release lets a seed go"
+press = ["circle"]
+hold = 24
+[[step]]
+label = "a seed is in the air"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 40, signed = true, op = "ge", value = 1 }
+timeout = 30
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "first-shot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "the first person view stays up after the shot (unk_6AD 2)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+signed = true
+op = "eq"
+value = 1
+note = "one seed spent"
+
+[[step]]
+label = "press C-down again: drawn at once, the release lets the second seed go"
+press = ["circle"]
+hold = 12
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "second-shot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+signed = true
+op = "eq"
+value = 0
+note = "the pack is empty"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "still aiming"
+
+[[step]]
+label = "a third press draws an empty string; the release flicks it and nothing flies"
+press = ["circle"]
+hold = 12
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "empty-flick"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 40
+signed = true
+op = "eq"
+value = 0
+note = "no seed in the air"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "still aiming"
+
+[[step]]
+label = "B puts the view away"
+press = ["square"]
+hold = 2
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "put-away"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 0
+note = "the view is down"
+
+# (B also swung the sword, as on the cartridge: a C press during the swing is not taken.)
+[[step]]
+wait = 30
+[[step]]
+label = "with the pack empty, C-down still raises it"
+press = ["circle"]
+hold = 16
+[[step]]
+checkpoint = "raised-empty"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "raised with no seeds (no ammo gate on the raise)"
+
+[[step]]
+label = "A puts it away"
+press = ["cross"]
+hold = 2
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 0
+note = "the view is down"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+op = "eq"
+value = 0
+note = "every Slingshot sound is in the lair's table"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the stack stays inside its reserve"

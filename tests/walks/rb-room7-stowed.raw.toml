@@ -1,0 +1,9 @@
+[[step]]
+checkpoint = "stowed-stick-still-owned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+op = "ge"
+value = 1

@@ -1,0 +1,97 @@
+# The Deku Tree's ending sounds (build `skipfront,skipprologue,dekutest,bosstest,bosscleared,bosspilot,gatelock,gateseed,devram`), on the
+# route of tests/journey-deku-emerald.toml (prelude-deku-ending-a/-b):
+# (1) the lair's blue warp holds NA_SE_EV_WARP_HOLE while it opens and waits (Door_Warp1 WarpAppear and ChildWarpIdle);
+# (2) Part9 reads its own sound set (chunk 291: NA_SE_EV_DEKU_DEATH, NA_SE_EV_WHITE_OUT, NA_SE_EV_SPIRIT_STONE) over the forest's
+#     cutscene set as it starts: the extension ends where that set ends (audio-report.txt "forest cutscene sounds 'part9'");
+# (3) the light's NA_SE_EV_WHITE_OUT at Part9's curFrame 197 and the Emerald's NA_SE_EV_SPIRIT_STONE while its cue is not id 1
+#     (OOT_SFX_STRIKE, with the tick log for the frames);
+# (4) ENTR_KOKIRI_FOREST_11 reads the play set back (chunk 116).
+
+name = "oot-ending-sounds"
+title = "The Deku Tree's ending: the warp's hole, Part9's white-out and the Emerald's hum"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+
+# gate-lock: include prelude-deku-seed.toml
+# gate-lock: include prelude-deku-ending-a.toml
+
+[[step]]
+label = "Part9's clock reaches frame 310"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 310 }
+timeout = 3000
+
+[[step]]
+checkpoint = "part9-set"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_STATE"
+offset = 0
+op = "eq"
+value = 6
+note = "Part9 (layer 6) plays"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_EXT"
+offset = 4
+op = "between"
+value = 157008
+value_hi = 524272
+note = "the forest's sounds start after its music (0x26550 on) and below the end of SPU RAM (the cook's audio-report.txt has the address)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_EXT"
+offset = 8
+op = "between"
+value = 157008
+value_hi = 524272
+note = "Part9's set ends within SPU RAM (0x7FFF0)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+note = "the bank and chunk 291 loaded"
+
+# gate-lock: include prelude-deku-ending-b.toml
+# gate-lock: include prelude-deku-stack.toml
+
+[[step]]
+label = "Kokiri Forest's music plays again after ENTR_KOKIRI_FOREST_11"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 60 }
+timeout = 600
+
+[[step]]
+checkpoint = "play-set"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_EXT"
+offset = 8
+op = "between"
+value = 157008
+value_hi = 524272
+note = "the play set ends within SPU RAM (0x7FFF0)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+note = "chunk 116 loaded"
+
+# The ending preludes turn the text boxes with this block (as in journey-deku-ending-script.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

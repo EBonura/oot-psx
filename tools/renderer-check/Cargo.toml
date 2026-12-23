@@ -1,0 +1,14 @@
+[package]
+name = "oot-renderer-check"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[features]
+default = ["recovery"]
+recovery = []
+[dependencies]
+psx-gpu = { path = "../../.psoxide/sdk/crates/psx-gpu" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }

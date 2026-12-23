@@ -1,0 +1,161 @@
+# The final walk correction can turn Link after the HUD sampled Open.
+[[step]]
+label = "R2: settle before checking the Slingshot chest"
+lstick = [128, 128]
+hold = 3
+
+[[step]]
+label = "R2: face the Slingshot chest until Open is offered"
+when = { kind = "expr", expr = "i32(OOT_ACTION_LABEL) != 4" }
+[[step.body]]
+lstick = [145, 72]
+hold_until = { kind = "ram", sym = "OOT_ACTION_LABEL", op = "eq", value = 4 }
+timeout = 9
+
+# Room 2's Slingshot chest (En_Box 00a1 at -1391, 480, 1391): the item text turned page by page, the Slingshot onto C-right from the item page,
+# then the shot at the hanging ladder over the room's exit (Bg_Ydan_Maruta type 1 at -1066, 560, 1066: a seed's hit shakes it and drops it).
+[[step]]
+label = "A: the chest opens"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "ge", value = 1 }
+timeout = 60
+
+[[step]]
+label = "the item textbox opens on the Slingshot's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+label = "A on every fully shown page of the item text until the item flow is over"
+until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+max_iter = 40
+timeout = 3000
+[[step.body]]
+wait_until = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE + 20) == 1 || i32(OOT_CHEST_STATE + 12) == 0" }
+timeout = 600
+[[step.body]]
+block = "turn-page"
+when = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+
+[[step]]
+label = "the Slingshot is in the pack with 30 seeds"
+checkpoint = "deku-slingshot-earned"
+golden = false
+wait = 10
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+op = "eq"
+value = 7686
+note = "items[6] = 6 (the Slingshot), ammo 30 << 8"
+
+# The pause menu opens on the page it was left on: the Equipment page after the opening's Deku Shield equip, the Item page with its cursor in
+# the grid after a preset start. R turns until the Item page comes up from a turn, whose cursor arrives on the left edge; the stick to the right
+# then enters the grid at the earned Deku Stick (column 0, row 0). A page reads as current before its turn has run, so
+# each R waits for the turn (state 3) and its end (state 2).
+[[step]]
+label = "START opens the pause menu"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 60
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+[[step]]
+label = "R until the Item page is up with the cursor on its left edge"
+until = { kind = "expr", expr = "u32(OOT_PAUSE_STATE) == 2 && u32(OOT_PAUSE_STATE + 4) == 0 && u32(OOT_PAUSE_STATE + 8) == 65536" }
+max_iter = 5
+timeout = 12000
+[[step.body]]
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 3 }
+timeout = 200
+[[step.body]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 2000
+
+[[step]]
+label = "right enters the grid at the Deku Stick"
+lstick = [255, 128]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 0 }
+timeout = 30
+[[step]]
+lstick = [128, 128]
+wait = 6
+[[step]]
+label = "C-down assigns the earned Deku Stick"
+press = ["circle"]
+hold = 2
+[[step]]
+wait = 10
+[[step]]
+label = "move down to the Slingshot"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 256 }
+timeout = 30
+[[step]]
+lstick = [128, 128]
+wait = 6
+[[step]]
+label = "C-right: the Slingshot goes on C-right"
+press = ["l2"]
+hold = 2
+[[step]]
+wait = 10
+[[step]]
+label = "START closes the menu"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 100
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "deku-stick-and-slingshot-equipped"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 12
+op = "between"
+value = 393216
+value_hi = 393471
+note = "C-right Slingshot (6), C-down Stick (0), C-left unchanged"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+op = "ge"
+value = 1
+note = "the stick is usable"
+
+# The aim: C-right held raises the Slingshot (first person, OOT_ITEMS_STATE+32), its view starting on Link's facing. The ladder is at yaw 24576
+# from the chest's front spot (-1364, 1364), 421 units off; its hit cylinder (radius 16, y 560..695) wants the aim within about 2 degrees
+# of that yaw and 5..22 degrees up from the eye (Link's feet + 40). The stick turns the view 30 units a tick per stick step (held_items.rs):
+# turned until Link's yaw word (OOT_SWORD_MOVE+20, low half) is within 90 of 24576, then one tick of full stick up (2,100: 11.5 degrees).
+# route-aim 24576 1
+[[step]]
+label = "the seed strikes the ladder: it shakes, falls and lies down (phase 3 of Bg_Ydan_Maruta's fall)"
+checkpoint = "deku-ladder-fallen"
+golden = false
+wait_until = { kind = "ram", sym = "OOT_ROOM_ACTOR_STATE", offset = 0, op = "eq", value = 259 }
+timeout = 300
+[[step]]
+label = "the ladder's camera shot ends"
+wait = 60
+[[step]]
+label = "B (cross): the Slingshot is put away if the view is still up"
+until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 32, op = "eq", value = 0 }
+max_iter = 3
+timeout = 60
+[[step.body]]
+press = ["cross"]
+hold = 2
+[[step.body]]
+wait = 10
+[[step]]
+wait = 10

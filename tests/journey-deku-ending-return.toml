@@ -1,0 +1,112 @@
+# The Deku Tree's ending with its receipts for the Emerald's tune and the way back to play (build `skipfront,skipprologue,dekutest,bosstest,
+# bosscleared,bosspilot,gatelock,gateseed,devram`): the route of tests/journey-deku-emerald.toml (prelude-deku-ending-a/-b) with
+# (1) Part9's START_SEQ at frame 303: NA_BGM_SPIRITUAL_STONE (50) from its own chunk (249), as Audio_PlaySequenceInCutscene plays it;
+# (2) the tree's theme back at 580 (NA_BGM_DEKU_TREE_CS, 75);
+# (3) after Part9's CS_DEST_KOKIRI_FOREST_FROM_KOKIRI_EMERALD, ENTR_KOKIRI_FOREST_11 is a scene load (z_demo.c CutsceneCmd_Destination:
+#     nextEntranceIndex, TRANS_TRIGGER_START, TRANS_TYPE_FADE_BLACK), so OOT_SCENE_HANDOFFS goes from 3 to 4 (the Deku Tree, the lair and
+#     the warp's Kokiri, then this one; the skipprologue boot into Kokiri starts with no transition and counts nothing), the ending is
+#     dropped and Kokiri Forest's own music (60) plays again.
+# The warp's light is seen at checkpoint `warp` (prelude a).
+
+name = "oot-deku-ending-return"
+title = "The Deku Tree's ending: the Spiritual Stone's tune and Kokiri Forest loaded again after the Emerald"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+
+# gate-lock: include prelude-deku-seed.toml
+# gate-lock: include prelude-deku-ending-a.toml
+
+[[step]]
+label = "Part9's clock reaches frame 310, past its START_SEQ at 303"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 310 }
+timeout = 3000
+
+[[step]]
+label = "the Spiritual Stone's tune plays"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 50 }
+timeout = 120
+
+[[step]]
+checkpoint = "p9-spiritual-stone"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SONG"
+offset = 0
+op = "eq"
+value = 249
+note = "song_spiritual_stone.psq, read from chunk 249 against the forest bank"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+offset = 0
+op = "eq"
+value = 11
+note = "the Deku Tree, the lair, the warp's Kokiri and the creation story's eight loads (the skipprologue boot into Kokiri is no transition)"
+
+# gate-lock: include prelude-deku-ending-b.toml
+# gate-lock: include prelude-deku-stack.toml
+
+[[step]]
+label = "the reload counted as a scene load"
+checkpoint = "reloaded"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+offset = 0
+op = "eq"
+value = 12
+note = "the eleven loads before Part9's end, then Kokiri again by ENTR_KOKIRI_FOREST_11"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no part plays any more"
+
+[[step]]
+label = "Kokiri Forest's music plays again"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 60 }
+timeout = 600
+
+# ENTR_KOKIRI_FOREST_11's spawn is in the tunnel from the meadow (y 0, its roof 319 above): Link stands on the tunnel's floor
+# (func_8002E2AC looks for it from 50 above the spawn), walks out toward the village, and the place-name card shows
+# (retail VI 61740..61860: the tunnel walls around him, "Kokiri Forest" from about VI 61830).
+[[step]]
+label = "Link stands on the tunnel's floor, not its roof"
+checkpoint = "tunnel-floor"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "le"
+value = 5
+
+[[step]]
+wait = 700
+
+[[step]]
+checkpoint = "after-ending-card"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

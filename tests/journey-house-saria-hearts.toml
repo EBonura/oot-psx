@@ -1,0 +1,154 @@
+# Saria's House (kokiri_home5, scene 0x29) for the child before the Deku Tree: Saria is not there (z_en_sa.c EnSa_GetType: no Fairy
+# Ocarina, SARIA_TYPE_NONE) and its En_Ko is an adult row (EnKo_CanSpawn); its four En_Item00 recovery hearts (params 0x3803, 0x3903,
+# 0x3A03, 0x3B03: ITEM00_RECOVERY_HEART, collectible flags 0x38..0x3B) lie on the floor. Link walks in and picks up the heart at
+# (45,1,-52): its flag 0x38 is set, a temporary flag (Flags_SetCollectible: 0x20 and up go to tempCollect), so the heart is back on
+# the next visit, as on the N64.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/world.env (the gate-world build):
+# L1+R2+L2 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+# The walk to the heart: the house's spawn is (-3,0,-155) facing +z, its fixed camera's yaw 0x51C7 (kokiri_home5_scene.bgcam, 115 degrees;
+# Link heads camera yaw minus the stick's clockwise angle from straight up). Two closed legs: +z (yaw 0, the stick 115 degrees clockwise,
+# (243,182)) until z -56, the heart's row, then +x (yaw 90, 25 degrees clockwise, (182,13)) through the heart (pickup reach 30 units).
+# The first version held one diagonal stick and never saw the flag: on the guest stills Link passed the heart within about 20 units, but
+# the port's placed-heart pickup awarded nothing (value 0), and only a non-zero award sets the collectible flag; the game now awards a
+# HEART_PICKUP for a placed heart (EnItem00_Update's Item_Give(ITEM_RECOVERY_HEART), Flags_SetCollectible).
+# The hearts are drawn as on the N64 (EnItem00_Draw: a placed heart is object_gi_heart's gGiRecoveryHeartDL through
+# GetItem_Draw(GID_RECOVERY_HEART), scale 0.32, turning 960 a frame): OOT_PLACED_HEART counts their draws since the kit loaded
+# and the textured primitives of the last one; both are checked before and after the pickup.
+
+name = "oot-house-saria-hearts"
+title = "Saria's House: no Saria before the Deku Tree, a recovery heart picked up sets its temporary flag"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1R2L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1R2L2)"
+press = ["l1", "r2", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "eq", value = 657 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 41 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -155)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -145, value_hi = -95 }
+timeout = 900
+
+[[step]]
+checkpoint = "house-saria-hearts"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house kit (the recovery heart's model among it) and the Forest, Lift and Villager owners loaded"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_COLLECT_FLAGS"
+offset = 4
+op = "eq"
+value = 0
+note = "no temporary collectible flag on entry (the scene's tempCollect starts empty)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLACED_HEART"
+offset = 0
+op = "ge"
+value = 4
+note = "placed hearts drawn since the house kit loaded (EnItem00_Draw: GetItem_Draw(GID_RECOVERY_HEART)); the kit load zeroes the count"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLACED_HEART"
+offset = 4
+op = "ge"
+value = 1
+note = "the last placed heart drawn had textured primitives (gGiRecoveryHeartDL's textures found their VRAM slots)"
+
+[[step]]
+label = "the arrival walk ends (Player_Action_80845CA4's forced stick: OOT_WALK[0], its ticks left)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 0, op = "eq", value = 0 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 60 game frames: the four hearts turn on the floor (func_8001DFC8, shape.rot.y += 960 a frame)"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+[[step]]
+label = "walk +z (yaw 0) to the heart's row, z -56"
+lstick = [243, 182]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = -56 }
+timeout = 300
+
+[[step]]
+label = "walk +x (yaw 90) along the row to the heart at (45,1,-52) until it is picked up (its flag 0x38: bit 24 of tempCollect)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_COLLECT_FLAGS", offset = 4, op = "ge", value = 0x1000000 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "house-saria-heart-picked"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_COLLECT_FLAGS"
+offset = 4
+op = "between"
+value = 0x1000000
+value_hi = 0x1FFFFFF
+note = "the heart's flag 0x38 alone (tempCollect bit 24): the one heart picked up, the other three still there"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLACED_HEART"
+offset = 4
+op = "ge"
+value = 1
+note = "the three hearts left are still drawn textured"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_COLLECT_FLAGS"
+offset = 0
+op = "eq"
+value = 0
+note = "no permanent collectible flag: the hearts' flags are temporary"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 41
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

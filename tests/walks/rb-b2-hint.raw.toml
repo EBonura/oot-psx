@@ -1,0 +1,59 @@
+[[step]]
+checkpoint = "room9-hint"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4252
+
+# Advance only once each page can be dismissed. Route A owns turn-page.
+[[step]]
+block = "turn-page"
+[[step]]
+block = "turn-page"
+[[step]]
+block = "turn-page"
+[[step]]
+block = "turn-page"
+
+[[step]]
+label = "The last page waits for the scrub to leave"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, op = "eq", value = 11 }
+timeout = 300
+[[step]]
+label = "The scrub closes the hint"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 300
+[[step]]
+label = "All three scrubs leave"
+wait_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 300
+[[step]]
+label = "The bars on the door to the boss corridor rise"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, op = "eq", value = 0 }
+timeout = 240
+[[step]]
+checkpoint = "room9-clear"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+op = "eq"
+value = 9
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

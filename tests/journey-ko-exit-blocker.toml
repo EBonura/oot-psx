@@ -1,0 +1,87 @@
+# The exit blocker (En_Ko type 3, z_en_ko.c func_80A995CC) before the Kokiri Emerald: he stands 80 units from his spawn at
+# (-1472,-80,-294) on the line toward Link, faces Link, and slides round that ring as Link sidesteps, his blocking clip playing up to
+# three times as fast while he catches up. Link starts 140 units east of the spawn, facing it (tests/walks/talk.env
+# OOT_PLAYER_START_L1L2), then walks one way across the path and back the other.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk build).
+
+name = "oot-ko-exit-blocker"
+title = "Kokiri Forest: the exit blocker keeps between Link and the exit"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+L2 for the start hook: Link 140 units east of the exit blocker's spawn, facing it"
+press = ["l1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -1332 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames: he stands 80 units out toward Link, facing him"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+[[step]]
+checkpoint = "blocker-facing"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "walk left across the path 20 game frames: he slides round his ring after Link"
+lstick = [0, 128]
+sync = "poll"
+hold = 20
+
+[[step]]
+checkpoint = "blocker-left"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "walk right 40 game frames, back past him and on"
+lstick = [255, 128]
+sync = "poll"
+hold = 40
+
+[[step]]
+checkpoint = "blocker-right"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stand 20 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 20
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "blocker-still"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "gt"
+value = -1472
+note = "Link is still east of the exit blocker's spawn: the walk stayed on the Kokiri side"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

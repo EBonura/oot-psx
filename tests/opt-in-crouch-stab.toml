@@ -1,0 +1,21 @@
+# Requires guard-stab and the matching eight-clip guard bank.
+name = "oot-kokiri-guard-stab"
+title = "Crouch stab with the earned sword and shield after the shop"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+
+# gate-lock: include openings/kokiri-crouch-after-shop.toml
+[[step]]
+checkpoint = "parallel-r"
+golden = false
+# gate-lock: ticks
+# gate-lock: include openings/kokiri-blocks.toml

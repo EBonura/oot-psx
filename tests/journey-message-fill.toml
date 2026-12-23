@@ -1,0 +1,746 @@
+# Cold New Game pad-only: Mido's denial box. Circle or Cross fills a printing box at once and never advances it.
+# Original collision waypoints follow the village ramp to the crawl tunnel.
+# Default-feature disc, normal pad input, no debug spawn.
+
+name = "oot-message-fill"
+title = "A press fills a printing text box, and only the next press advances"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+# gate-lock: ticks
+# The House, the greeting, the ladder and the walk to spawn 0 (shared by every cold New Game journey):
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+
+[[step]]
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 200
+
+
+[[step]]
+label = "finish native parallel-camera setup before moving"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+checkpoint = "settled-movement-heading"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "between"
+value = 25386
+value_hi = 25586
+
+[[step]]
+label = "east lower floor"
+press = ["l1"]
+lstick = [167,8]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 135 }
+timeout = 60
+
+[[step]]
+label = "north lower bank"
+press = ["l1"]
+lstick = [55,25]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 700 }
+timeout = 60
+
+[[step]]
+label = "north to east path"
+press = ["l1"]
+lstick = [47,31]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 573 }
+timeout = 60
+
+[[step]]
+label = "east bridge approach"
+press = ["l1"]
+lstick = [218,40]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 1040 }
+timeout = 160
+
+[[step]]
+label = "north from the east bank to the pit edge below the platform wall"
+press = ["l1"]
+lstick = [30,40]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 310 }
+timeout = 60
+[[step]]
+label = "west bridge entrance (the ledge wall is climbed on the way)"
+press = ["l1"]
+lstick = [47,31]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 180 }
+timeout = 120
+[[step]]
+checkpoint = "west-bridge"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = 1040
+value_hi = 1115
+
+[[step]]
+label = "run across original bridge"
+press = ["l1"]
+lstick = [205,28]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 1470 }
+timeout = 150
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+checkpoint = "mido-approach"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+op = "eq"
+value = 0
+
+[[step]]
+label = "Mido walks to his post (x 1503) before he can be talked to"
+wait_until = { kind = "ram", sym = "OOT_MIDO_STATE", offset = 12, signed = true, op = "ge", value = 1500 }
+timeout = 200
+[[step]]
+wait = 4
+[[step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "printing"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 20
+op = "eq"
+value = 0
+note = "page 0 is still printing"
+[[step]]
+press = ["circle"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 40
+[[step]]
+wait = 8
+[[step]]
+checkpoint = "circle-filled"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 20
+op = "eq"
+value = 1
+note = "the whole page is out and waits for input"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 0
+note = "the fill press did not advance the page"
+[[step]]
+press = ["circle"]
+hold = 25
+wait = 12
+[[step]]
+checkpoint = "circle-does-not-advance"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 1
+[[step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 40
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "second-page-printing"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 20
+op = "eq"
+value = 0
+[[step]]
+press = ["cross"]
+hold = 25
+wait = 8
+[[step]]
+checkpoint = "cross-filled"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 12
+op = "ge"
+value = 40
+note = "33 ticks after the page began only 25 characters could be typed (one a tick); the fill press brought out all 43"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 1
+note = "still the second page: a fill press never advances"

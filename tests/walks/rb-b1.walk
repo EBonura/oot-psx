@@ -1,0 +1,56 @@
+# Route B, room 3 (basement 1): from where the lobby web's fall lands Link in the pool, over the -905 shelf onto the -845 platform,
+# onto the floor switch (flag 2: the golden torch lights and its wall web burns), the stick out, its tip into the golden flame.
+# Closed loop (seek): the legs do not depend on where exactly the fall leaves Link or where the camera looks.
+scene ydan
+start 10 -940 20 27300
+room 3
+wait until ram OOT_PLAYER_HEALTH+8 eq 24 timeout 60
+seek -170 -80 r 30 timeout 400 label B1 swim to the foot of the -905 shelf
+seek -180 -250 r 30 timeout 300 label B1 along the shelf
+seek -120 -300 r 25 timeout 300 label B1 up onto the platform
+seek -150 -289 r 12 timeout 200 label B1 onto the floor switch
+wait until ram OOT_PUZZLE_STATE+20 eq 1 timeout 60 label B1 switch flag 2
+press circle hold 1 wait 6 label B1 C-down: the Deku Stick out
+seek -40 -280 r 12 timeout 200 label B1 west of the golden torch
+seek -2 -277 r 6 mode walk timeout 120 label B1 the stick's tip into the golden flame
+hold 128 128 until ram OOT_ITEMS_STATE+4 ge 150 timeout 60 label B1 the stick lights
+seek -110 -250 r 20 timeout 100 label B1 west off the platform onto the -905 shelf, stick burning (wading keeps it dry)
+seek -180 -40 r 20 timeout 100 label B1 along the shelf to its north tip
+seek -160 110 r 20 timeout 200 label B1 a short swim (the lit stick stays in the hand) and out onto the north ring
+seek -112 465 r 16 timeout 200 label B1 along the ring to the web over the door to room 4
+seek -70 545 r 8 mode walk timeout 80 until OOT_PUZZLE_STATE+24 le 1 label B1 the burning tip into the web: it burns
+# Retain the full journey's camera guard across changes to host swimming physics.
+check b1-web-burnt -100 470 tol 60 yaw 3374
+seek -75 530 r 12 timeout 120 label B1 in front of door 2 (rooms 3|4)
+seek -75 575 r 6 mode walk timeout 60 until OOT_DOOR_STATE+24 eq 1 label B1 up to the door: Open is offered
+press cross hold 1 wait 0 label B1 A: the door opens, Link walks through
+wait until ram OOT_TREE_ROOM eq 4 timeout 300 label B1 room 4 is resident
+wait until ram OOT_DOOR_STATE+0 eq 0 timeout 200 label R4 the door has shut behind Link
+place -75 -880 640 0
+seek -150 880 r 20 timeout 200 label R4 north-west across the room, south of the scrub's line of fire
+seek -120 960 r 16 timeout 100 label R4 east of the spot below the eye switch
+seek -200 960 r 8 mode walk timeout 100 label R4 west onto the spot 115 units east of the eye switch, facing it
+raw rb-r4-aim.raw.toml
+seek -300 960 r 6 mode walk timeout 120 until OOT_DOOR_STATE+24 eq 1 label R4 west up to door 8 under the eye: Open is offered
+press cross hold 1 wait 0 label R4 A: door 8 opens, Link walks through
+wait until ram OOT_TREE_ROOM eq 5 timeout 300 label R4 room 5 is resident
+wait until ram OOT_DOOR_STATE+0 eq 0 timeout 200 label R5 the door has shut behind Link
+place -400 -880 960 -16384
+seek -560 1000 r 20 timeout 150 label R5 west to the pool's edge
+seek -835 1264 r 14 timeout 400 label R5 swim to above the sunken switch
+wait until ram OOT_PUZZLE_STATE+56 ge -700 timeout 300 label R5 tread water while the floating block is in the east half of its slide
+wait until ram OOT_PUZZLE_STATE+56 le -880 timeout 300 label R5 and until it heads west past -880: diving now puts the water's rise (about 740 updates on) just before the block's west end
+seek -835 1264 r 5 mode walk timeout 120 label R5 settle right over the plate
+raw rb-r5-dive.raw.toml
+seek -480 1220 r 40 timeout 400 label R5 swim south-east to the sunken ramp
+seek -400 1180 r 20 timeout 200 label R5 wade up the ramp east of the object at (-435, 1163)
+seek -400 1105 r 16 timeout 150 label R5 out of the water at the ramp's top
+seek -530 1050 r 8 timeout 200 label R5 the east shore's edge level with the floating block's track
+wait until ram OOT_PUZZLE_STATE+60 le -950 timeout 5 label R5 the water is still 47 down (Bg_Ydan_Hasi holds it 600 updates): the block rides under the spiked log
+wait until ram OOT_PUZZLE_STATE+56 ge -700 timeout 400 label R5 the floating block nears the east end of its slide
+seek -760 1050 r 30 timeout 60 label R5 run west off the edge onto the block
+wait until ram OOT_PUZZLE_STATE+56 le -985 timeout 400 label R5 ride the block to the west end of its slide
+wait until ram OOT_PUZZLE_STATE+60 ge -910 timeout 900 label R5 stay on the block until the water is back up
+seek -1180 1050 r 20 timeout 80 label R5 run west off the block onto the west floor
+wait until ram OOT_PLAYER_POS+4 ge -885 timeout 30 label R5 on the west floor (-880), out of the water
+

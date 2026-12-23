@@ -1,0 +1,183 @@
+# Inside the Deku Tree, room 0 (the lobby): the Map chest with the music on. EnBox_WaitOpen starts NA_BGM_OPEN_TRE_BOX (43) with the
+# chest's light (Audio_PlayFanfare), and the item textbox starts NA_BGM_ITEM_GET (34) (Player func_8084DFF4), as in Kokiri; both are
+# cooked against the tree's own bank. The route is journey-deku-map-chest's, on a build with
+# `skipfront,skipprologue,chestroom,gatelock,gateseed,devram` (no `nomusic`): R2 sets Link 38 units in front of the room's chest,
+# facing it. OOT_CHEST_STATE as in journey-deku-map-chest; OOT_MUSIC_HISTORY: the last songs started, newest in the low byte.
+
+name = "oot-deku-chest-fanfare"
+title = "Inside the Deku Tree: the chest fanfare and the item fanfare play from the tree's bank"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+label = "the tree's theme (NA_BGM_INSIDE_DEKU_TREE) plays from the tree's bank"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 28 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 60
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "room0-music"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+note = "the tree's bank (with the chest fanfare's samples) loaded"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Map chest is closed"
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "R2: Link stands in front of the Map chest, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+label = "fresh action button opens the chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+label = "the chest fanfare starts with the chest's light (EnBox_WaitOpen)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 43 }
+timeout = 120
+
+[[step]]
+checkpoint = "chest-fanfare"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_HISTORY"
+offset = 0
+size = 1
+op = "eq"
+value = 43
+note = "last song started: NA_BGM_OPEN_TRE_BOX"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_HISTORY"
+offset = 1
+size = 1
+op = "eq"
+value = 28
+note = "the tree's theme before it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_UNSUPPORTED"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+note = "the chest is opening"
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "chest-fanfare-heard"
+golden = false
+[[step.assert]]
+kind = "audio"
+window = 3
+min_peak = 500
+
+[[step]]
+label = "the item textbox opens on the map's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+label = "the item fanfare starts with the textbox (func_8084DFF4)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 34 }
+timeout = 60
+
+[[step]]
+checkpoint = "item-fanfare"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_HISTORY"
+offset = 1
+size = 1
+op = "eq"
+value = 43
+note = "the chest fanfare before it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 262399
+note = "the Deku Tree's map (dungeon item bit 2: 4 << 16)"
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "item-fanfare-heard"
+golden = false
+[[step.assert]]
+kind = "audio"
+window = 3
+min_peak = 500

@@ -1,0 +1,156 @@
+# Inside the Deku Tree, room 7: the bombable wall (Bg_Breakwall 0059 params 0x2012 at (-2345, -760, -381), yaw 0x2000: BWALL_WALL, switch
+# flag 0x12) stands before door 3 to room 8, behind the room's wall web. BgBreakwall_Init keeps it (flag clear), BgBreakwall_WaitForObject makes
+# object_bwall_Col_000118 a Dyna wall (the Puzzles owner's pool box turned to the wall's yaw) and BgBreakwall_Draw draws object_bwall_DL_000040
+# (room 7's list bundle carries the model, chunk 183). The child section has no Bombs, so the wall never breaks: Link walks into it and stops.
+# Build `skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed,devram` (gate-deku-chest). The chest room hook: L2 outside room 2 sets the
+# web's destroyed flag (0x08), puts Link 40 units in front of the wall facing it (at x -2317, z -353) and requests room 7; OOT_TEST_HOOK word 3
+# counts it.
+# OOT_PUZZLE_STATE words: 6 wall webs standing (room 7 places two: 0x1FC8 before the wall, 0x1FC7 at -1355,-820,3), 12 bombable walls standing
+# (boxed in the pool), 13 the wall's flag 0x12.
+
+name = "oot-deku-breakwall"
+title = "Inside the Deku Tree: room 7's bombable wall stands, is drawn, and Link walking into it stops in front of it"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# The door set is built while the entrance fade still runs; the door tour hook reads the pad only once the scene test's phase 2 starts
+# (exit transition done), and it acts on a press edge, so a button already held when the hook goes live is never seen.
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+[[step]]
+label = "L2, held until the hook has read it (OOT_TEST_HOOK word 3 counts it): Link before room 7's wall, the web burnt, room 7 requested"
+press = ["l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 12, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "room 7 is requested and streamed in"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+label = "the wall is built and its box is in the pool"
+wait_until = { kind = "ram", sym = "OOT_PUZZLE_STATE", offset = 48, signed = true, op = "eq", value = 1 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "room7-wall-stands"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "one wall web of room 7's two stands: the one before the wall (0x1FC8, destroyed flag 0x08 set before the room was built) is not built; the other (0x1FC7 at -1355,-820,3, flag 0x07) is"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 52
+signed = true
+op = "eq"
+value = 0
+note = "the wall's switch flag 0x12 is clear: BgBreakwall_Init kept it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "ge"
+value = -2330
+note = "Link stands in front of the wall (x -2317 at the hook)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error (room 7's bundle: the list, the wall, the eggs' set)"
+
+[[step]]
+label = "the stick forward: Link walks up to the wall"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -2327 }
+timeout = 240
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "still forward for two seconds: the wall holds him (without it he would reach door 3 in a few ticks and walk through it into room 8)"
+lstick = [128, 0]
+hold = 120
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "room7-wall-blocks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "gt"
+value = -2345
+note = "Link is still in front of the wall's plane on x (it runs through -2345, -381 at 45 degrees)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "gt"
+value = -381
+note = "and on z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+offset = 0
+signed = true
+op = "eq"
+value = 7
+note = "he never reached door 3 (room 8 behind the wall)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 48
+signed = true
+op = "eq"
+value = 1
+note = "the wall still stands"

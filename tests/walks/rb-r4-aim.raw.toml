@@ -1,0 +1,50 @@
+[[step]]
+label = "R4: hold C-right, the Slingshot comes up (first person view)"
+press = ["l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 32, signed = true, op = "eq", value = 1 }
+timeout = 20
+
+[[step]]
+label = "R4: C-right held while the view settles"
+press = ["l2"]
+lstick = [128, 128]
+hold = 6
+
+[[step]]
+label = "R4: turn the view onto the eye switch over the door to room 5 (-314, -759, 960): the view's sideways error to it under 2 degrees"
+until = { kind = "expr", expr = "let ex = i32(OOT_TALK_CAMERA + 4) / 256 in let ez = i32(OOT_TALK_CAMERA + 12) / 256 in let dx = -314 - ex in let dz = 960 - ez in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in let s = dx * fz - dz * fx in let f = dx * fx + dz * fz in f > 0 && s * 30 < f && s * -30 < f" }
+max_iter = 120
+timeout = 120
+[[step.body]]
+when = { kind = "expr", expr = "let ex = i32(OOT_TALK_CAMERA + 4) / 256 in let ez = i32(OOT_TALK_CAMERA + 12) / 256 in let dx = -314 - ex in let dz = 960 - ez in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in dx * fz - dz * fx > 0" }
+[[step.body.body]]
+press = ["l2"]
+lstick = [108, 128]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "let ex = i32(OOT_TALK_CAMERA + 4) / 256 in let ez = i32(OOT_TALK_CAMERA + 12) / 256 in let dx = -314 - ex in let dz = 960 - ez in let fx = (i32(OOT_TALK_CAMERA + 16) - i32(OOT_TALK_CAMERA + 4)) / 128 in let fz = (i32(OOT_TALK_CAMERA + 24) - i32(OOT_TALK_CAMERA + 12)) / 128 in dx * fz - dz * fx <= 0" }
+[[step.body.body]]
+press = ["l2"]
+lstick = [148, 128]
+hold = 1
+
+[[step]]
+label = "R4: tilt the view up until it rises to the eye as steeply as the eye lies above it (the view vector is 100 units: compare its rise against the eye's rise per unit of distance)"
+until = { kind = "expr", expr = "let ex = i32(OOT_TALK_CAMERA + 4) / 256 in let ey = i32(OOT_TALK_CAMERA + 8) / 256 in let ez = i32(OOT_TALK_CAMERA + 12) / 256 in let dx = -314 - ex in let dy = -759 - ey in let dz = 960 - ez in let rise = (i32(OOT_TALK_CAMERA + 20) - i32(OOT_TALK_CAMERA + 8)) / 256 in rise * rise * (dx * dx + dy * dy + dz * dz) >= 10000 * dy * dy" }
+max_iter = 80
+timeout = 80
+[[step.body]]
+press = ["l2"]
+lstick = [128, 108]
+hold = 1
+
+[[step]]
+label = "R4: C-right let go: a seed leaves"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 40, signed = true, op = "ge", value = 1 }
+timeout = 20
+
+[[step]]
+label = "R4: the seed hits the eye: switch flag 4, the door to room 5 unbars"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 200

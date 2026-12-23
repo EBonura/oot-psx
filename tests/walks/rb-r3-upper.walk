@@ -1,0 +1,11 @@
+scene ydan
+start -904 -820 0 16384 cam 16384
+room 3
+seek -760 0 r 12 timeout 90 label R3 leave the tunnel
+press l1 hold 10 wait 2 label recenter
+seek -731 -125 r 12 timeout 90 label High shelf north side
+seek -718 -261 r 15 timeout 80 label West of shortcut
+seek -666 -290 r 8 timeout 140 label Line up with block
+seek -110 -290 r 6 timeout 420 buttons cross until OOT_PUZZLE_STATE+28 ge -365 label Push the shortcut east
+wait 25
+raw rb-r3-shortcut.raw.toml

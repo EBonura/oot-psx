@@ -1,0 +1,15 @@
+# Kokiri Forest (spot04), journey-message-continuation: from the spawn (x -68, z 941, yaw 25486, the camera probed at 24358 on the gate build) to Saria's house
+# villager, En_Ko params 4 (room 0 actor 12 at x 669, z 521). L1 (Z, no target) stays held the whole walk: the Parallel camera latches Link's spawn
+# heading (camera yaw 25460 after 40 ticks, guest and host agree), so the stick legs are camera-relative to a fixed yaw. Talk range is 100 units with Link
+# facing the villager within 0x2AAA (actors.rs attention_target).
+scene spot04
+start -68 -80 941 25486 cam 24358
+zhold on
+wait 40 
+autocheck 40 80
+goto 143 909 r 25 label cross the lower floor to the northbound slope
+goto 215 535 r 25 label climb the original northbound village slope
+goto 600 530 r 25 label cross the upper floor toward Saria's house villager
+goto 680 518 r 6 label approach the original villager within talk range
+zhold off
+wait 10

@@ -1,0 +1,94 @@
+# Cold New Game, original Kokiri Shop entrance and native return spawn.
+# Original collision waypoints follow the clear village slope to the shop.
+# Default-feature disc, normal pad input, no debug spawn.
+
+name = "oot-kokiri-shop-entry"
+title = "Original Kokiri Shop room entry and return"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-shop.toml
+# gate-lock: include openings/kokiri-enter-shop.toml
+
+[[step]]
+label = "walk to original shop exit floor"
+lstick = [166,230]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 300
+[[step]]
+wait = 27
+[[step]]
+label = "Wait for the shop return walk to finish before checking the landing"
+wait_until = { kind = "expr", expr = "i32(OOT_PLAYER_POS + 8) >= -256 && i32(OOT_PLAYER_HEALTH + 8) == 0" }
+timeout = 300
+[[step]]
+checkpoint = "native-shop-return-spawn-in-kokiri"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "eq"
+value = 854
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+# Kokiri spawn 4 at -272. Mode 14 walks 15 updates at 3 units, then coasts 3.75.
+op = "eq"
+value = -224
+note = "Where the walk-in from the shop's exit stops (start mode in the spawn params)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri Forest after the shop (NA_BGM_KOKIRI) plays the original's sequence 60"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 45104
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 1692
+note = "the Overworld scene table holds the collision boxes of the scene (0 would mean every query silently runs through the vertex tests)"
+
+# gate-lock: include openings/kokiri-blocks.toml

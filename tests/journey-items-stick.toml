@@ -1,0 +1,760 @@
+# C items and the Deku Stick. A cold New Game through the whole prologue, then, in a build with the `dekutest` and
+# `itemtest` features (test-only: the Deku Stick, Nut and Slingshot are in the pack and nothing is on a C button;
+# SELECT pins a torch at the stick tip), the pause menu's item page puts the stick on C-down and the nut on C-left
+# with the real pad, the C button takes the stick out, the torch lights it, and it burns down and is put away.
+# OOT_ITEMS_STATE: stick out, burn timer, length (Q12), the three C items (C-left | C-down << 8 | C-right << 16),
+# stick ammo, tip x y z.
+
+name = "oot-items-stick"
+title = "C items: the pause item page, the Deku Stick and its flame"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first frames inside, Link on his own feet"
+wait = 60
+[[step]]
+checkpoint = "tree-start"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 12
+op = "eq"
+value = 16777215
+note = "nothing on a C button"
+
+[[step]]
+label = "START opens the pause menu on the item page"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "item-page"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "the item page"
+
+[[step]]
+label = "the cursor starts on the stick: C-down puts it there"
+press = ["circle"]
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "stick-on-c-down"
+golden = false
+[[step]]
+label = "right to the nut, C-left"
+lstick = [255, 128]
+hold = 2
+[[step]]
+lstick = [128, 128]
+wait = 12
+[[step]]
+press = ["triangle"]
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "nut-on-c-left"
+golden = false
+[[step]]
+label = "START closes the menu"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "hud-with-c-items"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 12
+op = "eq"
+value = 16711681
+note = "the nut (item 1) on C-left, the stick (item 0) on C-down, C-right empty"
+
+[[step]]
+label = "C-down takes the stick out"
+press = ["circle"]
+[[step]]
+wait = 6
+[[step]]
+checkpoint = "stick-out"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the stick is in the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "unlit"
+# In a dekutest build the test hook holds the stick forward in the Tree (scene_test_phase 2), so Link walks against the entrance
+# geometry with the stick out and the pose here is fighter_walk_long, not the idle. The host proof (tools/player-check/examples/
+# held_stick_pose.rs, run on the real link.skm) holds the idle against the retail capture (tip 69.0 up, 24.9 out, hand 22.5 up).
+# fighter_walk_long measures tip 62..63 up, 818..1010 squared out, hand 20..21 up; the free-hands walk it replaces puts the tip
+# 19..46 up and 1970 or more squared out, so these bands fail if the stance clips are not in use.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 52
+signed = true
+op = "between"
+value = 62
+value_hi = 64
+note = "the tip stands 62 to 64 above the feet (fighter_walk_long; the free-hands walk put it 19 to 46 up)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 48
+signed = true
+op = "between"
+value = 800
+value_hi = 1010
+note = "the tip is 28 to 32 units out of the feet horizontally (fighter_walk_long; the free-hands walk put it 44 or more out)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 56
+signed = true
+op = "between"
+value = 20
+value_hi = 22
+note = "the left hand is 20 to 22 above the feet"
+
+[[step]]
+label = "SELECT pins the test torch at the tip: the stick catches fire"
+press = ["select"]
+[[step]]
+wait = 8
+[[step]]
+checkpoint = "stick-lit"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+signed = true
+op = "between"
+value = 150
+value_hi = 210
+note = "burning"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 5
+note = "five sticks in the pack"
+
+[[step]]
+label = "Link walks off the torch (a stick held at a lit torch stays at 200)"
+lstick = [128, 0]
+hold = 30
+[[step]]
+lstick = [128, 128]
+wait = 4
+[[step]]
+label = "Link turns right: a side view of the lit stick"
+lstick = [255, 128]
+hold = 6
+[[step]]
+lstick = [128, 128]
+wait = 1
+[[step]]
+checkpoint = "stick-side"
+golden = false
+
+[[step]]
+label = "Link walks toward the camera: a front view of the stick"
+lstick = [128, 255]
+hold = 12
+[[step]]
+lstick = [128, 128]
+wait = 3
+[[step]]
+checkpoint = "stick-front"
+golden = false
+
+[[step]]
+label = "Link walks off the torch again (the front view brought him back within its reach)"
+lstick = [128, 0]
+hold = 40
+[[step]]
+lstick = [128, 128]
+wait = 4
+
+[[step]]
+label = "it burns out: one stick is spent and the burnt one is put away"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 400
+[[step]]
+checkpoint = "stick-burnt"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4
+note = "four sticks left"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 45104
+note = "the stack stays inside its reserve"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

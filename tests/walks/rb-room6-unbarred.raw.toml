@@ -1,0 +1,46 @@
+[[step]]
+checkpoint = "room6-unbarred"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+op = "eq"
+value = 6
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

@@ -1,0 +1,13 @@
+[package]
+name = "load-plans"
+version = "0.1.0"
+edition = "2021"
+description = "The scene changes' read plans (scenes/load-plans.txt) from a headless run's CD command log and route log."
+
+# Standalone host workspace, like tools/perf-gate.
+[workspace]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

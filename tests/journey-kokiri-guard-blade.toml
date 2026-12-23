@@ -1,0 +1,461 @@
+# Cold file 1. Buy and equip the Deku Shield. No L1 focus when guarding.
+# A one-poll Square edge after one release poll should strike just like the late control.
+name = "oot-kokiri-guard-blade"
+title = "Sword, run and roll on the first interruptible shield release frame"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+# gate-lock: include openings/kokiri-shop-return-to-mido.toml
+# gate-lock: vblanks
+
+[[step]]
+sync = "poll"
+wait = 6
+
+[[step]]
+checkpoint = "ready-to-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+label = "Draw the earned sword before ordinary defense near Mido"
+press = ["square"]
+hold = 2
+[[step]]
+sync = "poll"
+wait = 45
+checkpoint = "drawn-lowering"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 14
+checkpoint = "guard-lowering"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 1
+[[step]]
+sync = "poll"
+label = "Square for one poll after 1 release poll"
+press = ["square"]
+hold = 1
+[[step]]
+sync = "poll"
+wait = 2
+checkpoint = "attack-lowering"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 19
+[[step.assert]]
+kind = "expr"
+expr = "((u32(OOT_SWORD_MOVE + 8) >> 27) & 1) == 1"
+[[step]]
+sync = "poll"
+wait = 45
+checkpoint = "drawn-released"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 14
+checkpoint = "guard-released"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 12
+[[step]]
+sync = "poll"
+label = "Square for one poll after 12 release polls"
+press = ["square"]
+hold = 1
+[[step]]
+sync = "poll"
+wait = 2
+checkpoint = "attack-released"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 19
+[[step.assert]]
+kind = "expr"
+expr = "((u32(OOT_SWORD_MOVE + 8) >> 27) & 1) == 1"
+[[step]]
+sync = "poll"
+wait = 45
+checkpoint = "returned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+press = ["r1"]
+lstick = [128,128]
+hold = 14
+checkpoint = "defense-before-run"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "release-before-run"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+label = "Forward run immediately after releasing R1"
+press = []
+lstick = [128,0]
+hold = 2
+checkpoint = "early-run"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 45
+checkpoint = "idle-after-run"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+press = ["r1"]
+lstick = [128,128]
+hold = 14
+checkpoint = "defense-before-roll"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "release-before-roll"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 11
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+label = "Forward roll immediately after releasing R1"
+press = ["cross"]
+lstick = [128,0]
+hold = 2
+checkpoint = "early-roll"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 45
+checkpoint = "idle-after-roll"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+
+# gate-lock: ticks
+# gate-lock: include openings/kokiri-blocks.toml

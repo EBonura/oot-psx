@@ -1,0 +1,70 @@
+# gate-lock: ticks
+# The House start of the cold New Game journeys built with the `dekutest` hook (`# gate-lock: include openings/new-game-to-greeting-end.toml`
+# after the prologue's A presses): first control in Link's House, out of the door onto the balcony and through Saria's greeting. The
+# hook then waits for her greeted flag and sets Link down on the Deku Tree's mouth exit. These are the first steps of
+# openings/new-game-to-kokiri-spawn.toml (an included file may not include another); keep the two in step.
+
+[[step]]
+label = "first control: the House under its fixed camera, Link where the wake-up left him"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 52 }
+timeout = 400
+
+[[step]]
+label = "the House is built and Link stands (the HUD hearts)"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 200
+
+[[step]]
+lstick = [128, 128]
+hold = 2
+
+[[step]]
+label = "walk to the door (the exit floor, x -36..36, z -216..-136; the stick is read against the House's fixed camera)"
+lstick = [13, 74]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 200
+
+[[step]]
+label = "the balcony: the place-name card, then Saria's greeting"
+lstick = [128, 128]
+hold = 60
+
+[[step]]
+label = "Saria's greeting runs: her text opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+lstick = [128, 128]
+hold = 2
+
+[[step]]
+label = "close the greeting"
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+label = "the script stops; play returns on the balcony"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 100

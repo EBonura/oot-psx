@@ -1,0 +1,10 @@
+[package]
+name = "oot-gohma-check"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[dependencies]
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }

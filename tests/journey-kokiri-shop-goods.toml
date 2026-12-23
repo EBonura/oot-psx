@@ -1,0 +1,466 @@
+# The Kokiri shelf's other goods (z_en_ossan.c sShopkeeperStores[OSSAN_TYPE_KOKIRI], z_en_girla.c sShopItemEntries; game/src/shop_goods.rs):
+# with 99 rupees and nothing bought, Deku Nuts (5) and a Deku Stick are first-time fanfares (CANBUY_RESULT_SUCCESS_FANFARE: the get-item
+# texts 0x34 and 0x37, then 0x6B), the 10 arrows (no bow) and the Deku Seeds (no bullet bag) refuse with 0x86, and a second nut pack is a
+# quick buy (CANBUY_RESULT_SUCCESS: textbox 0x84). The wallet ends at 99 - 15 - 10 - 15 = 59.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk build):
+# R1+R2+L2 held at the start hook stands Link at the shop door with a full wallet.
+
+name = "oot-kokiri-shop-goods"
+title = "Kokiri Shop: the other seven shelf items"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1+R2+L2 for the start hook: Link at the shop door (tests/walks/talk.env OOT_PLAYER_START_L1R1R2L2) with 99 rupees"
+press = ["l1", "r1", "r2", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 854 }
+timeout = 6000
+
+[[step]]
+label = "the wallet is full"
+wait_until = { kind = "ram", sym = "OOT_SHOP_STATE", offset = 0, op = "eq", value = 99 }
+timeout = 200
+
+[[step]]
+label = "Navi's text spot by the shop (En_Wonder_Talk2 params 0x461F: forced, 120 + 40 around (861,34,-340)) opens 0x218 by itself where Link stands"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "A through Navi's line until the box closes"
+block = "next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 10
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the shop"
+# Straight ahead: the start hook faces Link at the door (yaw -32768) and the camera stays behind him once Navi's text 0x218
+# closes (EnWonderTalk2 opens it the frame Link enters its volume, so the camera never swings away first); a diagonal stick
+# walks him into the wall left of the door.
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 45 }
+timeout = 900
+
+[[step]]
+label = "the shop room is loaded"
+wait_until = { kind = "ram", sym = "OOT_KEEPER_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+label = "walk up to the counter (as journey-kokiri-shopkeeper)"
+lstick = [90, 26]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 65 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 20 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 20
+
+# gate-lock: ticks
+[[step]]
+label = "A talks to the keeper"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 158 }
+timeout = 60
+
+# Messages that end in an event or stay up (the greeting, the shelf descriptions, the refusals, the thanks) never set the input
+# wait (OOT_MESSAGE_STATE+20, Dialogue::awaiting_input): those steps wait for all their letters (+12) instead, as
+# journey-kokiri-shopkeeper does for the greeting's eight.
+[[step]]
+label = "let A go while \"Welcome!\" prints whole"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "eq", value = 10 }
+timeout = 100
+
+[[step]]
+label = "a fresh A on the greeting opens the Talk / Quit menu (0x83)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 131 }
+timeout = 200
+
+[[step]]
+label = "the menu waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "stick right turns to the right shelf: the Deku Shield (0x9F)"
+lstick = [230, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 159 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 92 }
+timeout = 6000
+
+[[step]]
+label = "stick up takes the upper board: Deku Nuts 5 for 15 (0xB2)"
+lstick = [128, 26]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 178 }
+timeout = 300
+
+[[step]]
+checkpoint = "nuts-5-description"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 110 }
+timeout = 6000
+
+[[step]]
+label = "A asks to buy (0x7F)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 127 }
+timeout = 60
+
+[[step]]
+label = "the item comes off the shelf and the choice waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Buy: the fanfare, then the nut get-item text (0x34)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "Link takes the nuts and their text opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 52 }
+timeout = 1200
+
+[[step]]
+checkpoint = "nuts-5-get"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "A through the get-item text to the continue prompt (0x6B)"
+block = "next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 107 }
+max_iter = 6
+timeout = 12000
+
+[[step]]
+label = "the prompt waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Yes goes back to the menu"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 131 }
+timeout = 600
+
+[[step]]
+label = "15 rupees paid"
+wait_until = { kind = "ram", sym = "OOT_SHOP_STATE", offset = 0, op = "eq", value = 84 }
+timeout = 600
+
+# ---- Deku Stick: also a fanfare -------------------------------------------
+[[step]]
+label = "the menu waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "stick right: the right shelf opens on the cursor's board, the nuts again (0xB2)"
+lstick = [230, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 178 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 110 }
+timeout = 6000
+
+[[step]]
+label = "stick right to the outer column: Deku Stick for 10 (0xA1)"
+lstick = [230, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 161 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 127 }
+timeout = 6000
+
+[[step]]
+label = "A asks to buy (0x88)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 136 }
+timeout = 60
+
+[[step]]
+label = "the choice waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Buy: the stick get-item text (0x37)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "Link takes the stick"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 55 }
+timeout = 1200
+
+[[step]]
+checkpoint = "stick-get"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "A through the get-item text to the continue prompt (0x6B)"
+block = "next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 107 }
+max_iter = 6
+timeout = 12000
+
+[[step]]
+label = "the prompt waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Yes goes back to the menu"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 131 }
+timeout = 600
+
+[[step]]
+label = "10 more rupees paid"
+wait_until = { kind = "ram", sym = "OOT_SHOP_STATE", offset = 0, op = "eq", value = 74 }
+timeout = 600
+
+# ---- Left shelf: arrows and seeds refuse ----------------------------------
+[[step]]
+label = "the menu waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "stick left turns to the left shelf, upper board: 10 arrows for 20 (0xA0)"
+lstick = [26, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 160 }
+timeout = 300
+
+[[step]]
+checkpoint = "left-shelf-arrows"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 102 }
+timeout = 6000
+
+[[step]]
+label = "A asks to buy (0x8A)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 138 }
+timeout = 60
+
+[[step]]
+label = "the choice waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Buy: no bow, CANBUY_RESULT_CANT_GET_NOW_5 (0x86)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 134 }
+timeout = 60
+
+[[step]]
+label = "the refusal waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 23 }
+timeout = 6000
+
+[[step]]
+label = "A goes back to the description"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 160 }
+timeout = 60
+
+[[step]]
+label = "the description prints"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 102 }
+timeout = 6000
+
+[[step]]
+label = "stick down takes the lower board: Deku Seeds 30 for 30 (0xDF)"
+lstick = [128, 230]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 223 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 127 }
+timeout = 6000
+
+[[step]]
+label = "A asks to buy (0xDE)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 222 }
+timeout = 60
+
+[[step]]
+label = "the choice waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Buy: no bullet bag, CANBUY_RESULT_CANT_GET_NOW (0x86)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 134 }
+timeout = 60
+
+[[step]]
+checkpoint = "seeds-refused"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 74
+note = "a refusal charges nothing"
+
+[[step]]
+label = "the refusal waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 23 }
+timeout = 6000
+
+[[step]]
+label = "A goes back to the description"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 223 }
+timeout = 60
+
+[[step]]
+label = "the description prints"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 127 }
+timeout = 6000
+
+[[step]]
+label = "stick right from the inner column looks back to the keeper's menu"
+lstick = [230, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 131 }
+timeout = 300
+
+# ---- Deku Nuts (5) again: a quick buy -------------------------------------
+[[step]]
+label = "release the stick; the menu waits"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "stick right: the right shelf from the lower board, the Deku Shield (0x9F)"
+lstick = [230, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 159 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 92 }
+timeout = 6000
+
+[[step]]
+label = "stick up: the nuts (0xB2)"
+lstick = [128, 26]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 178 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 110 }
+timeout = 6000
+
+[[step]]
+label = "A asks to buy (0x7F)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 127 }
+timeout = 60
+
+[[step]]
+label = "the choice waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Buy: the nuts are owned, so the shop hands them over with its thanks (0x84)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 132 }
+timeout = 60
+
+[[step]]
+checkpoint = "quick-buy-thanks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the thanks waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 13 }
+timeout = 6000
+
+[[step]]
+label = "A goes back to the nuts' description"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 178 }
+timeout = 60
+
+[[step]]
+label = "the wallet ends at 59"
+wait_until = { kind = "ram", sym = "OOT_SHOP_STATE", offset = 0, op = "eq", value = 59 }
+timeout = 600
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "next"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

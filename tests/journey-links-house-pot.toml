@@ -1,0 +1,186 @@
+# Link's House: the Obj_Tsubo pot at (-118,0,51) (params 0x4103: object_tsubo's pot, drops a recovery heart) is lifted, carried and thrown
+# as a rock is (the Lift owner, lift.rs: Actor_OfferGetItem(GI_NONE, 30, 30), the lift clip with the pot taken on frame 4,
+# ObjTsubo_Thrown: gravity -1.2, wall probe 15 wide, breaks on the ground or a wall, ObjTsubo_SpawnCollectible).
+# OOT_LIFT (lift.rs State, repr(C)): byte 0 the phase (1 lift, 2 carry, 3 throw), 1 the held thing (0xFE a pot), 2 attached, 3 flying, 6 broken,
+# 8 the pot's pool slot (0xFF none); OOT_A_LABEL 7 reads Grab, 8 Throw.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/world.env (the gate-world build):
+# L1+R1+L2 held at the start hook stands Link 28 units in front of the Kokiri spawn the house's door leads to, facing the door.
+# (The 12-01 run never left Kokiri: see journey-links-house-records.toml; the start hook now keeps the facing it gives Link with L1 held.)
+# The walk to the pot: the house spawn is (-4,0,-114) facing +z (params 0x0EFF: the slow start mode, 15 ticks at speed 2.0, so he stands near
+# (-4,-77)); the fixed camera's yaw is 0x4FA5 (link_home_scene.bgcam). The pot offers itself within 30 units (lift.rs pot_carry_offer,
+# carry_offer_in(30, 30)) to a Link facing it (OFFER_DIRECTION 0x6000). The old single leg (yaw -34, stop at z 30) stopped about 40 units
+# out. Rehearsed on the host (tools/oot-walk, link_home col, camyaw 20389, arrival ends z -79 and -75): yaw -34 ((183,211), 147 degrees
+# clockwise) to z 40 slides to (-94,52..56); then yaw -90 ((106,184), 202 degrees clockwise, half stick) to x -96 stands him about 22 out,
+# facing -x. A straight line at the pot (yaw -42) runs into the trunk's bulge near x -83, z 7..31.
+
+name = "oot-links-house-pot"
+title = "Link's House: lift the pot, carry it, throw it, it breaks and drops a heart"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1+L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1R1L2)"
+press = ["l1", "r1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -31 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house, L1 held: the Parallel camera stays behind him, so stick up is his heading (+z)"
+press = ["l1"]
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 52 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -114)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -104, value_hi = -74 }
+timeout = 900
+
+[[step]]
+label = "the arrival walk ends (OOT_WALK[0], its ticks left): Link stands at x -4"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 0, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+label = "walk along yaw -34 degrees, past the trunk's bulge (x -83 at z 7..31), until z 40"
+lstick = [183, 211]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 40 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+label = "stop: he slides on to about (-94, 52), 24 units from the pot but facing past it"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+label = "walk -x (yaw -90) at half stick until x -96, short of the pot's push-out (21 units, x -97): facing it"
+lstick = [106, 184]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -96 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "links-house-before-the-pot"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house kit with the pot model and the universal clip bank loaded"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+offset = 0
+op = "eq"
+value = 7
+note = "the pot offers itself: A reads Grab"
+
+[[step]]
+label = "A: Link lifts the pot and carries it"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", offset = 0, size = 1, op = "eq", value = 2 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand with it a moment"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "links-house-carrying-the-pot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 2
+size = 1
+op = "eq"
+value = 1
+note = "the pot is in his hands"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 8
+size = 1
+op = "le"
+value = 254
+note = "it is a pot of the pool (slot 2 of the house's list)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+offset = 0
+op = "eq"
+value = 8
+note = "A reads Throw"
+
+[[step]]
+label = "A: Link throws it"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", offset = 3, size = 1, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+label = "it flies and breaks on the floor or a wall"
+wait_until = { kind = "ram", sym = "OOT_LIFT", offset = 6, size = 1, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+checkpoint = "links-house-pot-broken"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 3
+size = 1
+op = "eq"
+value = 0
+note = "no longer flying"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 8
+size = 1
+op = "eq"
+value = 255
+note = "the pot is gone"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_STRIKE"
+offset = 2
+size = 2
+op = "eq"
+value = 10375
+note = "the last effect struck is NA_SE_EV_POT_BROKEN 0x2887 (ObjTsubo_AirBreak), from the forest's play sounds"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

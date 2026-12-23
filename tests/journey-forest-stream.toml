@@ -1,0 +1,80 @@
+# Seed above Kokiri Forest's west pool, upstream from the planks.
+# OOT_PLAYER_START="368 0 -320 -16384", skipfront,skipprologue,dekutest,forestwalk,scenecheck,gatelock,gateseed.
+name = "oot-forest-stream"
+title = "Kokiri Forest, swim to the bank and leave the water"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 4000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", op = "eq", value = 368 }
+timeout = 4000
+
+[[step]]
+sync = "poll"
+wait = 58
+checkpoint = "afloat"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 24
+note = "treading water in the stream"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+sync = "poll"
+lstick = [128, 0]
+hold = 12
+checkpoint = "swim"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 24
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "lt"
+value = 365
+
+[[step]]
+sync = "poll"
+lstick = [128, 0]
+hold = 32
+checkpoint = "bank"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "lt"
+value = 160
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "ne"
+value = 24
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864

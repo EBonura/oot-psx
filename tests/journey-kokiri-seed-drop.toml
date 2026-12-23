@@ -1,0 +1,138 @@
+# forestwalk, scenecheck, gateseed, gatelock, skipfront, skipprologue and dekutest.
+# OOT_FOREST_REFILL=1 OOT_PLAYER_START_L1R1R2="-295 160 2257 0 2"
+# Start with the Slingshot and 18 seeds. Swing at a real room 2 bush.
+# The drop roll, physics, offer, reward and message run without injected inputs to memory.
+name = "oot-forest-seed-drop"
+title = "Kokiri room 2, cut a bush and collect five seeds"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 13000
+pad = "dualshock"
+
+[[step]]
+press = ["l1","r1","r2"]
+hold_until = { kind="ram",sym="OOT_PLAYER_POS", signed=true,op="eq",value=-295 }
+timeout = 6000
+
+[[step]]
+sync="poll"
+wait=18
+checkpoint="bush"
+golden=false
+[[step.assert]]
+kind="ram"
+sym="OOT_ITEMS_STATE"
+offset=36
+op="eq"
+value=18
+
+[[step]]
+sync="poll"
+press=["square"]
+hold=2
+[[step]]
+sync="poll"
+wait=13
+[[step]]
+sync="poll"
+press=["square"]
+hold=2
+[[step]]
+sync="poll"
+wait=6
+checkpoint="swing"
+golden=false
+[[step]]
+sync="poll"
+wait=18
+checkpoint="reward"
+golden=false
+[[step]]
+sync="poll"
+lstick=[85,0]
+hold=9
+[[step]]
+sync="poll"
+wait=95
+checkpoint="take"
+golden=false
+
+[[step.assert]]
+kind="ram"
+sym="OOT_GRASS_CUTS"
+offset=0
+op="eq"
+value=1
+
+[[step.assert]]
+kind="ram"
+sym="OOT_DROPS"
+offset=0
+op="eq"
+value=0
+
+[[step.assert]]
+kind="ram"
+sym="OOT_ITEMS_STATE"
+offset=36
+op="eq"
+value=23
+
+[[step.assert]]
+kind="ram"
+sym="OOT_MESSAGE_STATE"
+offset=4
+op="eq"
+value=220
+
+[[step.assert]]
+kind="ram"
+sym="OOT_MESSAGE_STATE"
+offset=20
+op="eq"
+value=1
+
+[[step]]
+sync="poll"
+press=["cross"]
+hold=2
+[[step]]
+sync="poll"
+wait=35
+checkpoint="resume"
+golden=false
+
+[[step.assert]]
+kind="ram"
+sym="OOT_MESSAGE_STATE"
+offset=0
+op="eq"
+value=0
+
+[[step.assert]]
+kind="ram"
+sym="OOT_ITEMS_STATE"
+offset=36
+op="eq"
+value=23
+
+[[step.assert]]
+kind="ram"
+sym="OOT_LOAD_ERROR"
+offset=0
+op="eq"
+value=0
+
+[[step.assert]]
+kind="ram"
+sym="OOT_MUSIC_LOAD_ERROR"
+offset=0
+op="eq"
+value=0
+
+[[step.assert]]
+kind="ram"
+sym="OOT_SFX_UNKNOWN"
+offset=0
+op="eq"
+value=0

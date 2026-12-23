@@ -1,0 +1,53 @@
+# En_Wonder_Item modes 5 and 6 (EnWonderItem_MultitagOrdered): the ordered chain at (1074,0,178) (params 0x2A63, rot.z 2: two tag points) reads
+# the tag points (1069,0,406) then (1074,0,-80). Link runs through the first and the second within 81 ticks (8.25 units a tick: about 60) and the blue
+# rupee is given at once; the second tag point first would kill the chain.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env, holding R2.
+
+name = "oot-wonder-ordered-kokiri"
+title = "Kokiri Forest: the ordered pair of tag points gives a blue rupee"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (R2 held)"
+press = ["r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 1069 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+[[step]]
+label = "run through the first tag point and on to the second"
+lstick = [118, 0]
+hold_until = { kind = "ram", sym = "OOT_WORLD", offset = 0, op = "ge", value = 1 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+hold = 10
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "chain-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 0
+size = 4
+op = "eq"
+value = 1
+note = "the chain dropped once"

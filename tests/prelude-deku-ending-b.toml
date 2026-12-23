@@ -1,0 +1,193 @@
+# Shared from the Emerald sequence through the playable return to Kokiri Forest.
+[[step]]
+label = "the script opens text 0x0080"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 128 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-text-0080-emerald"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the script opens text 0x102a"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4138 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-text-102a"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 705"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 705 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-701"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 790"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 790 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-781"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 890"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 890 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-881"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 950"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 950 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-941-relative"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x102b"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4139 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-text-102b"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 1010"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 1010 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-1001"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x102c"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4140 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-text-102c"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 1080"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 1080 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-1071"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 1150"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 1150 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-walk-away"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Part9's destination: the nine parts are over"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 8, signed = true, op = "eq", value = 9 }
+timeout = 3000
+
+[[step]]
+label = "ENTR_KOKIRI_FOREST_11 loads Kokiri Forest again at black: Link stands at its spawn (spot04 spawn 11, (1790, 0, 135))"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 1790 }
+timeout = 4000
+
+[[step]]
+label = "the scene is Kokiri Forest"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 60
+
+[[step]]
+wait = 120
+
+[[step]]
+checkpoint = "play-after-ending"
+golden = false
+[[step.assert]]
+kind = "not_flat"

@@ -1,0 +1,142 @@
+# The walk out of a house (z_player.c Player_HandleExitsAndVoids -> func_80838E70, Player_Action_80845CA4): every door-less exit floor of
+# Link's House, the Kokiri houses and the shop is a floor conveyor (SurfaceType_GetConveyorSpeed 3, SurfaceType_IsFloorConveyor), and
+# the walk Link takes over the fade heads along its yaw (sConveyorYaw: 0x8000, out through the house's door) at the speed he walked onto
+# it with, whatever way he came in. The pad does nothing from the contact on (play->transitionTrigger).
+# Mido's House (kokiri_home4): Link walks in from Kokiri, then walks back onto the exit floor at the angle the fixed camera's stick
+# gives; at the contact the exit's conveyor yaw is recorded (OOT_WALK[4]), the stick is let go, and over the fast fade (7 ticks) he
+# turns square to the door (OOT_WALK[5], his facing) and keeps walking out (z down) with no input, then arrives in Kokiri at spawn 9.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` (+ devram on the combined branch) with
+# tests/walks/world.env (the gate-world build): L1L2 held at the start hook stands Link 28 units in front of the house's Kokiri spawn,
+# facing the door.
+
+name = "oot-house-walk-out"
+title = "Leaving a house: the exit floor walks Link out through the door"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# The contact is waited for on OOT_EXIT_CONTACTS, not on OOT_WALK[4]: EXIT_YAW keeps the last exit's conveyor yaw, and Kokiri's door into
+# the house is a conveyor of the same 0x8000, so the word already read 0x8000 on arrival and the old wait passed before Link moved (the
+# released-stick step then saw his facing 0, the arrival's). OOT_WALK[5] is written every gameplay tick of a scenecheck build.
+# gate-lock: ticks
+[[step]]
+label = "hold L1L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1L2)"
+press = ["l1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "eq", value = -514 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 40 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -162)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -152, value_hi = -102 }
+timeout = 900
+
+[[step]]
+label = "walk onto the exit floor at the camera's angle until it is touched: the second exit contact of the run (the first is Kokiri's door)"
+lstick = [40, 81]
+hold_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "ge", value = 2 }
+timeout = 600
+
+[[step]]
+checkpoint = "exit-contact"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 40
+note = "still in Mido's House: the walk out runs over the fade"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EXIT_CONTACTS"
+op = "eq"
+value = 2
+note = "one contact for the house's exit floor after Kokiri's door, none before the walk (the pad is frozen from it on)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALK"
+offset = 16
+op = "eq"
+value = 0x8000
+note = "the exit floor is a floor conveyor pointing out of the door (direction 32 -> 0x8000)"
+
+[[step]]
+label = "stick released: Link turns square to the door by himself"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 20, op = "between", value = 0x7C00, value_hi = 0x8400 }
+timeout = 12
+
+[[step]]
+label = "and walks on out (z below the exit floor's inner edge, -183) with no input"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -195 }
+timeout = 12
+
+[[step]]
+checkpoint = "walking-out"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 40
+note = "the turn and the walk happen before the house is left"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALK"
+offset = 12
+op = "ge"
+value = 16
+note = "still moving (speed >= 0.25) with the stick at rest"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALK"
+offset = 8
+op = "ge"
+value = 1
+note = "the stick Link is given is the walk's, not the pad's"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALK"
+offset = 4
+op = "ge"
+value = 1
+note = "(read once the walk is under way: the contact tick writes OOT_WALK before the exit starts) the walk's stick: the entrance speed Link walked onto the exit with"
+
+[[step]]
+label = "Kokiri after the house: Link walks out of the door from spawn 9"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -478, value_hi = -440 }
+timeout = 900
+
+[[step]]
+checkpoint = "kokiri-after-the-walk-out"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0e02
+note = "Kokiri spawn 9's params: the door the house's exit list names"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

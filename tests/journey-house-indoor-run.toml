@@ -1,0 +1,77 @@
+# Room behaviour indoors (z_scene.c Scene_CommandRoomBehavior, z_player_lib.c Player_SetBootData): a room whose header says
+# ROOM_TYPE_INDOORS (Link's House, the Kokiri houses, the shop: cooked into the scene chunk's room rows by `oot-extract --scene-scn`)
+# lowers R_RUN_SPEED_LIMIT from 550 to 500, so Link runs at 5.0 at most inside and at 5.5 outside; the hops and the jump slash
+# (Player_ActionHandler_10) are refused there too.
+# Kokiri Forest first: a full-stick run tops out at 5.5 (OOT_WALK[3] = speed Q12 >> 4 = 1408); then in Mido's House (kokiri_home4,
+# type 2) the same run tops out at 5.0 (1280).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` (+ devram on the combined branch) with
+# tests/walks/world.env (the gate-world build): L1L2 held at the start hook stands Link 28 units in front of the house's Kokiri spawn,
+# facing the door. Needs the scene chunks of `make extract` with the room rows.
+
+name = "oot-house-indoor-run"
+title = "Room behaviour: Link runs slower indoors"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1L2)"
+press = ["l1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "eq", value = -514 }
+timeout = 6000
+
+[[step]]
+label = "turn round and run away from the door at full stick until he reaches top speed outside"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 12, op = "ge", value = 1400 }
+timeout = 120
+
+[[step]]
+checkpoint = "outdoor-top-speed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALK"
+offset = 12
+op = "between"
+value = 1400
+value_hi = 1408
+note = "R_RUN_SPEED_LIMIT 550 in Kokiri Forest (ROOM_TYPE_NORMAL): 5.5"
+
+[[step]]
+label = "come back and walk through the door into the house"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 40 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -162)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -152, value_hi = -102 }
+timeout = 900
+
+[[step]]
+label = "run into the room at full stick (away from the door) until he stops gaining speed"
+lstick = [240, 188]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 12, op = "ge", value = 1270 }
+timeout = 120
+
+[[step]]
+checkpoint = "indoor-top-speed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALK"
+offset = 12
+op = "between"
+value = 1270
+value_hi = 1280
+note = "R_RUN_SPEED_LIMIT 500 in a ROOM_TYPE_INDOORS room: 5.0, not 5.5"

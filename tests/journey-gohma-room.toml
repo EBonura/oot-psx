@@ -1,0 +1,111 @@
+# Gohma's lair (ydan_boss): admission and the meeting. A build with `skipfront,skipprologue,dekutest,bosstest` (test-only): Kokiri to the
+# Mouth exit, the Deku Tree, and straight on through the tree's exit-to-lair entrance (0x40F). The scene id word is 0 (ydan) in the
+# tree and 17 (0x11, ydan_boss) in the lair. Link then walks into the arena and the encounter plays.
+
+name = "oot-gohma-room"
+title = "Gohma's lair: admission and the meeting"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "lair-spawn"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "Gohma is alive in the lair"
+
+[[step]]
+label = "walk forward until the encounter takes Link over (cutscene state 1)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "ge", value = 1 }
+timeout = 400
+
+[[step]]
+lstick = [128, 128]
+wait = 10
+
+[[step]]
+checkpoint = "encounter-10"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "encounter-70"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait = 100
+
+[[step]]
+checkpoint = "encounter-170"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "encounter-230"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "encounter-270"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

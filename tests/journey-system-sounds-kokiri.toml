@@ -1,0 +1,218 @@
+# Kokiri Forest: the interface's sounds (resident, tools/oot-extract/src/audio_cook.rs SYSTEM_IDS) and Link's roll (the forest's
+# own set). The Kokiri boy type 1's talk (0x1005, five boxes): NA_SE_SY_MESSAGE_PASS (0x4818) as A turns a box
+# (Message_ShouldAdvance), NA_SE_SY_MESSAGE_END (0x482E) as the last box's text is all out (Message_DrawText), NA_SE_SY_DECIDE
+# (0x4808) as A closes it (Message_Update); Z on him: NA_SE_SY_LOCK_ON_HUMAN (0x4810) as the reticle takes him (Attention_Update);
+# the pause menu: NA_SE_SY_WIN_OPEN (0x4800) and _CLOSE (0x4801) (func_800F64E0), NA_SE_SY_WIN_SCROLL_LEFT (0x4825) as L1 turns
+# to the equipment page (KaleidoScope_SetupPageSwitch); then a roll away from him: NA_SE_PL_ROLL (0x083C) on its frame 6
+# (sRollAnimSfxList). OOT_SFX_LAST_ID is the last sound played, OOT_SFX_UNKNOWN the requests no table held.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the
+# gate-talk build): Link at the default start, the Kokiri boy type 1 in range, facing -z.
+
+name = "oot-system-sounds-kokiri"
+title = "Kokiri Forest: the text box, the Z-target, the pause menu and the roll make their sounds"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link by the Kokiri boy once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames (the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "before"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "every sound asked for so far is in a table"
+
+[[step]]
+label = "A talks"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+label = "the first box prints and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A turns the first box: NA_SE_SY_MESSAGE_PASS"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18456 }
+timeout = 200
+
+[[step]]
+label = "A turns each box as it finishes printing until the last one (box index 4) is up"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, op = "eq", value = 4 }
+max_iter = 10
+timeout = 12000
+
+[[step]]
+label = "the last box's text is all out: NA_SE_SY_MESSAGE_END"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18478 }
+timeout = 6000
+
+[[step]]
+label = "A closes the box"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "text-closed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_LAST_ID"
+offset = 0
+op = "eq"
+value = 18440
+note = "NA_SE_SY_DECIDE as A closed the box"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "the text box's sounds are resident"
+
+[[step]]
+label = "the talk camera hands back to the follow camera"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "Z (L1) held on the Kokiri: the reticle takes him, NA_SE_SY_LOCK_ON_HUMAN"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18448 }
+timeout = 60
+
+[[step]]
+label = "Z released: with the default Switch targeting the lock holds (Attention_Update keeps the focus while the target stays in range)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 1769472 }
+timeout = 20
+
+[[step]]
+label = "Z again: Switch targeting moves the lock to the arrow's next candidate (other villagers stand near), and lets go once there is none new (Player_UpdateZTargeting): press Z until the letterbox starts to close"
+block = "z-again"
+until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "le", value = 1769471 }
+max_iter = 8
+timeout = 2000
+
+[[step]]
+label = "Z up: the letterbox goes"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+label = "START: the pause menu starts to open"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+label = "its first tick: NA_SE_SY_WIN_OPEN"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18432 }
+timeout = 60
+
+[[step]]
+label = "the menu is open on the item page"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+label = "L1 turns to the equipment page: NA_SE_SY_WIN_SCROLL_LEFT"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18469 }
+timeout = 60
+
+[[step]]
+label = "the page has turned"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+label = "START closes the menu: NA_SE_SY_WIN_CLOSE"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18433 }
+timeout = 60
+
+[[step]]
+label = "the pause state returns to gameplay"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+label = "Link turns and runs away from the Kokiri (+z) until he is 100 units from the start, out of his talk range"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = -135 }
+timeout = 600
+
+[[step]]
+label = "A with the stick forward: a roll, NA_SE_PL_ROLL on its frame 6 (the forest's own set)"
+press = ["cross"]
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 2108 }
+timeout = 60
+
+[[step]]
+checkpoint = "after"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "every sound asked for since boot was in a table (resident or the forest's own)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# As in journey-talk-ko1b: wait up to 6000 ticks for the box to finish printing, then hold A until the game takes it.
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200
+
+# One Z press and release, each held for two of the game's pad polls.
+# gate-lock: vblanks
+[[block]]
+name = "z-again"
+
+[[block.step]]
+press = ["l1"]
+sync = "poll"
+hold = 2
+[[block.step]]
+lstick = [128, 128]
+sync = "poll"
+hold = 2

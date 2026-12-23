@@ -1,0 +1,1792 @@
+# Original EnBox COL frontZ=-19.42 andPlayer14radius requirecenterZ<=-33.42.
+# Aimoriginalofferrange localZ~-38/world2207; noactorreposition/depthchange.
+# Installed4a43 baseline versus independent original00AA light candidate.
+# Same ordinary approach; original audio remains parked separately.
+name = "oot-chest-light-candidate"
+title = "Original chest light lifecycle and resource readmission"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 30
+note = "the title screen (NA_BGM_TITLE) plays the original's sequence 30"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 87
+note = "the file select (NA_BGM_FILE_SELECT) plays the original's sequence 87"
+
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+# gate-lock: ticks
+[[step]]
+label = "gameplay starts when the heart strip shows"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 1200
+
+[[step]]
+label = "shared gameplay camera anchor"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, op = "ge", value = 80 }
+timeout = 800
+
+[[step]]
+label = "published stable gameplay camera"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 4, op = "eq", value = 1 }
+timeout = 200
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 64, signed = true, op = "eq", value = 808 }
+timeout = 200
+
+[[step]]
+checkpoint = "kokiri-start"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 40
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "pixels"
+color = [200, 30, 30]
+color_tol = 60
+region = { x = 20, y = 18, w = 50, h = 14 }
+min_count = 12
+note = "HUD hearts"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri Forest after the prologue (NA_BGM_KOKIRI) plays the original's sequence 60"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_HISTORY"
+op = "eq"
+value = 1263148860
+note = "the prologue played the Deku Tree theme (75), the Navi opening (74), Link's House (31) and Kokiri Forest (60), in that order"
+
+[[step]]
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 200
+
+[[step]]
+label = "settle native Parallel1 initialization before movement"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "northwest lower floor"
+press = ["l1"]
+lstick = [23, 57]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 480 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north village ramp"
+press = ["l1"]
+lstick = [10, 81]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 110 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north ramp bend"
+press = ["l1"]
+lstick = [6, 92]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -70 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "west ramp"
+press = ["l1"]
+lstick = [39, 219]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -710 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south upper ramp"
+press = ["l1"]
+lstick = [210, 225]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 510 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "east upper floor"
+press = ["l1"]
+lstick = [255, 123]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -580 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south upper bend"
+press = ["l1"]
+lstick = [184, 242]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 650 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "west training approach"
+press = ["l1"]
+lstick = [91, 249]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -790 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south tunnel approach"
+press = ["l1"]
+lstick = [210, 225]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1030 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "align west of native tunnel center"
+press = ["l1"]
+lstick = [30, 210]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -820 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "center at native tunnel"
+press = ["l1"]
+lstick = [164, 98]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -792 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+# Closed-loop alignment on the crawlspace wall polygon (a 16-unit zone, x -793..-777 once the approach
+# has drifted about -3). Each step is a no-op when its condition already holds, so the route reaches the
+# zone from either side whatever the build's timing put Link at: +x until x >= -785, then -x until x <= -779.
+[[step]]
+label = "settle on the crawlspace zone from the west"
+press = ["l1"]
+lstick = [148,111]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -785 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "settle on the crawlspace zone from the east"
+press = ["l1"]
+lstick = [108,145]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -779 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "release L1 and let the Normal camera settle"
+lstick = [128,128]
+hold = 50
+[[step]]
+label = "approach the original crawl wall heading south"
+lstick = [211,183]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1043 }
+timeout = 67
+[[step]]
+label = "stop at the wall"
+lstick = [128,128]
+hold = 10
+[[step]]
+checkpoint = "native-enter-prompt"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -793
+value_hi = -777
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1040
+value_hi = 1059
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step]]
+label = "fresh A enters the original crawlspace"
+press = ["cross"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 1 }
+timeout = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 2 }
+timeout = 234
+[[step]]
+checkpoint = "native-held-crawl-pose"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -801
+value_hi = -769
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1059
+value_hi = 1379
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+label = "held tunnel state owns movement and grass input"
+press = ["square"]
+lstick = [255,128]
+hold = 60
+[[step]]
+checkpoint = "held-crawl-isolation"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -801
+value_hi = -769
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1059
+value_hi = 1379
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+op = "eq"
+value = 0
+[[step]]
+wait = 7
+[[step]]
+label = "crawl forward using original raw stick input"
+lstick = [128,0]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 3 }
+timeout = 400
+[[step]]
+checkpoint = "native-tunnel-exit"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+offset = 8
+op = "eq"
+value = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 0 }
+timeout = 234
+[[step]]
+checkpoint = "training-area-after-crawl"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = 1379
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -801
+value_hi = -769
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step]]
+label = "settle the camera behind native tunnel exit facing"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "native-training-heading"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "follow original clear floor beyond the tunnel"
+press = ["l1"]
+lstick = [83,27]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1490 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "cross original training ground to the sword path"
+press = ["l1"]
+lstick = [23,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -238 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "walk the original path toward the sword chest"
+press = ["l1"]
+lstick = [128,0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2210 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+# Full native wall precision resolves this approach at X=-212, exactly outside
+# the chest's strict 20-unit side bound. Center with ordinary low-stick input.
+[[step]]
+label = "center on the original chest front"
+press = ["l1"]
+lstick = [178,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "le", value = -232 }
+timeout = 60
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "step back so the forward turn requires ordinary movement"
+press = ["l1"]
+lstick = [128,178]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2215 }
+timeout = 60
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "face the original chest from its front (the chest is solid: the push stops at z 2211)"
+press = ["l1"]
+lstick = [128,78]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7# gate-lock: ticks
+[[step]]
+checkpoint = "original-sword-chest-before-opening"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -251
+value_hi = -223
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 2204
+value_hi = 2211
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 178
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 0
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -251 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -223 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "eq", value = 178 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2204 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2211 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 1
+[[step]]
+label = "identical ordinary attempt into original chest front"
+press = ["l1"]
+lstick = [128,78]
+hold = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "original-chest-solid-front-attempt"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "le"
+value = 2211
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 178
+[[step]]
+label = "fresh native action button opens the original chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 180
+[[step]]
+checkpoint = "native-chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "ordinary neutral time for original parent frame10 and visible child"
+wait = 60
+[[step]]
+checkpoint = "original-chest-light-early-visible"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 28
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 4
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 8
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 12
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 16
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 20
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 24
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 28
+op = "ge"
+value = 0
+
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 2 }
+timeout = 600
+[[step]]
+checkpoint = "original-chest-light-phase-two-visible"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 4
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 8
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 12
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 16
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 20
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 24
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 28
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 12
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+op = "ge"
+value = 0
+[[step]]
+# Late item phase2 is401route ticks afteracceptance; original130/1.5 actor alreadycompleted.
+# Independent clock rate/completion are separately bound by executed productionhostfixture.
+checkpoint = "original-chest-completed-animation"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 3
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 1200
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+[[step]]
+checkpoint = "original-kokiri-sword-message-page-one"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 164
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+[[step]]
+wait = 20
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 180
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+[[step]]
+checkpoint = "original-kokiri-sword-message-page-two"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 164
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+[[step]]
+wait = 20
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 300
+[[step]]
+checkpoint = "earned-sword-after-original-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+# Preserve the qualified neutral release/settle before the fresh Start edge.
+# Baseline capture stopped at the prior immediate-Start attempt; active-child
+# Pause is claimed only if candidate telemetry confirms present=1 here.
+[[step]]
+wait = 20
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 120
+[[step]]
+checkpoint = "original-chest-awards-exactly-once"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+
+# Equipment comes from the original chest above, never seeded inventory.
+
+[[step]]
+checkpoint = "original-chest-light-before-start-state"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 4
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 8
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 12
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 16
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 20
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 24
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 28
+op = "ge"
+value = 0
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 12
+op = "eq"
+value = 0
+
+# Pause promptly AFTER original item textbox closes. Actual child telemetry
+# decides whether this is a live-child freeze or already-ended readmission.
+[[step]]
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 900
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 600
+[[step]]
+wait = 180
+[[step]]
+checkpoint = "original-chest-light-pause-numeric-state"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 4
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 8
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 12
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 16
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 20
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 24
+op = "ge"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 28
+op = "ge"
+value = 0
+[[step]]
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 600
+[[step]]
+# Word7 is set1 by the modal loop, including its closing iteration; only the
+# actual restored gameplay path clears it0 (installedmain1693). Phase0 alone
+# can be published before assets/code readmit completes.
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 28, op = "eq", value = 0 }
+timeout = 1800
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "original-chest-light-resumed-world"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4353
+[[step]]
+label = "ordinary neutral updates for natural child356 completion and admitted Destroy"
+wait = 1200
+[[step]]
+checkpoint = "original-chest-light-natural-lifetime-completed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 16
+op = "eq"
+value = 1458176
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 20
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 24
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 28
+op = "ge"
+value = 1
+
+
+[[step]]
+checkpoint = "original-chest-awards-once-after-readmission"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+
+# Equipment comes from the original chest above, never seeded inventory.

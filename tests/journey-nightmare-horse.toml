@@ -1,0 +1,174 @@
+# Cold New Game through the nightmare's Ganondorf beats, for the frames of his horse (ENVIEWER_TYPE_4_HORSE_GANONDORF,
+# z_en_viewer.c): channel 1 cue 2 from 221 (idle once sTimer is 0), cue 1 at 361 to 375 (sTimer 100, the rearing restarts
+# as a loop), cue 2 from 376 (idle again once sTimer runs out, 21 frames after the cue 1). Pictures only; default-feature disc.
+
+name = "oot-nightmare-horse"
+title = "Ganondorf's horse idling and rearing in the nightmare"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed after File 1 is confirmed: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+
+[[step]]
+label = "the file select's music stops"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 0 }
+timeout = 600
+
+
+[[step]]
+label = "the nightmare reaches cutscene frame 60"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 60" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs60"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 200"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 200" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs200"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 250"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 250" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs250"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 330"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 330" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs330"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 362"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 362" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs362"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 366"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 366" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs366"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 370"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 370" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs370"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 374"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 374" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs374"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 380"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 380" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs380"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 390"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 390" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs390"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 396"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 396" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs396"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 400"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 400" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs400"
+golden = false
+
+[[step]]
+label = "the nightmare reaches cutscene frame 410"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 410" }
+timeout = 12000
+
+[[step]]
+checkpoint = "horse-cs410"
+golden = false

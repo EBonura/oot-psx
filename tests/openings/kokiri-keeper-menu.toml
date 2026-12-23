@@ -1,0 +1,84 @@
+[[step]]
+label = "ordinary approach to the original keeper counter"
+lstick = [90,26]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 65 }
+timeout = 100
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "native-kokiri-keeper-counter"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step]]
+label = "fresh A accepts the original keeper talk offer"
+press = ["cross"]
+lstick = [128,128]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "eq", value = 10 }
+timeout = 100
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "native-keeper-welcome"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 158
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 1
+[[step]]
+press = ["cross"]
+lstick = [128,128]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 200
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "native-keeper-talk-quit-menu"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 131
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0

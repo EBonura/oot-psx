@@ -1,0 +1,358 @@
+# gate-lock: ticks nested
+# After the Emerald, Mido now ends 0x1045 by walking away.
+
+[[step]]
+label = "Approach Mido before the river"
+until = { kind = "expr", expr = "(let dx = 1522 - i32(OOT_PLAYER_POS) in let dz = 105 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 13225)" }
+max_iter = 550
+timeout = 550
+seek_body = "1522 105 run"
+
+[[step]]
+lstick = [128, 128]
+hold = 5
+
+[[step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 1 }
+timeout = 240
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4165 }
+timeout = 120
+
+[[step]]
+checkpoint = "mido-with-emerald"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_STATE"
+offset = 24
+op = "eq"
+value = 4165
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, op = "eq", value = 11 }
+timeout = 900
+
+[[step]]
+wait_until = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE + 12) == i32(OOT_MESSAGE_STATE + 16)" }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MIDO_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 30
+
+[[step]]
+checkpoint = "mido-walks"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MIDO_STATE", op = "eq", value = 0 }
+timeout = 450
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 0 }
+timeout = 450
+
+[[step]]
+checkpoint = "mido-gone"
+golden = false
+
+# Follow the stream, then the west path to the Lost Woods bridge.
+
+[[step]]
+label = "Cross the village 1"
+until = { kind = "expr", expr = "(let dx = 1430 - i32(OOT_PLAYER_POS) in let dz = 142 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "1430 142 run"
+
+[[step]]
+label = "Cross the village 2"
+until = { kind = "expr", expr = "(let dx = 1290 - i32(OOT_PLAYER_POS) in let dz = 166 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "1290 166 run"
+
+[[step]]
+label = "Cross the village 3"
+until = { kind = "expr", expr = "(let dx = 1080 - i32(OOT_PLAYER_POS) in let dz = 156 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "1080 156 run"
+
+[[step]]
+label = "Cross the village 4"
+until = { kind = "expr", expr = "(let dx = 865 - i32(OOT_PLAYER_POS) in let dz = 179 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "865 179 run"
+
+[[step]]
+label = "Cross the village 5"
+until = { kind = "expr", expr = "(let dx = 612 - i32(OOT_PLAYER_POS) in let dz = 187 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "612 187 run"
+
+[[step]]
+label = "Cross the village 6"
+until = { kind = "expr", expr = "(let dx = 2 - i32(OOT_PLAYER_POS) in let dz = 163 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "2 163 run"
+
+[[step]]
+label = "Cross the village 7"
+until = { kind = "expr", expr = "(let dx = -274 - i32(OOT_PLAYER_POS) in let dz = -243 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "-274 -243 run"
+
+[[step]]
+label = "Cross the village 8"
+until = { kind = "expr", expr = "(let dx = -837 - i32(OOT_PLAYER_POS) in let dz = -303 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "-837 -303 run"
+
+[[step]]
+label = "Cross the village 9"
+until = { kind = "expr", expr = "(let dx = -1270 - i32(OOT_PLAYER_POS) in let dz = -290 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "-1270 -290 run"
+
+[[step]]
+label = "Cross the village 10"
+until = { kind = "expr", expr = "(let dx = -1460 - i32(OOT_PLAYER_POS) in let dz = -285 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 900)" }
+max_iter = 580
+timeout = 580
+seek_body = "-1460 -285 run"
+
+[[step]]
+label = "Cross the village 11"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID + 0) == 91 || (let dx = -1854 - i32(OOT_PLAYER_POS) in let dz = -283 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 144)" }
+max_iter = 580
+timeout = 580
+seek_body = "-1854 -283 run"
+
+# Let Saria finish the farewell and verify the return of control after the Field pan.
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 91 }
+timeout = 2000
+
+[[step]]
+checkpoint = "bridge-arrival"
+golden = false
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4113 }
+timeout = 3500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 2500
+
+[[step]]
+checkpoint = "saria-text-1011"
+golden = false
+
+[[step]]
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 10000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4244 }
+timeout = 3500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 2500
+
+[[step]]
+checkpoint = "saria-text-1094"
+golden = false
+
+[[step]]
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 10000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4114 }
+timeout = 3500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 2500
+
+[[step]]
+checkpoint = "saria-text-1012"
+golden = false
+
+[[step]]
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 10000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4115 }
+timeout = 3500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 2500
+
+[[step]]
+checkpoint = "saria-text-1013"
+golden = false
+
+[[step]]
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 10000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 74 }
+timeout = 3500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 2500
+
+[[step]]
+checkpoint = "saria-text-4a"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 61
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "expr"
+expr = "u32(OOT_SFX_EXT + 8) - u32(OOT_SFX_EXT + 4) == 32608"
+note = "The complete 32,608-byte farewell sound set loaded at the current forest bank end."
+
+[[step]]
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 10000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4116 }
+timeout = 3500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 2500
+
+[[step]]
+checkpoint = "saria-text-1014"
+golden = false
+
+[[step]]
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 10000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 81 }
+timeout = 4500
+
+[[step]]
+checkpoint = "field-arrival"
+golden = false
+
+[[step]]
+wait = 420
+
+[[step]]
+checkpoint = "field-playable"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+op = "eq"
+value = 5105
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_DAY_PARTS"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+
+[[step]]
+lstick = [128, 0]
+hold = 60
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "le"
+value = 4900
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 81
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+op = "eq"
+value = 0
+
+[[step]]
+checkpoint = "field-walk"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

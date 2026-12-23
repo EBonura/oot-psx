@@ -1,0 +1,182 @@
+# Cold New Game through the prologue's first three beats, proving that their fades, music and ends come from the scripts'
+# own commands (cutscene::Commands, z_demo.c Cutscene_ProcessScript) and not from hand-placed frames. OOT_CS_EVENT (gate builds,
+# game/src/cutscene.rs): word 0 the last screen fill drawn (beat << 16 | gray << 8 | alpha), word 1 the last music command
+# (beat << 24 | kind << 16 | sequence id; kind 1 start, 2 stop), word 2 the destination a beat ran to (beat << 24 |
+# CsDestination << 16 | frame), word 3 the rumble requests acted on. Beats as OOT_CS_FRAME: 3 house sleep, 1 nightmare, 2 flight.
+#  - sleep (gLinkHouseIntroSleepCs): CS_TRANS_BLACK_FILL_OUT_TO_HALF holds the black at alpha 100 (196708), then
+#    CS_DEST_HYRULE_FIELD_INTRO_DREAM (0x23) at frame 280 (52625688)
+#  - nightmare (gHyruleFieldIntroNightmareCs): CS_CMD_START_SEQ of NA_BGM_OPENING_GANON (35) at 330 (16842787), its eleven
+#    CS_CMD_RUMBLE_CONTROLLER requests, CS_TRANS_GRAY_FILL_IN to full gray (66047), CS_DEST_KOKIRI_FOREST_INTRO (0x0B) at 540
+#    (17498652)
+#  - flight (gKokiriForestIntroNaviFlyingCs): CS_CMD_STOP_SEQ of the Deku Tree's theme at 192 (the music receipt OOT_MUSIC_SEQ
+#    leaves 75), CS_CMD_START_SEQ of NA_BGM_NAVI_OPENING (74) at 200 (33620042), CS_DEST_LINKS_HOUSE_INTRO (0x0A) at 940
+#    (34210732)
+# The speech's text presses copy journey-flight-look's (twenty-one boxes, polled in VBlank mode). Gate build, no debug spawn.
+
+name = "oot-cs-script-events"
+title = "The prologue's fades, music and ends from its cutscene scripts"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed after File 1 is confirmed: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+
+[[step]]
+label = "the file select's music stops"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 0 }
+timeout = 600
+
+# ---- the house sleep (beat 3) ----------------------------------------------
+
+[[step]]
+label = "the sleep's black falls to half (CS_TRANS_BLACK_FILL_OUT_TO_HALF, frames 55..81) and holds at alpha 100"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[0]) == 196708" }
+timeout = 6000
+
+[[step]]
+checkpoint = "cs-sleep-half-black"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the sleep runs to its CS_DESTINATION: CS_DEST_HYRULE_FIELD_INTRO_DREAM at frame 280"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[2]) == 52625688" }
+timeout = 9000
+
+# ---- the nightmare (beat 1) -----------------------------------------------
+
+[[step]]
+label = "the script's START_SEQ at frame 330: NA_BGM_OPENING_GANON"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[1]) == 16842787 && u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 330" }
+timeout = 12000
+
+[[step]]
+label = "its music is the fanfare (OOT_MUSIC_SEQ 35)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 35 }
+timeout = 600
+
+[[step]]
+label = "the script's gray fill reaches full gray (CS_TRANS_GRAY_FILL_IN, frames 490..500)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[0]) == 66047" }
+timeout = 6000
+
+[[step]]
+checkpoint = "cs-nightmare-gray"
+golden = false
+
+[[step]]
+label = "the nightmare runs to its CS_DESTINATION (CS_DEST_KOKIRI_FOREST_INTRO at 540) after its eleven rumble requests"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[2]) == 17498652 && u32(OOT_CS_EVENT[3]) >= 11" }
+timeout = 3000
+
+# ---- the flight (beat 2) --------------------------------------------------
+
+[[step]]
+label = "the flight starts under the gray the nightmare left (frame 30); its first text box opens at 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 15000
+
+# gate-lock: vblanks
+[[step]]
+label = "the Deku Tree's call is up: its box opened after frame 50 and holds the clock at its end frame, 60 (CutsceneCmd_Text)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 60" }
+timeout = 600
+
+[[step]]
+label = "A until the call closes and the clock moves on (a press while it prints only finishes the printing)"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 61" }
+max_iter = 20
+timeout = 1800
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the speech is up: 0x109A opened after frame 120 and holds the clock at its end frame, 150"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 150" }
+timeout = 1200
+
+[[step]]
+label = "A turns the speech's pages until its last one closes and the clock moves on"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 151" }
+max_iter = 60
+timeout = 9000
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the flight reaches frame 192"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 192" }
+timeout = 3000
+
+[[step]]
+label = "the script's STOP_SEQ at frame 192 has stopped the Deku Tree's theme (OOT_MUSIC_SEQ leaves 75)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "ne", value = 75 }
+timeout = 300
+
+[[step]]
+label = "the script's START_SEQ at frame 200: NA_BGM_NAVI_OPENING"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[1]) == 33620042" }
+timeout = 3000
+
+[[step]]
+label = "Navi's theme plays (OOT_MUSIC_SEQ 74)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 74 }
+timeout = 600
+
+[[step]]
+checkpoint = "cs-flight-navi-theme"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the flight runs to its CS_DESTINATION: CS_DEST_LINKS_HOUSE_INTRO at frame 940"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_EVENT[2]) == 34210732" }
+timeout = 12000

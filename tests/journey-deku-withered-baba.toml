@@ -1,0 +1,293 @@
+# Inside the Deku Tree, room 10 (3F): the Withered Baba (En_Karebaba 00C7 at -1472, 840, -157, params 1) is built with the room
+# (`construct_tree_room`: the Karebaba owner installs after the room's other owners) and wakes when Link comes within 200 units
+# (z_en_karebaba.c, EnKarebaba_Idle: xzDistToPlayer < 200 and |yDistToPlayer| < 30, then EnKarebaba_SetupAwaken).
+# Same route and build as journey-deku-compass-chest.toml (`skipfront,skipprologue,nomusic,chestroom,gateseed` + `gatelock` + `devram`): the door
+# tour hook takes Link through door 6 into room 10, R2 sets him 38 units in front of the Compass chest (-1453, 840, 1), 159 units from the Baba.
+# OOT_BABA_STATE words: 0 cuts, 1 first Baba's stage (0 grow, 1 idle, 2 awaken, 3 upright, 4 spin, 5 retract, 6 dying ...), 2..4 its position.
+
+name = "oot-deku-withered-baba"
+title = "Inside the Deku Tree: room 10's Withered Baba is built with the room and wakes as Link comes near"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-map-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the lobby's chest kit (bundle 253: chest set, map model and text) is resident"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "room 0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Map chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 255
+note = "no Slingshot, no dungeon item"
+
+[[step]]
+label = "DOWN, held until the hook has read it (OOT_TEST_HOOK word 1: a real-time frame can fall over a short press whole)"
+press = ["down"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "DOWN released: the hook sets Link 40 units in front of door 6 on the lobby side, facing it"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "Navi's spot by the door (Elf_Msg 0x103 at -513, 800, 10, forced: z_elf_msg.c, forceTalkToNavi): Link talks to her at once"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 259 }
+timeout = 60
+
+[[step]]
+label = "A turns each page of her text as it finishes printing until the box closes (its switch flag 0x0A then silences both 0x103 spots)"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "SELECT: the lobby's puzzles are done (its door switches: door 6's flag 0x3c, which the N64 sets with the lobby's timed torch)"
+press = ["select"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 8, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "DOWN again, held until the hook has read it"
+press = ["down"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "released: Link is set before door 6 facing it once more"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "the barred-free door offers Open"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 24, signed = true, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "door6-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A, held until the door is accepted: Link walks through, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 16, signed = true, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "Link stands past the door plane: room 10 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 10 }
+timeout = 300
+
+[[step]]
+label = "the door drops behind Link and is barred, then he is his own again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 20, signed = true, op = "eq", value = -1 }
+timeout = 400
+
+[[step]]
+wait = 4
+
+[[step]]
+checkpoint = "room10-compass-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 10's chest kit (bundle 254: chest set, compass model and text, the room's two models) is resident"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 10
+note = "room 10"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Compass chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+[[step]]
+checkpoint = "room10-withered-baba-idle"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = -1472
+note = "room 10's Withered Baba stands at its placement (x -1472)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "idle (params 1: EnKarebaba_Init sets it up idle, not growing)"
+
+[[step]]
+label = "SELECT: the puzzles of room 10 are done (its door switch): the bars lift"
+press = ["select"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 8, op = "eq", value = 2 }
+timeout = 60
+
+[[step]]
+wait = 60
+
+[[step]]
+label = "R2: Link stands in front of the Compass chest, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 12, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+wait = 30
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room10-withered-baba-awake"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 4
+signed = true
+op = "ge"
+value = 2
+note = "Link is within 200 units: the Baba has woken (awaken, upright or attacking)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 2
+size = 1
+op = "ge"
+value = 1
+note = "a leaf off the bulb a tick while it rose (EnKarebaba_Awaken: EffectSsHahen_SpawnBurst at home; OOT_DEATH_FX byte 2 = leaves spawned, game/src/death_fx.rs)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "nothing cut it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-door.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

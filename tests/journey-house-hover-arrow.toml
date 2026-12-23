@@ -1,0 +1,87 @@
+# The Know-It-All Brothers' House: Navi's hover arrow over a house Kokiri (Attention_Draw's arrow, drawn by the Arrow image; the attention
+# update runs in the houses as in Kokiri Forest). Link walks to the type 7 brother at (64,0,-108) as in journey-house-know-it-all-talk and
+# stands 40 units short of him; after 120 game frames the blue (NPC, category 4) arrow turns over En_Ko (profile 0x0163 = 355).
+# Retail at the same spot (Link at (46,0,-72) facing him; retail RAM, Attention.arrowHoverActor) hovers this brother; at the old spot
+# (4,0,-62), facing the killed (14,9,-36) row, retail hovers nothing.
+# OOT_ATTENTION_ARROW: word 0 = hover profile << 16 | category << 8 | triangles drawn, word 1 = the lock-on actor's profile.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build):
+# L1 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+
+name = "oot-house-hover-arrow"
+title = "The Know-It-All Brothers' House: Navi's arrow over a Kokiri"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1)"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -1060 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 38 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -134)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -124, value_hi = -74 }
+timeout = 900
+
+[[step]]
+label = "walk toward the type 7 brother at (64,0,-108) until about 40 units short of him"
+lstick = [150, 215]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 24 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+label = "Link stands 120 game frames: Navi settles over the brother"
+lstick = [128, 128]
+sync = "poll"
+hold = 120
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "house-hover-arrow"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 2
+size = 2
+op = "eq"
+value = 355
+note = "the arrow hovers over En_Ko (0x0163)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 1
+size = 1
+op = "eq"
+value = 4
+note = "category NPC: the blue arrow"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 0
+size = 1
+op = "between"
+value = 8
+value_hi = 34
+note = "front faces drawn (34 triangles in the list, about half face the camera)"

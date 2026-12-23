@@ -1,0 +1,63 @@
+# Link's House freeze (console, v0.46): the initial scene admission after the wake-up cutscene failed on the console and
+# the run stopped on its `expect` (a BREAK, the last cutscene frame stays up). A build with `clipfault` on top of
+# `skipfront,skipprologue` makes the first five reads of the focus clips (the first resource of that admission) fail
+# after one sector, as a drive error does. More errors than the old three attempts must not end the run: the admission
+# keeps trying with a longer drive settle after each failure, and gameplay starts.
+name = "oot-links-house-admission"
+title = "Link's House: the initial admission survives five drive errors"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 20000
+
+# gate-lock: ticks
+[[step]]
+label = "the injected drive errors start: the first admission attempt fails"
+wait_until = { kind = "ram", sym = "OOT_TEST_CLIP_FAULTS", op = "ge", value = 1 }
+timeout = 300
+
+[[step]]
+label = "gameplay starts: Link is placed in Kokiri after all five errors"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 700 }
+timeout = 300
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "gameplay-after-five-errors"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEST_CLIP_FAULTS"
+op = "eq"
+value = 5
+note = "all five injected errors were met"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+note = "Kokiri is the live scene"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ADMISSION_RETRIES"
+op = "eq"
+value = 5
+note = "each of the five errors cost exactly one retry, and the sixth attempt succeeded"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

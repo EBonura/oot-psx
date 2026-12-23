@@ -1,0 +1,132 @@
+# Standard features plus skipfront, skipprologue, bosstest, bossseen, bosspilot, gateseed and gatelock.
+# The pilot stuns Gohma and positions Link before handing the brood fight to the pad.
+# SELECT holds off the pilot. L1 and R2 must work without automatic aiming.
+name = "oot-gohma-brood"
+title = "Navi advice changes on a live Gohma egg through hatching"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 45000
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 10500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 17 }
+timeout = 10500
+
+[[step]]
+sync = "poll"
+wait = 45
+
+[[step]]
+sync = "poll"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "ge", value = 1 }
+timeout = 1800
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "eq", value = 0 }
+timeout = 5600
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 32, op = "ge", value = 1 }
+timeout = 22000
+checkpoint = "first-egg"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 3
+
+[[step]]
+sync = "poll"
+press = ["select", "l1"]
+hold = 16
+lstick = [128, 255]
+checkpoint = "recenter"
+golden = false
+
+[[step]]
+sync = "poll"
+press = ["select"]
+hold = 35
+
+[[step]]
+sync = "poll"
+press = ["select", "l1"]
+hold = 7
+checkpoint = "brood-lock"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 11
+
+[[step]]
+sync = "poll"
+press = ["select", "r2"]
+hold = 4
+
+[[step]]
+sync = "poll"
+press = ["select"]
+hold = 50
+checkpoint = "egg-advice"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEXT_LAST_ID"
+op = "eq"
+value = 1538
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+press = ["select", "cross"]
+hold = 4
+[[step]]
+sync = "poll"
+press = ["select"]
+hold_until = { kind = "ram", sym = "OOT_NAVI_HINT", offset = 4, op = "eq", value = 1539 }
+timeout = 5500
+checkpoint = "hatched"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 11
+note = "The same target slot survived the hatch"
+
+[[step]]
+sync = "poll"
+press = ["select", "r2"]
+hold = 4
+
+[[step]]
+sync = "poll"
+press = ["select"]
+hold = 45
+checkpoint = "larva-advice"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEXT_LAST_ID"
+op = "eq"
+value = 1539
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0

@@ -1,0 +1,90 @@
+# Use skipfront,skipprologue,dekutest,bosstest,bossseen,gateseed,gatelock and OOT_BOSS_SLING=1.
+# Seed the previous visit only. No boss pilot. The pad moves Link and switches
+# the lock while the boss crosses the arena.
+name = "oot-gohma-shot"
+title = "Gohma eye targeting after a previous encounter"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 30000
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 10500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 17 }
+timeout = 10500
+
+[[step]]
+sync = "poll"
+wait = 45
+
+[[step]]
+sync = "poll"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "ge", value = 1 }
+timeout = 1800
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "eq", value = 0 }
+timeout = 5600
+
+[[step]]
+sync = "poll"
+wait = 9
+checkpoint = "boss-free"
+golden = false
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 15
+checkpoint = "lock"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 2
+
+[[step]]
+sync = "poll"
+press = ["l1", "circle"]
+hold = 18
+checkpoint = "draw"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+op = "eq"
+value = 1
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 12
+checkpoint = "fired"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 4
+op = "eq"
+value = 8
+note = "Gohma's exposed eye was stunned by the seed"

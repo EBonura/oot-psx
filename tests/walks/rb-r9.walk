@@ -1,0 +1,28 @@
+scene ydan
+start -890 -1921 -189 -23000 cam -24980
+room 9
+seek -590 -480 r 16 timeout 250 label Swim north then climb to the dry shore
+seek -620 -672 r 10 timeout 160 label Face the first scrub outside the other two firing lanes
+hold 78 26 for 2 label Square up to the first scrub
+hold 128 128 until ram OOT_SCRUB_STATE+4 eq 10 timeout 260 buttons r1 label Catch the first nut on the shield and freeze the first scrub
+raw rb-b2-frozen.raw.toml
+# The bounce count at the first freeze has been 12 and 15 on verified runs.
+# Hold guard across each local firing window, independent of earlier rooms.
+# Keep the first freeze, 0x109C, all three departures and unbarred door checks.
+start -614 -1880 -632 -31200 cam 29376
+room 9
+wait 5
+seek -470 -760 r 9 timeout 100 label Face the eastern scrub
+hold 134 20 for 3 label Turn toward the eastern scrub
+press r1 hold 106 wait 5 label Guard through the eastern scrub's shot and return
+seek -567 -700 r 15 timeout 100 label Leave the east firing line
+seek -732 -730 r 9 timeout 100 label Face the western scrub
+raw rb-western-shield.raw.toml
+press r1 hold 34 wait 4 label Guard through the western scrub's shot and return
+seek -946 -767 r 38 timeout 110 until OOT_MESSAGE_STATE eq 1 label Reach the third scrub
+hold 128 128 until ram OOT_MESSAGE_STATE eq 1 timeout 18 buttons l1 label Lock on to the friendly scrub
+wait until ram OOT_MESSAGE_STATE+4 eq 4252 timeout 40 label Check the hint text
+raw rb-b2-hint.raw.toml
+seek -842 -838 r 11 timeout 170 label Approach the shutter along its normal
+seek -895 -963 r 6 mode walk timeout 140 until OOT_DOOR_STATE+24 eq 1 label Face door 4
+raw rb-b2-intro.raw.toml

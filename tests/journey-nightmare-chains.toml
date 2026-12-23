@@ -1,0 +1,88 @@
+# Cold New Game through the nightmare's drawbridge (Bg_Spot00_Hanebasi): the chains run back through the holes above the gate into
+# the gatehouse, and the walls hide that part (the N64's depth buffer; here the bridge sorts in the room's ordering table). Frames
+# 30 and 50: the raised bridge, whose chains end 550 units inside the gatehouse, shows no chain across the stone beside its top.
+# Frame 240: the chains stop at the gatehouse edges as in the retail capture. Default-feature disc (gate build), no debug spawn.
+
+name = "oot-nightmare-chains"
+title = "The nightmare's drawbridge chains go into the gatehouse"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: the nightmare ------------------------------------------------
+# Nothing is pressed after File 1 is confirmed: the beat plays out unskipped.
+
+[[step]]
+label = "confirm File 1: cross until the file select's music stops"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the nightmare reaches cutscene frame 30 (the bridge still raised)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-chains-cs0030"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the nightmare reaches cutscene frame 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 50" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-chains-cs0050"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the nightmare reaches cutscene frame 240 (the bridge down, the riders on it)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 240" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-chains-cs0240"
+golden = false
+[[step.assert]]
+kind = "not_flat"

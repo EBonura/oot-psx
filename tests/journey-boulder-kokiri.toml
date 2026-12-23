@@ -1,0 +1,63 @@
+# En_Goroiwa (z_en_goroiwa.c, params 0xC02, rot.z 1) in room 2: a live actor that rolls its path (scene path 2, a loop of four legs around x -247..-575,
+# z 1538..1869) at 9.2 units a tick and strikes Link: a quarter heart (the collider's damage 4) and a hop; in front of it the boulder turns back along
+# the path, waits 6 ticks and ignores Link for 50. Link stands on the first leg at (-247,120,1700); the boulder starts 170 units behind him and reaches him
+# in about 40 ticks after its run-up. Link is hit once (health 48 to 44). The start hook asks for room 2 (its preset's fifth field).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env, holding R1 and L2.
+
+name = "oot-boulder-kokiri"
+title = "Kokiri Forest: the rolling boulder strikes Link"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (R1 and L2 held)"
+press = ["r1", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -247 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+[[step]]
+label = "stand still until the boulder reaches him"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WORLD", offset = 12, op = "ge", value = 1 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+hold = 30
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "struck"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 12
+size = 4
+op = "eq"
+value = 1
+note = "struck once (the 50 tick quiet follows the hit)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+size = 4
+signed = true
+op = "eq"
+value = 44
+note = "a quarter heart of three hearts"

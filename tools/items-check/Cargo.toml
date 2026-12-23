@@ -1,0 +1,15 @@
+[package]
+name = "oot-items-check"
+version = "0.1.0"
+edition = "2021"
+description = "Host tests for the item modules (projectile hit table, fire contract, seeds, stick), included by path."
+
+# Standalone host workspace, like tools/fixed-check.
+[workspace]
+
+[dependencies]
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }
+psx-hw = { path = "../../.psoxide/crates/psx-hw" }
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }

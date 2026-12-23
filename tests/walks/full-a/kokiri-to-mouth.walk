@@ -1,0 +1,18 @@
+# Kokiri Forest (spot04): from Mido's passage (journey-kokiri-opening ends at x 1720, z 100..120, camera yaw about 15200 with L1 held) east along the
+# corridor until the Meeting with the Great Deku Tree starts by itself (Bg_Treemouth: Link within 1658 units of the Mouth and facing it, about x 2540
+# on this diagonal; Link's action word turns to Cutscene). It is NOT x 3500: that is where the old test hook stood Link.
+# The standalone calibration shares legs 01–03. Only this route has the earned sword.
+# The two Karebabas (En_Karebaba, id 0xc7) at (2109,-317) and (2237,-291) stand in the north corridor and bite (not modeled on the host).
+scene spot04
+start 1722 0 110 16336
+wait 20
+autocheck 80 60
+goto 2100 130 r 30 label along the corridor
+goto 2160 -60 r 30
+goto 2173 -300 r 15 label between the Karebabas at 2109 -317 and 2237 -291
+# The host does not model the Karebaba drop or the item camera. Restore the
+# host to the measured end of leg 04. The guest uses only the pad below.
+raw kokiri-stick.raw.toml
+place 2476 -1 -514 19806
+hold 122 2 until ram OOT_PLAYER_HEALTH+8 eq 23 timeout 240 host 30 label Link runs on and the Meeting starts by itself (action word = Cutscene)
+wait 10

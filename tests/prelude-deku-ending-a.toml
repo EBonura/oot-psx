@@ -1,0 +1,340 @@
+# Shared from the first Kokiri scene after the blue warp through frame 300 of the Emerald sequence.
+[[step]]
+label = "the arrival: Part1 (scene layer 5) plays"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 3000
+
+[[step]]
+label = "the clock reaches frame 20"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 20 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-shot-0"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x1024"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4132 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-text-1024"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 140"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 140 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-shot-130"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x1091"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4241 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-text-1091"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the script opens text 0x1092"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4242 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-text-1092-choice"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 400"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 400 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-shot-380"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 452"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 452 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-shot-450"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x1027"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4135 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p1-text-1027"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "Part1's destination: the creation story (the cutscene map, Gerudo Valley, Death Mountain Trail), its lines turned, to Farore's part (Kokiri Forest, scene layer 4)"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 20
+
+[[step]]
+label = "the clock reaches frame 30"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 30 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p7-shot-0"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x1088"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4232 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p7-text-1088"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the script opens text 0x1089"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4233 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p7-text-1089"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "Part7's destination: the Triforce (the cutscene map's layer 6), then the Emerald (Kokiri Forest, scene layer 6)"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6" }
+max_iter = 60
+timeout = 30000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 20
+
+[[step]]
+label = "the clock reaches frame 20"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 20 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-0"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x1029"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4137 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-text-1029"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 60"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 60 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-50"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the script opens text 0x1093"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4243 }
+timeout = 3000
+
+[[step]]
+label = "its first page has printed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-text-1093"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock reaches frame 175"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 175 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-150"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 190"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 190 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-181"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 230"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 230 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-216"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the clock reaches frame 300"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 300 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-shot-291"
+golden = false
+[[step.assert]]
+kind = "not_flat"

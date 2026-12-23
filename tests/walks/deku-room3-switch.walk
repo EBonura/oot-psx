@@ -1,0 +1,12 @@
+# Deku Tree room 3 (B1): from the pool bed where the lobby web's fall leaves Link, north over the -905 shelf onto the -845 platform,
+# to the floor switch (flag 2) at (-150,-845,-289) and on to the golden torch at (26,-845,-290). The pool is 45 deep over the bed, so Link swims out to the -905 shelf (room 3 turns the water on in the rehearsal).
+scene ydan
+start 0 auto 0 -32768
+room 3
+wait 120
+autocheck 80 60
+seek -170 -80 r 30 timeout 400 label north-west over the bed to the foot of the -905 shelf
+seek -180 -250 r 30 timeout 400 label along the shelf
+seek -120 -300 r 25 timeout 400 label up onto the platform
+seek -150 -289 r 12 timeout 400 label onto the floor switch
+wait 41

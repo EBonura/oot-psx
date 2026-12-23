@@ -1,0 +1,172 @@
+<title>OoT 4-bit Texture Study</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@85..100,400..700&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab sheet. Summary and the cut-line control on top, in-game frames, then the ranked texture list worst first, then the per-room budget. */
+:root {
+  --bg: #f3f5f6; --panel: #ffffff; --ink: #14212b; --muted: #5b6b77; --line: #d5dce1;
+  --keep: #b4540a; --keep-bg: #fbeede; --go: #0b6e63; --go-bg: #def3ee; --accent: #2a5db0;
+  --checker-a: #e4e8eb; --checker-b: #f7f9fa;
+  --display: "Archivo", system-ui, sans-serif; --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f171d; --panel: #17222a; --ink: #e6edf1; --muted: #94a5b1; --line: #2a3a45;
+  --keep: #f0a35a; --keep-bg: #3a2814; --go: #4fd0bd; --go-bg: #12332e; --accent: #7aa6ee;
+  --checker-a: #243039; --checker-b: #1c2830; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f171d; --panel: #17222a; --ink: #e6edf1; --muted: #94a5b1; --line: #2a3a45;
+  --keep: #f0a35a; --keep-bg: #3a2814; --go: #4fd0bd; --go-bg: #12332e; --accent: #7aa6ee;
+  --checker-a: #243039; --checker-b: #1c2830; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--display); font-size: 15px; line-height: 1.5; margin: 0;
+  padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 650; font-stretch: 88%; letter-spacing: -0.01em; margin: 0 0 6px; text-wrap: balance; }
+h2 { font-size: 19px; font-weight: 650; margin: 40px 0 10px; text-wrap: balance; }
+p { margin: 0 0 10px; max-width: 70ch; }
+.lede { color: var(--muted); font-size: 16px; max-width: 72ch; }
+.mono, td, th, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 22px 0 6px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+.stat b { display: block; font-family: var(--mono); font-size: 24px; font-weight: 500; }
+.stat span { color: var(--muted); font-size: 13px; }
+.ctl { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 14px 0; display: grid; gap: 10px; }
+.ctl .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.ctl label { font-weight: 600; }
+.ctl input[type=range] { flex: 1 1 260px; min-width: 0; accent-color: var(--accent); }
+select, button { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); }
+.out { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.out b { color: var(--ink); font-weight: 500; }
+.frame { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 0 0 14px; }
+.frame figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+.frame figcaption span, .fstat { color: var(--muted); font-size: 13px; }
+.pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pair img { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 1px solid var(--line); background: #000; }
+.pair small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.fstat { margin: 8px 0 0; font-family: var(--mono); }
+.list { display: grid; gap: 8px; }
+.item { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--go); border-radius: 6px; padding: 10px 12px; }
+.item.keep { border-left-color: var(--keep); background: linear-gradient(90deg, var(--keep-bg), var(--panel) 40%); }
+.item.nocode { opacity: .92; }
+.imgs { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; min-width: 0; }
+.imgs figure { margin: 0; }
+.tex { background-image: var(--src), conic-gradient(var(--checker-a) 25%, var(--checker-b) 0 50%, var(--checker-a) 0 75%, var(--checker-b) 0); background-blend-mode: normal; border: 1px solid var(--line); image-rendering: pixelated; background-repeat: no-repeat, repeat; max-width: 100%; }
+.tex { background-image: var(--src); background-color: var(--checker-b); }
+.imgs figcaption { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.meta { min-width: 0; }
+.meta h3 { font-size: 14px; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.meta .locs { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0; }
+.pill { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
+.pill.warn { color: var(--keep); border-color: var(--keep); }
+table.sc { border-collapse: collapse; font-size: 12px; width: 100%; }
+.sc th { text-align: left; color: var(--muted); font-weight: 400; padding: 1px 6px 1px 0; }
+.sc td { padding: 1px 6px 1px 0; }
+.cut { text-align: center; padding: 8px; font-family: var(--mono); font-size: 13px; color: var(--keep); border-block: 2px dashed var(--keep); background: var(--keep-bg); border-radius: 4px; }
+.scroller { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+table.rooms { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.rooms th, .rooms td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rooms th:first-child, .rooms td:first-child { text-align: left; }
+.rooms th { color: var(--muted); font-weight: 400; }
+.notes li { margin-bottom: 6px; max-width: 80ch; }
+@media (max-width: 760px) { .item { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+<h1>OoT 8-bit textures at 4-bit</h1>
+<p class="lede" id="lede"></p>
+
+<div class="stats"><!--STATS--></div>
+
+<h2>What ships</h2>
+<ul class="notes">
+<li><b>Everything is 4-bit with no dither</b>, rooms, actors, mip levels, Epona and the riders, Link, the NPCs and the skybox. Three things differ: the title shield stays 8-bit, Link's adult Hylian shield texture is dithered, and the Link's House panorama is cut into panels.</li>
+<li><b>Panels.</b> Each 256 x 256 panorama face is cut into 4 x 4 panels of whole runtime quads, and each panel has its own 16-colour palette. The Kokiri shop panorama uses the same layout. Mean error on the house faces is 1.5 to 1.9 with one palette and 1.1 to 1.3 with panels.</li>
+<li><b>Rule for backgrounds.</b> The cook scores every background it converts and stops when one is over 2.5 mean dE or 6.0 p95 dE, so a person looks before it ships. The rule is written next to the converter.</li>
+<li><b>Saved.</b> <!--SAVED--></li>
+</ul>
+
+<h2>Link's House panorama, before and after</h2>
+<p>Each strip is the 8-bit original, then one 16-colour palette for the whole face, then the panels that ship. The window and the curtain keep their teal and white only with panels.</p>
+<div id="panos"></div>
+
+<h2>In-game: shipped disc and new disc, same poses</h2>
+<p>Each row is the same scripted run on the disc that shipped this morning and on the new disc. Gate-locked journeys give the same simulation tick on both; the title and house views come from cold-boot runs and can differ by a camera phase. The right image is the absolute difference, multiplied by eight.</p>
+<!--FRAMES-->
+
+<h2>Every texture that was 8-bit, worst first</h2>
+<p>Left to right on each row: the shipped 8-bit texture, its 16-colour version, and the 16-colour version with a light ordered dither. dE is Oklab distance times 100, so about 2 is a just-noticeable difference on a flat patch. The orange row stays 8-bit. Mip levels are listed as their own rows.</p>
+<div class="list" id="list"></div>
+
+<h2>Per-scene VRAM</h2>
+<p>Pixel bytes plus palettes (an 8-bit texel is one byte and its palette 512 bytes; a 4-bit texel half a byte and its palette 32 bytes), mip levels included. The 4-bit band holds 327,680 texels before packing waste; no scene is near it. The 8-bit page is empty in every gameplay scene now.</p>
+<div class="scroller"><table class="rooms" id="rooms"></table></div>
+
+<h2>How it was measured</h2>
+<ul class="notes">
+<li>Source is the cooked data that ships on the disc, so the 8-bit original is exactly what the game uploads today. The extractor already crushes any texture whose old median-cut error stays under 4 (RGB units); what remains at 8-bit is what that quantiser could not do cheaply.</li>
+<li>New palette: k-means in Oklab weighted by texel count, 48 restarts, centres snapped to the 15-bit colour lattice. Index 0 stays 0x0000 (transparent) exactly, and opaque entries keep the STP bit.</li>
+<li>Dither is a 4x4 Bayer matrix mixing the two nearest palette colours. It depends only on the texel position modulo 4, so tiling seams stay clean. It lost on mean error and SSIM for almost every texture.</li>
+<li>Panoramas and the skybox are scored but cannot be converted without a runtime change: their loaders hard-code 8-bit. Link's eye textures (swap targets) stay 8-bit.</li>
+</ul>
+</div>
+
+<script>
+const ROWS = /*ROWS*/[];
+const ROOMS = /*ROOMS*/[];
+const ROOMS_NEW = /*ROOMS_NEW*/[];
+const PANOS = /*PANOS*/[];
+const F = {id:0,name:1,locs:2,role:3,w:4,h:5,cols:6,trans:7,tris:8,area:9,nm:10,np:11,nx:12,ns:13,nb:14,nmae:15,dm:16,dp:17,ds:18,db:19,dmae:20,split:21,v8:22,v4:23,scale:24,kind:25,why:26,nloc:27};
+const CAP4 = 327680, CAP8 = 65536 - 8192;
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 2) => (v === null || Number.isNaN(v) ? "n/a" : v.toFixed(d));
+
+function decision(r) {
+  if (r[F.id] === "827affbe") return ["stays 8-bit (title logo)", true];
+  if (r[F.id] === "e90d9122") return ["4-bit with dither", false];
+  if (r[F.kind] === "oshp") return ["4 x 4 panels of 16 colours", false];
+  if (r[F.kind] === "oskb") return ["4-bit, one palette per config", false];
+  return ["4-bit, no dither", false];
+}
+
+function card(r) {
+  const [dec, keep] = decision(r);
+  const el = document.createElement("div");
+  el.className = "item" + (keep ? " keep" : "");
+  const s = Math.max(1, Math.min(4, Math.floor(150 / r[F.w]), Math.floor(260 / r[F.h]))), w = r[F.w] * s, h = r[F.h] * s;
+  const tile = (k, cap) => `<figure><div class="tex" style="--src:url(tex/${r[F.id]}.png);width:${w}px;height:${h}px;background-size:${w * 3}px ${h}px;background-position:${-k * w}px 0"></div><figcaption>${cap}</figcaption></figure>`;
+  el.innerHTML = `<div class="imgs">${tile(0, "8-bit")}${tile(1, "4-bit")}${tile(2, "4-bit + dither")}</div>
+  <div class="meta"><h3>${r[F.name]}</h3><div class="locs">${r[F.nloc] > 4 ? r[F.locs] + ", +" + (r[F.nloc] - 4) + " more" : r[F.locs]}</div>
+  <div class="pills"><span class="pill ${keep ? "warn" : ""}">${dec}</span><span class="pill">${r[F.w]}x${r[F.h]}</span><span class="pill">${r[F.cols]} colours${r[F.trans] ? " + transparent" : ""}</span><span class="pill">${r[F.role]}</span></div>
+  <div class="locs">Why it was 8-bit: ${r[F.why]}</div>
+  <table class="sc"><tr><th></th><th>mean dE</th><th>p95 dE</th><th>SSIM</th><th>RGB err</th></tr>
+  <tr><th>4-bit</th><td>${fmt(r[F.nm])}</td><td>${fmt(r[F.np])}</td><td>${fmt(r[F.ns], 3)}</td><td>${fmt(r[F.nmae])}</td></tr>
+  <tr><th>+ dither</th><td>${fmt(r[F.dm])}</td><td>${fmt(r[F.dp])}</td><td>${fmt(r[F.ds], 3)}</td><td>${fmt(r[F.dmae])}</td></tr></table>
+  <div class="locs">The tile in the middle is the shipping result for textures that convert undithered. For a panel-cut panorama the shipping result is in the panorama section above.</div></div>`;
+  return el;
+}
+
+function vram(m) { return m[2] / 2 + m[4] + 32 * m[1] + 512 * m[3]; }
+
+function roomTable() {
+  const after = {};
+  ROOMS_NEW.forEach((m) => (after[m[0]] = m));
+  const head = "<tr><th>data file</th><th>8-bit texels before</th><th>8-bit texels after</th><th>VRAM bytes before</th><th>VRAM bytes after</th><th>saved</th><th>4-bit band after</th></tr>";
+  let total = 0;
+  const body = ROOMS.filter((m) => m[3] > 0).map((m) => {
+    const a = after[m[0]] || [m[0], m[1], m[2], m[3], m[4]];
+    const before = vram(m), now = vram(a);
+    total += before - now;
+    return `<tr><td>${m[0]}</td><td>${m[4].toLocaleString()}</td><td>${a[4].toLocaleString()}</td><td>${Math.round(before).toLocaleString()}</td><td>${Math.round(now).toLocaleString()}</td><td>${Math.round(before - now).toLocaleString()}</td><td>${(100 * a[2] / CAP4).toFixed(0)}%</td></tr>`;
+  }).join("");
+  $("rooms").innerHTML = head + body;
+}
+
+function panos() {
+  $("panos").innerHTML = PANOS.map((p) => `<div class="frame"><figcaption><b>${p[0]}</b><span>one palette: mean dE ${fmt(p[1])}, p95 ${fmt(p[2])}. Panels: mean dE ${fmt(p[3])}, p95 ${fmt(p[4])}</span></figcaption><img src="tex/${p[0]}.png" alt="${p[0]}: original, one palette, panels" style="width:100%;max-width:768px;image-rendering:pixelated;border:1px solid var(--line)"></div>`).join("");
+}
+
+ROWS.slice().sort((a, b) => b[F.nm] - a[F.nm]).forEach((r) => $("list").appendChild(card(r)));
+roomTable();
+panos();
+$("lede").textContent = "All " + ROWS.length + " distinct 8-bit textures in the Kokiri, Link's House, shop, Deku Tree, title field, actor and title data went to 4-bit, scored against the shipped 8-bit versions. The title logo is the one that stayed.";
+</script>

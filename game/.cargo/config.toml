@@ -1,0 +1,24 @@
+# Build this crate for the PlayStation 1 by default, so a plain
+# `cargo build --release` produces a PSX-EXE.
+[build]
+target = "mipsel-sony-psx"
+# `#[derive(Debug)]` expands to nothing. Every `expect`/`unwrap` on a `Result` otherwise keeps the
+# Debug impl of its error type (plus the `core::fmt` machinery they call) resident, about 16 KB
+# of the image, only to feed a panic message the panic handler never prints (it reports the
+# source location). No shipping code formats a Debug value.
+rustflags = [
+    "-Zfmt-debug=none",
+    # The delay-slot and load-delay flags are the SDK's (tools/sdk-examples.mk PSX_DELAY_SLOT_FLAGS): the qualified
+    # build reads them there and appends them with `--config build.rustflags=[...]` (tools/qualified/build-disc.sh).
+]
+
+[env]
+PSX_GATE_FILE = { value = "../psx-gate.toml", relative = true }
+# The hazard trampoline table size in code words (the SDK's psx-rt knob).
+PSX_HAZARD_TRAMPOLINE_WORDS = "192"
+
+[unstable]
+# No prebuilt std for the PSX target: compile core ourselves, with the
+# memcpy/memset shims compiler-builtins needs on bare metal.
+build-std = ["core"]
+build-std-features = ["compiler-builtins-mem"]

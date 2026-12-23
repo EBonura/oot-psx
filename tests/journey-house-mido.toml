@@ -1,0 +1,120 @@
+# Mido's House (kokiri_home4, scene 0x28): one of the Kokiri houses cooked from its manifest row alone (scenes/scenes.toml: the background,
+# collision, depth proxy, spawn, light setting and fixed camera of the ROM's scene; game/src/main.rs load_admitted_interior). Its four small chests (En_Box) are tests/journey-house-mido-chests.toml's; its two En_Ko are adult rows and Mido comes only after the Emerald (z_en_md.c EnMd_ShouldSpawn), so the room is empty for the child before the Deku Tree.
+# Link walks in from Kokiri through the door's exit floor (z_player.c Player_HandleExitsAndVoids, the entrance the exit list names),
+# the house loads (fast black fade, entrance_table.h TRANS_TYPE_FADE_BLACK_FAST), he walks in (Player_Init start mode 14: 15 ticks at
+# speed 2.0), then walks back out onto the house's exit floor to Kokiri spawn 9 (params 0x0e02).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build):
+# L1L2 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+
+name = "oot-house-mido"
+title = "Mido's House: walk in, the room, walk out"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1L2)"
+press = ["l1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "eq", value = -514 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 40 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -162)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -152, value_hi = -102 }
+timeout = 900
+
+[[step]]
+checkpoint = "house-mido-room"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house's chunks (background, collision, depth proxy) loaded"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 306
+note = "the Overworld scene table holds the collision boxes of the house's 306 polys"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0eff
+note = "the house's spawn 0 params as the ROM has them (start mode 14)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 31
+note = "the house plays the header's sequence 31 (NA_BGM_LINK_HOUSE)"
+
+[[step]]
+label = "walk back onto the house's exit floor (the camera-relative stick that heads for the door behind the spawn)"
+lstick = [40, 81]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 600
+
+[[step]]
+label = "Kokiri after the house: Link walks out of the door from spawn 9"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -478, value_hi = -440 }
+timeout = 900
+
+[[step]]
+checkpoint = "kokiri-after-house-mido"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0e02
+note = "Kokiri spawn 9's params: the door the house's exit list names"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri's music (NA_BGM_KOKIRI) after the house"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

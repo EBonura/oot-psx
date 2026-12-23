@@ -1,0 +1,190 @@
+# skipfront,skipprologue,dekutest,babatest,scenecheck,gatelock,gateseed
+# Initial Grow step retreats until the lunge misses. Triangle and Select use the existing position presets. Both hits use Square.
+name = "oot-baba-finish"
+title = "Deku Tree, a fatal cut holds for four updates and Link can take the stick"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 19000
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 8400
+
+[[step]]
+lstick = [128, 0]
+hold = 28
+sync = "poll"
+
+[[step]]
+
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, op = "eq", value = 6 }
+timeout = 1800
+
+[[step]]
+sync = "poll"
+press = ["triangle"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait = 1
+
+[[step]]
+sync = "poll"
+press = ["square"]
+hold = 2
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, op = "eq", value = 9 }
+timeout = 550
+
+[[step]]
+sync = "poll"
+wait = 2
+checkpoint = "stun"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FINISH_TIMER"
+size = 1
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+press = ["select"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait = 3
+
+[[step]]
+sync = "poll"
+press = ["square"]
+hold = 2
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_FINISH_TIMER", size = 1, op = "eq", value = 5 }
+timeout = 600
+checkpoint = "finish-5"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 0
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_FINISH_TIMER", size = 1, op = "eq", value = 4 }
+timeout = 100
+checkpoint = "finish-4"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 0
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_FINISH_TIMER", size = 1, op = "eq", value = 3 }
+timeout = 100
+checkpoint = "finish-3"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 0
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_FINISH_TIMER", size = 1, op = "eq", value = 2 }
+timeout = 100
+checkpoint = "finish-2"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 0
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_FINISH_TIMER", size = 1, op = "eq", value = 1 }
+timeout = 100
+checkpoint = "finish-1"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 0
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_FINISH_TIMER", size = 1, op = "eq", value = 0 }
+timeout = 100
+checkpoint = "finish-0"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "resume-1"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "resume-2"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "resume-3"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "resume-4"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 1
+checkpoint = "resume-5"
+golden = false
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, op = "eq", value = 13 }
+timeout = 1800
+
+[[step]]
+lstick = [160, 251]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 4, op = "eq", value = 1 }
+timeout = 700
+
+[[step]]
+sync = "poll"
+wait = 25
+checkpoint = "pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 40
+op = "eq"
+value = 1

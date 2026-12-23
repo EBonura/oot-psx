@@ -1,0 +1,152 @@
+# A sword hit on the Kokiri Forest gossip stone (En_Gs, z_en_gs.c; game/src/gossip.rs): the blade bounces off its hard collider
+# (CollisionCheck_HitSolid: NA_SE_IT_SHIELD_BOUND 0x1806, then speedXZ -18), the stone wobbles (NA_SE_EN_STALKID_ATTACK 0x3831, func_80A4E910:
+# a = 0.5 stepped to 0, scale 1 +- sin(2 pi k / 7) * a) and when it settles the clock text 0x71B1 opens.
+# Link stands at (-582,380,-1223) facing -x, 40 units from the stone of room 0 at (-622,380,-1223), the sword on B (R1+R2+L2 held when the
+# hook runs: tests/walks/sword.env). He does not walk: the start is within the blade's reach.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/sword.env. Needs `make extract`
+# (text 0x71B1 in the Forest kit's text pack, the two sounds in the forest bank) and `make arena-check` (those two sounds are not measured).
+# OOT_GOSSIP_STATE (game/src/gossip.rs, scenecheck): word 0 the hits that began a wobble, 1 the phase (0 rest, 1 wobbling, 2 text to open),
+# 2 the amplitude a in Q24 (0.5 = 8388608), 3 the counter k % 7, 4 the talks the wobble's end offered.
+name = "oot-gossip-sword-kokiri"
+title = "Kokiri Forest: a sword hit on the gossip stone bounces, wobbles it and opens its clock text"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the stone with the sword on B (R1+R2+L2 held)"
+press = ["r1", "r2", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -582 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+checkpoint = "gossip-sword-start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "eq"
+value = -1223
+note = "Link stands at z -1223, in line with the stone"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 4
+size = 4
+op = "eq"
+value = 0
+note = "the stone is at rest"
+
+[[step]]
+label = "B: the sword's forward swing, aimed at the stone"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the blade reaches the stone: its wobble's sound"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 14385 }
+timeout = 40
+[[step]]
+checkpoint = "gossip-sword-hit"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 1
+note = "one hit began a wobble (not one per tick of the blade)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 4
+size = 4
+op = "eq"
+value = 1
+note = "the stone wobbles"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 8
+size = 4
+op = "ge"
+value = 6000000
+note = "a started at 0.5 (8388608) and falls 0.014 (234882) a tick: still above 0.36 a few ticks in"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 8
+size = 4
+op = "le"
+value = 8388608
+note = "and never above 0.5"
+
+[[step]]
+label = "the wobble settles and the clock text opens (NA 0x71B1 = 29105)"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, size = 4, op = "eq", value = 29105 }
+timeout = 300
+[[step]]
+checkpoint = "gossip-sword-text"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 1
+note = "a message is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEXT_LAST_ID"
+offset = 0
+size = 4
+op = "eq"
+value = 29105
+note = "the Forest kit's text pack was asked for 0x71B1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 4
+size = 4
+op = "eq"
+value = 2
+note = "the phase word keeps the last change the probe noted (TEXT_PENDING): the offer resets the stone to rest without noting it; the offered count below is the proof of the offer"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 8
+size = 4
+op = "eq"
+value = 0
+note = "a is 0: the wobble ran out"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOSSIP_STATE"
+offset = 16
+size = 4
+op = "eq"
+value = 1
+note = "one clock talk was offered"
+
+[[step]]
+label = "let the box run"
+lstick = [128, 128]
+hold = 40
+[[step]]
+checkpoint = "gossip-sword-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"

@@ -1,0 +1,64 @@
+# Cold boot, file 1, Switch targeting. Talk from ground level, outside normal range.
+# The first conversation chains into 0x100D. Close it and verify a fresh talk starts there.
+name = "oot-kokiri-shop-awning"
+title = "Lock and talk to the girl on the Kokiri shop awning"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-shop.toml
+# gate-lock: include openings/awning-first.toml
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, op = "eq", value = 0 }
+timeout = 40
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+checkpoint = "switch-release-after-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "ne"
+value = 2
+# gate-lock: ticks
+[[step]]
+label = "Reacquire the awning villager if the conversation let go of her"
+until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 12, op = "eq", value = 14 }
+max_iter = 2
+timeout = 60
+[[step.body]]
+press = ["l1"]
+hold = 3
+[[step.body]]
+wait = 18
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_ACTION_LABEL", op = "eq", value = 2 }
+timeout = 15
+[[step]]
+label = "Press Cross again for the repeat line"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4109 }
+timeout = 30
+# gate-lock: include openings/awning-repeat.toml
+[[block]]
+name = "awning-next"
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 150
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 20
+# gate-lock: include openings/kokiri-blocks.toml

@@ -1,0 +1,27 @@
+# Clean boot of OoT NTSC 1.2. Each line is libretro frame:RetroPad button:hold.
+# RetroPad b maps to N64 A in Mupen64Plus-Next's default controller map.
+# File name A is chosen solely to reach the opening on a blank save.
+1700:start:500
+2500:b:100
+3700:b:40
+3800:start:50
+4000:b:40
+4850:b:50
+5250:b:50
+# Each following pulse advances a completed Deku Tree dialogue page.
+10020:b:40
+12020:b:40
+14020:b:40
+16020:b:40
+18020:b:40
+20020:b:40
+22020:b:40
+24020:b:40
+26020:b:40
+28020:b:40
+29020:b:40
+30020:b:40
+31020:b:40
+32020:b:40
+33020:b:40
+34020:b:40

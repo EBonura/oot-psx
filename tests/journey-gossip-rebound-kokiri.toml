@@ -1,0 +1,155 @@
+# Link's rebound off the Kokiri Forest gossip stone's hard collider (z_player.c func_80842D20 -> Player_Action_808505DC; game/src/sword.rs
+# Sword::rebound): the forward swing's blade bounces, the swing ends in gPlayerAnim_link_fighter_rebound (clip bank 92), speedXZ -18 then
+# 8 off a tick throws him back, and CollisionCheck_HitSolid's white hit mark (EffectSsHitMark, game/src/hit_mark.rs) shows at the contact
+# point for nine pictures. The same start as tests/journey-gossip-sword-kokiri.toml: Link at (-582,380,-1223), 40 units from the
+# stone of room 0 at (-622,380,-1223), which is on his left (he does not face it; the swing's sweep reaches it), the sword on B
+# (R1+R2+L2 held when the hook runs: tests/walks/sword.env).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/sword.env, after
+# `make extract` (the clip bank's two rebound clips).
+# OOT_WALL_PROBE (game/src/sword.rs, scenecheck) word 6: rebounds begun (byte 24) | the sword's phase (25; 9 the rebound, 2 held) | its clip
+# (26) | the clip's frame (27); word 7: live hit marks (28) | the newest one's picture (29) | its kind (30; 0 white) | marks spawned (31).
+name = "oot-gossip-rebound-kokiri"
+title = "Kokiri Forest: the sword bounces off the gossip stone, Link recoils with the rebound clip and the white hit mark shows"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the stone with the sword on B (R1+R2+L2 held)"
+press = ["r1", "r2", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -582 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+checkpoint = "gossip-rebound-start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 24
+size = 1
+op = "eq"
+value = 0
+note = "no rebound yet"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 31
+size = 1
+op = "eq"
+value = 0
+note = "no hit mark yet"
+
+[[step]]
+label = "B: the sword's forward swing, aimed at the stone"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the blade bounces off the stone: the rebound begins"
+wait_until = { kind = "ram", sym = "OOT_WALL_PROBE", offset = 24, size = 1, op = "eq", value = 1 }
+timeout = 40
+[[step]]
+checkpoint = "gossip-rebound-hit"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 25
+size = 1
+op = "eq"
+value = 9
+note = "the sword is in the rebound (Player_Action_808505DC)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 26
+size = 1
+op = "eq"
+value = 92
+note = "the clip is gPlayerAnim_link_fighter_rebound (no lock-on: not the R clip)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 16
+signed = true
+op = "le"
+value = -1
+note = "Link moves backwards (speedXZ -18, then 8 off a tick)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 28
+size = 1
+op = "eq"
+value = 1
+note = "one hit mark lives"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 30
+size = 1
+op = "eq"
+value = 0
+note = "the white one (EFFECT_HITMARK_WHITE: the sword's ATELEM_SFX_NORMAL on COL_MATERIAL_HARD)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 31
+size = 1
+op = "eq"
+value = 1
+note = "one mark spawned for the bounce"
+
+[[step]]
+label = "the rebound clip plays out (11 frames at one a tick) and the mark fades (9 pictures)"
+lstick = [128, 128]
+hold = 14
+[[step]]
+checkpoint = "gossip-rebound-end"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 24
+size = 1
+op = "eq"
+value = 1
+note = "one rebound for the swing"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 25
+size = 1
+op = "eq"
+value = 2
+note = "the sword is held again"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 28
+size = 1
+op = "eq"
+value = 0
+note = "the hit mark is gone"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 16
+signed = true
+op = "eq"
+value = 0
+note = "Link stands still again"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = -1205
+note = "he was thrown back along his facing: this start's back is toward +z (z -1223 before the swing)"

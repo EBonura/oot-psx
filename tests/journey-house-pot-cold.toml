@@ -1,0 +1,188 @@
+# Cold file 1. Controller only, first room, before opening the door.
+name = "oot-house-pot-cold"
+title = "Carry and throw the pot after waking in the house"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "first control: the House under its fixed camera, Link where the wake-up left him"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 52 }
+timeout = 8000
+
+[[step]]
+label = "the House is built and Link stands (the HUD hearts)"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 4000
+
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+hold = 2
+
+[[step]]
+sync = "poll"
+label = "Head west from waking position to the pot"
+lstick = [106,184]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -93 }
+timeout = 500
+[[step]]
+sync = "poll"
+lstick = [128,128]
+hold = 10
+[[step]]
+checkpoint = "offer"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 7
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", size = 1, op = "eq", value = 2 }
+timeout = 300
+[[step]]
+sync = "poll"
+wait = 16
+[[step]]
+checkpoint = "held"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 1
+size = 1
+op = "eq"
+value = 254
+[[step]]
+sync = "poll"
+label = "Walk east to face into the room"
+lstick = [150,72]
+hold = 12
+[[step]]
+sync = "poll"
+wait = 14
+[[step]]
+checkpoint = "carrying"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 2
+size = 1
+op = "eq"
+value = 1
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold_until = {kind = "ram", sym = "OOT_LIFT", offset = 3, size = 1, op = "eq", value = 1}
+timeout = 300
+[[step]]
+sync = "poll"
+wait = 4
+[[step]]
+checkpoint = "flying"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 3
+size = 1
+op = "eq"
+value = 1
+[[step]]
+sync = "poll"
+wait_until = {kind = "ram", sym = "OOT_LIFT", offset = 6, size = 1, op = "eq", value = 1}
+timeout = 600
+[[step]]
+checkpoint = "landed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+op = "eq"
+value = 1
+note = "The pot's heart converts to a green rupee at full health"
+
+[[step]]
+sync = "poll"
+wait = 12
+[[step]]
+checkpoint = "reward"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 12
+op = "eq"
+value = 0
+note = "No simultaneous recovery heart"
+
+[[step]]
+sync = "poll"
+label = "Approach the resting rupee alongside the table"
+lstick = [150,72]
+hold_until = {kind="ram", sym="OOT_PLAYER_POS", signed=true, op="ge", value=-35}
+timeout = 250
+[[step]]
+sync="poll"
+label = "Turn toward the bed and collect the pot reward"
+lstick = [190,92]
+hold_until = {kind="ram", sym="OOT_DROPS", offset=16, op="eq", value=1}
+timeout = 220
+[[step]]
+sync="poll"
+wait=4
+[[step]]
+checkpoint = "picked"
+golden = false
+[[step.assert]]
+kind="ram"
+sym="OOT_DROPS"
+offset=24
+op="eq"
+value=1
+note = "A single pickup plays its chime"
+[[step.assert]]
+kind="ram"
+sym="OOT_SFX_UNKNOWN"
+op="eq"
+value=0
+[[step]]
+sync="poll"
+wait=20
+[[step]]
+checkpoint = "wallet"
+golden=false
+[[step.assert]]
+kind="ram"
+sym="OOT_DROPS"
+offset=16
+op="eq"
+value=1
+note="The reward only counts once"
+
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+sync = "poll"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 400

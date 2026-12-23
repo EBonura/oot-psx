@@ -1,0 +1,93 @@
+# A bush in Kokiri Forest offers itself to be carried, but child Link without the Goron's Bracelet cannot pull it up
+# (z_player.c func_8083A0F4: ACTOR_EN_KUSA with Player_GetStrength() <= PLAYER_STR_NONE -> Player_Action_80846408; checked against
+# retail frames): A reads "Grab"; A sets him 20 units from it facing it, he tugs (nocarry_free, its wait loop for 15
+# frames, nocarry_free_end) and strains (NA_SE_VO_LI_DAMAGE_S + 0x20, 0x6825); the bush stays.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the
+# gate-talk build): R1+R2+L2 held at the hook stand Link 35 units south of the bush (En_Kusa type 0) at (385,0,643), facing it.
+# OOT_LIFT (lift.rs State, repr(C)): byte 0 the phase (0 idle, 4 tug, 5 tug wait, 6 tug end), 7 bushes tugged.
+
+name = "oot-lift-bush-kokiri"
+title = "Kokiri Forest: Link tugs at a bush he is not strong enough to pull up"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "R1+R2+L2 held at the test hook: Link in front of the bush once Kokiri gameplay is live"
+press = ["r1", "r2", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 385 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "by-the-bush"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+offset = 0
+op = "eq"
+value = 7
+note = "the bush offers itself: A reads Grab"
+
+[[step]]
+label = "A: Link steps up to the bush and tugs"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", offset = 7, size = 1, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "he strains and lets go (nocarry_free_end)"
+wait_until = { kind = "ram", sym = "OOT_LIFT", offset = 0, size = 1, op = "eq", value = 6 }
+timeout = 300
+
+[[step]]
+checkpoint = "strain"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_LAST_ID"
+offset = 0
+op = "eq"
+value = 26661
+note = "his strain voice, NA_SE_VO_LI_DAMAGE_S for a child (0x6825)"
+
+[[step]]
+label = "back to standing"
+wait_until = { kind = "ram", sym = "OOT_LIFT", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+checkpoint = "bush-stays"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+op = "eq"
+value = 0
+note = "the bush is still whole"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+offset = 0
+op = "eq"
+value = 7
+note = "it still offers itself"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "every sound asked for is in the table"

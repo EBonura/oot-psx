@@ -1,0 +1,129 @@
+# The spin attack (Player_ActionHandler_8 -> func_808377DC, Player_Action_80844E68, func_80844BE4): B held after a swing draws the blade back
+# 7 ticks in (unk_844 at 1), the charge grows 0.02 a tick, B let go spins; at 0.85 the big spin (PLAYER_MWA_BIG_SPIN_1H, link_fighter_Wrolling_kiru,
+# 17 frames, live 0..16). As it is let go Link is intangible for 8 ticks (Player_SetInvulnerability(-8)), and, with no magic,
+# EnMThunder_EmptySpinAttack plays NA_SE_IT_ROLLING_CUT and the hard swing, the blade Link's big voice. Then a short charge (0.1 to 0.85): the plain spin.
+# OOT_SWORD_MOVE word 1: charge (Q12); word 3: Link's invincibility timer (u16) | his action << 16.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/sword.env (add `devram` until the moves fit 2 MB).
+name = "oot-sword-spin-kokiri"
+title = "Kokiri Forest: the charged spin and the big spin"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the lawn with the Kokiri Sword on B once Kokiri gameplay is live (R1+R2 held)"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 300 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "draw and swing, and keep B held"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 6 }
+timeout = 60
+[[step]]
+label = "hold B through the charge to 0.85 (3482 in Q12)"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 4, size = 2, op = "ge", value = 3482 }
+timeout = 120
+[[step]]
+label = "let go of B: the big spin"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 2, op = "eq", value = 6717 }
+timeout = 10
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "big-spin"
+golden = false
+
+[[step]]
+label = "Link is intangible (timer negative)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 12, size = 2, op = "between", value = 65528, value_hi = 65535 }
+timeout = 4
+[[step]]
+label = "the blade turns on: the spin's big voice (after the rolling cut and the hard swing of the release)"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 26657 }
+timeout = 4
+[[step]]
+label = "the big spin's recovery (link_fighter_Wrolling_kiru_end, 62)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 62 }
+timeout = 40
+[[step]]
+label = "held again"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 2 }
+timeout = 60
+[[step]]
+label = "the intangibility has run out"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 12, size = 2, op = "eq", value = 0 }
+timeout = 60
+[[step]]
+label = "the big spin's root motion leaves Link a unit above the lawn: let him land and stand (a B in that fall would be the jump slash, func_8083BBA0)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 14, size = 2, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+wait = 10
+
+[[step]]
+label = "swing and hold B again"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 6 }
+timeout = 60
+[[step]]
+label = "a short charge (past 0.1, under 0.85)"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 4, size = 2, op = "ge", value = 1300 }
+timeout = 60
+[[step]]
+label = "let go: the plain spin (link_fighter_rolling_kiru, 59)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 2, op = "eq", value = 6203 }
+timeout = 10
+[[step]]
+label = "let it finish"
+lstick = [128, 128]
+hold = 60
+[[step]]
+checkpoint = "spins-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 2
+note = "the sword is held"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 12
+size = 2
+op = "eq"
+value = 0
+note = "the intangibility is over"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "every sound the moves asked for is cooked"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

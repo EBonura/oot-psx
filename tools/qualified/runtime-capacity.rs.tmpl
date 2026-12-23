@@ -1,0 +1,91 @@
+extern crate self as psx_residency;
+#[path="{{WT}}/.psoxide/sdk/crates/psx-residency/src/overlay.rs"] pub mod overlay;
+mod admission {#[derive(Clone,Copy,Debug,PartialEq,Eq)]#[repr(u8)]pub enum Scene{Forest=0,Shop=1,Dungeon=2,Mode=3,Player=4,Treemouth=5,Box=6,Karebaba=7,TreasureLight=8,Camera=9,CollisionEngine=10,PlayerAction=11,Hud=12,Skulltula=13,Skullwall=14,Door=15,Gohma=16,Nightmare=17,Puzzles=18,Arrow=19,Pause=20,Lift=21,Villager=22,World=23,Room=24,Dive=25,Sword=26,Prologue=27,Eggs=28,Story=29,Ocarina=30}}
+#[path="{{WT}}/game/src/scene_actors/layout.rs"] mod layout;
+// The workspace use of every live group of `class` under the SDK's first-fit placement (layout::capacity places the same way), with an optional
+// hypothetical owner image (slot 17) installed last in every group. `Some(used bytes per group)` when every group fits in `capacity` bytes.
+fn group_use(floor:u32,end:u32,sizes:[Option<u32>;31],class:layout::Class,extra:Option<u32>,capacity:u32)->Option<Vec<(usize,u32)>>{
+ let mut sizes=sizes;if class!=layout::Class::Nightmare{sizes[17]=extra;}
+ let start=end-capacity;let mut out=Vec::new();
+ for(g,group)in layout::LIVE_GROUPS.iter().enumerate().filter(|(g,_)|class.groups()>>g&1==1){
+  let mut runs:Vec<(u32,u32)>=Vec::new();
+  let members:Vec<usize>=group.iter().flatten().map(|s|*s as usize).chain(extra.map(|_|17usize).filter(|_|class!=layout::Class::Nightmare)).collect();
+  for s in members{
+   let Some(size)=sizes[s] else{continue};let mut at=start;
+   loop{
+    at=overlay::next_place(at,size,true,true)?;
+    let to=at.checked_add(size)?;
+    match runs.iter().find(|r|at<r.1&&r.0<to){Some(r)=>at=r.1,None=>break}
+   }
+   let to=at.checked_add(size)?;if to>end{return None;}runs.push((at,to));
+  }
+  out.push((g,runs.iter().map(|r|r.1).max().unwrap_or(start)-start));
+ }
+ Some(out)
+}
+// Install the whole group before retiring Pause. Its neighbours cannot move.
+// A fixup-only sector indexes a zero-length slice inside the workspace (see feed_overrun).
+// Every actual image byte must stay in the original Pause slot in both directions.
+fn ocarina_end(end:u32,sizes:[Option<u32>;31],over:[u32;31],g:usize,capacity:u32)->Option<u32>{
+ let start=end-capacity;
+ let mut runs:Vec<(usize,u32,u32)>=Vec::new();
+ let mut slot=None;
+ let mut finish=None;
+ for s in layout::LIVE_GROUPS[g].iter().flatten().map(|s|*s as usize).chain([30usize,20]){
+  let size=sizes[s]?;
+  if s==30 {runs.retain(|r|r.0!=20);}
+  if s==20&&finish.is_some(){runs.retain(|r|r.0!=30);}
+  let mut at=start;
+  loop{
+   at=overlay::next_place(at,size,true,true)?;
+   let to=at.checked_add(size)?;
+   match runs.iter().find(|r|at<r.2&&r.1<to){Some(r)=>at=r.2,None=>break}
+  }
+  let to=at.checked_add(size)?;
+  if to.checked_add(over[s])?>end{return None;}
+  if s==30{
+   let (lo,hi)=slot?;
+   if at!=lo||to>hi{return None;}
+   finish=Some(to-start);
+  }else if s==20{
+   if finish.is_some()&&slot!=Some((at,to)){return None;}
+   slot=Some((at,to));
+  }
+  runs.push((s,at,to));
+ }
+ finish
+}
+// psx-residency's streamed install (Registry::stream_feed, SDK 406a) indexes the workspace at the package word it has reached before it
+// checks that the words it is fed hold any image word: a package whose last sector holds only fixups is fed with that index past the image's
+// end, by up to the bytes this returns, and a workspace that ends sooner stops the game on a bounds check. `words`: the package, header
+// included; `image`: its image words.
+fn feed_overrun(words:usize,image:usize)->u32{let last=(words-1)/512;let image_last=(5+image-1)/512;if last>image_last{((512*last-5)-image) as u32*4}else{0}}
+// Every image of every live group of `class` placed first-fit in `capacity` (as group_use) leaves at least its feed overrun before the workspace end.
+fn overrun_ok(end:u32,sizes:[Option<u32>;31],over:[u32;31],class:layout::Class,capacity:u32)->bool{
+ let start=end-capacity;
+ for(_,group)in layout::LIVE_GROUPS.iter().enumerate().filter(|(g,_)|class.groups()>>g&1==1){
+  let mut runs:Vec<(u32,u32)>=Vec::new();
+  for s in group.iter().flatten().map(|s|*s as usize){
+   let Some(size)=sizes[s] else{continue};let mut at=start;
+   loop{
+    let Some(next)=overlay::next_place(at,size,true,true)else{return false};at=next;
+    let to=at+size;
+    match runs.iter().find(|r|at<r.1&&r.0<to){Some(r)=>at=r.1,None=>break}
+   }
+   let to=at+size;if to>end||end-to<over[s]{return false;}runs.push((at,to));
+  }
+ }
+ true
+}
+fn main(){let dir=std::env::args().nth(1).unwrap();let mut sizes=[None;31];let mut over=[0u32;31];for(name,id,index)in[("forest", 85, 0), ("shop", 45, 1), ("mode", 2, 3), ("player", 5, 4), ("treemouth", 8, 5), ("box", 7, 6), ("en_karebaba", 6, 7), ("treasure_light", 10, 8), ("camera", 11, 9), ("collision_engine", 12, 10), ("player_action", 13, 11), ("hud", 14, 12), ("dungeon", 1, 2), ("skulltula", 3, 13), ("skullwall", 4, 14), ("door", 15, 15), ("gohma", 16, 16), ("nightmare", 17, 17), ("puzzles", 19, 18), ("arrow", 20, 19), ("pause", 22, 20), ("lift", 21, 21), ("villager", 23, 22), ("world", 24, 23), ("room", 26, 24), ("dive", 27, 25), ("sword", 25, 26), ("prologue", 28, 27), ("eggs", 29, 28), ("story", 30, 29), ("ocarina", 31, 30)]{let bytes=std::fs::read(format!("{dir}/{name}.pak")).unwrap();assert_eq!(bytes.len()%4,0);let words:Vec<u32>=bytes.chunks_exact(4).map(|b|u32::from_le_bytes(b.try_into().unwrap())).collect();let(package,rest)=overlay::Package::parse(&words).unwrap();assert!(rest.is_empty());assert_eq!(package.id,id);sizes[index]=Some((package.image.len()*4)as u32);over[index]=feed_overrun(words.len(),package.image.len());eprintln!("{name} package={} image={} code={}",bytes.len(),package.image.len()*4,package.code_end);}let overworld=layout::capacity({{FLOOR}},{{END}},sizes,layout::Class::Overworld).unwrap();let tree=layout::capacity({{FLOOR}},{{END}},sizes,layout::Class::Tree).unwrap();println!("{overworld}");println!("{tree}");for class in [layout::Class::Overworld,layout::Class::Tree]{let base=layout::capacity({{FLOOR}},{{END}},sizes,class).unwrap();let mut report=String::new();for(name,index)in[("forest",0usize),("shop",1),("dungeon",2),("mode",3),("player",4),("treemouth",5),("box",6),("en_karebaba",7),("treasure_light",8),("camera",9),("collision_engine",10),("player_action",11),("hud",12),("skulltula",13),("skullwall",14),("door",15),("gohma",16),("arrow",19),("pause",20),("puzzles",18),("lift",21),("villager",22),("world",23),("room",24),("dive",25),("eggs",28),("story",29)]{let live=layout::LIVE_GROUPS.iter().enumerate().any(|(g,group)|class.groups()>>g&1==1&&group.iter().flatten().any(|s|*s as usize==index));if !live{continue;}let held=|grow:u32|{let mut grown=sizes;grown[index]=sizes[index].map(|n|n+grow);grown[index].map_or(false,|n|n<=0x10000)&&layout::capacity({{FLOOR}},{{END}},grown,class)==Some(base)};let(mut low,mut high)=(0u32,0x4000u32);while low<high{let mid=(low+high+1)/2;if held(mid*4){low=mid}else{high=mid-1}}let low=low*4;report.push_str(&format!(" {name}+{low}"));}eprintln!("window-slack {class:?} capacity={base}: bytes each image may grow before the workspace jumps a 64 KB window:{report}");}
+let names=["forest","shop","dungeon","mode","player","treemouth","box","en_karebaba","treasure_light","camera","collision_engine","player_action","hud","skulltula","skullwall","door","gohma","nightmare","puzzles","arrow","pause","lift","villager","world","room","dive","sword","prologue","eggs","story","ocarina"];let _=names;
+for class in [layout::Class::Overworld,layout::Class::Tree]{let cap=layout::capacity({{FLOOR}},{{END}},sizes,class).unwrap();let Some(uses)=group_use({{FLOOR}},{{END}},sizes,class,None,cap)else{continue};
+ let(mut low,mut high)=(0u32,0x4000u32);while low<high{let mid=(low+high+1)/2;if group_use({{FLOOR}},{{END}},sizes,class,Some(mid*4),cap).is_some(){low=mid}else{high=mid-1}}
+ let list=uses.iter().map(|(g,u)|format!(" g{g}={u}")).collect::<String>();
+ eprintln!("install-order {class:?}: capacity={cap} (first-fit in the order of layout::LIVE_GROUPS, which must be the order the game installs); bytes of the workspace each group uses:{list}; a new owner image installed last takes up to {} B in every group without growing the workspace (a window is 65,536)",low*4);}
+for class in [layout::Class::Overworld,layout::Class::Tree]{let cap=layout::capacity({{FLOOR}},{{END}},sizes,class).unwrap();let mut line=String::new();for g in (0..layout::LIVE_GROUPS.len()).filter(|g|class.groups()>>g&1==1){match ocarina_end({{END}},sizes,over,g,cap){Some(e)if e+over[30]<=cap=>line.push_str(&format!(" g{g}:ends@{e}")),_=>panic!("capacity: Pause/Ocarina swap does not fit {class:?} group {g}")}}eprintln!("ocarina-fit {class:?} capacity={cap} image={:?} overrun={} (Pause slot, restore checked):{line}",sizes[30],over[30]);}
+let nightmare=layout::capacity({{FLOOR}},{{END}},sizes,layout::Class::Nightmare).unwrap();
+// The nightmare beat's workspace holds its image alone, end to end: it gets the image's feed overrun on top.
+let nightmare=nightmare+over[17];
+for(class,cap)in[(layout::Class::Overworld,overworld),(layout::Class::Tree,tree),(layout::Class::Nightmare,nightmare)]{if !overrun_ok({{END}},sizes,over,class,cap){eprintln!("capacity: an owner image of {class:?} ends closer to the workspace end than its package's streamed fixups reach");std::process::exit(1);}}
+let mut table=b"CAPS".to_vec();table.extend(overworld.to_le_bytes());table.extend(tree.to_le_bytes());table.extend(nightmare.to_le_bytes());std::fs::write(format!("{dir}/capacity.bin"),table).unwrap();}

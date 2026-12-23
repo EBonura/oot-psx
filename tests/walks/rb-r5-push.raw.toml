@@ -1,0 +1,80 @@
+[[step]]
+checkpoint = "room5-pushed-north"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+op = "eq"
+value = 5
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "ge"
+value = -1385
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "le"
+value = -1345
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = -880
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+op = "le"
+value = 1129
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+op = "ge"
+value = 1119
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = -1365
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = -880
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 36
+op = "eq"
+value = 1080
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 40
+op = "eq"
+value = 0

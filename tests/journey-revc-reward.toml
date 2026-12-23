@@ -1,0 +1,796 @@
+# What a defeated Gohma leaves, from the room's own point of view (build `skipfront,skipprologue,dekutest,bosstest,bosscleared,bosspilot`: Boss_Goma
+# finds its room cleared, as on a second visit): the heart container floating where it fell, the blue warp at the centre of the room, and
+# the way out of the warp to Kokiri Forest. The `bosspilot` bot puts Link on the heart and the warp in turn and turns the text with Cross.
+# OOT_GOHMA_STATE: 17 the heart (0 none, 1 floating, 2 offered), 18 the warp (0 none, 1 appearing, 2 waiting, 3 taking Link out).
+
+name = "oot-revc-reward"
+title = "Gohma defeated: the heart container, the blue warp and the way out"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r001"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r002"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r003"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r004"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r005"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r006"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r007"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r008"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r009"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r010"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r011"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r012"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r013"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r014"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r015"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r016"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r017"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r018"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r019"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r020"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r021"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r022"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r023"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r024"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r025"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r026"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r027"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r028"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r029"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r030"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r031"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r032"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r033"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r034"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r035"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r036"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r037"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r038"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r039"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r040"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r041"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r042"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r043"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r044"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r045"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r046"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r047"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r048"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r049"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r050"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r051"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r052"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r053"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r054"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r055"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r056"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r057"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r058"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r059"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r060"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r061"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r062"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r063"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r064"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r065"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r066"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r067"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r068"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r069"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r070"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r071"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r072"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r073"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r074"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r075"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r076"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r077"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r078"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r079"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r080"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r081"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r082"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r083"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r084"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r085"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r086"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r087"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r088"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r089"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r090"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r091"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r092"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r093"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r094"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r095"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r096"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r097"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r098"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r099"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r100"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r101"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r102"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r103"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r104"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r105"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r106"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r107"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r108"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r109"
+golden = false
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "r110"
+golden = false

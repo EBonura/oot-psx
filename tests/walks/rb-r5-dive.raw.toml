@@ -1,0 +1,25 @@
+[[step]]
+label = "R5: tread water over the sunken switch"
+lstick = [128, 128]
+wait = 2
+
+[[step]]
+label = "R5: A: the dive starts; A held, he swims down to the plate"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = -998 }
+timeout = 140
+
+[[step]]
+label = "R5: the switch goes down"
+wait_until = { kind = "ram", sym = "OOT_PUZZLE_STATE", offset = 16, signed = true, op = "ne", value = 0 }
+timeout = 60
+
+[[step]]
+label = "R5: A released: Link floats back up to the lowered surface"
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = -995 }
+lstick = [128, 128]
+timeout = 300
+
+[[step]]
+wait = 40

@@ -1,0 +1,23 @@
+# Ordinary cold New Game: wake/Navi, original Sword chest, native targeted grass cuts,
+# earned40, original Shield purchase/debit/equip, return to Kokiri, the south bridge ramp, Mido's equipped dialogue and passage.
+# Qualified CPU-only on installed35dc (runtime197), 283/283; no state grants.
+# Camera contracts are scoped to observed original transitions; positions remain fatal.
+# Random drops may award nothing: wallet>=40, not cut count, gates the purchase.
+# Shared with journey-full-a through the end of Mido's passage.
+name = "oot-kokiri-opening"
+title = "Kokiri opening: earned Sword and Shield, Shop return"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+# gate-lock: include openings/kokiri-shop-return-to-mido.toml
+# gate-lock: include openings/mido-passage.toml
+# gate-lock: include openings/kokiri-stack.toml
+# gate-lock: include openings/kokiri-blocks.toml

@@ -1,0 +1,15 @@
+scene ydan
+start -635 -1955 -18 0 cam -488
+room 9
+wait until ram OOT_PLAYER_POS+4 ge -1935 timeout 100 label Rise clear of the pool floor after the plunge
+seek -820 -76 r 14 timeout 230 label Swim over the first submerged heart
+wait 2
+hold 128 128 until ram OOT_PLAYER_POS+4 le -1950 timeout 100 buttons cross label Dive to the submerged heart
+hold 128 128 until ram OOT_PLAYER_POS+4 ge -1935 timeout 160 label Return to the surface
+wait 30
+seek -885 -185 r 12 timeout 200 label Swim to the second heart
+wait 2
+hold 128 128 until ram OOT_PLAYER_POS+4 le -1945 timeout 100 buttons cross label Dive near the second heart
+hold 128 128 until ram OOT_PLAYER_POS+4 ge -1935 timeout 160 label Return to the surface again
+wait 30
+raw rb-b2-pickup.raw.toml

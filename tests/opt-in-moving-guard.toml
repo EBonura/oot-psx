@@ -1,0 +1,144 @@
+# Requires moving-guard, eight crouch clips and seven upper clips.
+name = "oot-kokiri-moving-guard"
+title = "Shield raised in parallel movement, attack blocked, release and crouch handoff"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+
+# gate-lock: include openings/kokiri-crouch-after-shop.toml
+[[step]]
+checkpoint = "parallel-r"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 12
+op = "eq"
+value = 1
+[[step]]
+sync = "poll"
+press = ["l1", "r1", "square"]
+hold = 2
+[[step]]
+sync = "poll"
+press = ["l1", "r1"]
+hold = 6
+checkpoint = "still-defending"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 5
+checkpoint = "lower-while-walking"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 12
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+press = ["l1", "r1"]
+hold = 8
+checkpoint = "raise-again"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 12
+op = "eq"
+value = 1
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 18
+checkpoint = "ordinary-crouch"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step]]
+sync = "poll"
+wait = 20
+checkpoint = "lower-both"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_UPPER_GUARD"
+offset = 12
+op = "eq"
+value = 0
+# gate-lock: ticks
+# gate-lock: include openings/kokiri-blocks.toml

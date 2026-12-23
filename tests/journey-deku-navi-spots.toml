@@ -1,0 +1,113 @@
+# Navi's spots inside the Deku Tree (Elf_Msg, z_elf_msg.c), build `skipfront,skipprologue,dekutest,doortest,gatelock,gateseed` (journey-deku-sounds'
+# build). The lobby's spots set player->naviTextId while Link stands in their volume (ElfMsg_CallNaviCylinder / _Cuboid): a positive id shows the
+# C-up cue and C-up opens it, a negative one makes Link talk to Navi at once (forceTalkToNavi, Player_ActionHandler_Talk). The talk sets the spot's
+# switch flag and every spot with that flag dies (ElfMsg_KillCheck). The texts ride in the tree's text bank, read with its kit.
+# OOT_NAVI_HINT is [naviTimer, naviTextId | forced << 16]; OOT_MESSAGE_STATE [open, text id, ...]; OOT_TEXT_LAST_ID the last text looked up.
+name = "oot-deku-navi-spots"
+title = "Inside the Deku Tree: Navi's spots give their texts, then die with their switch flag"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+label = "Link walks into the lobby until he stands in one of its Navi spots"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_NAVI_HINT", offset = 4, signed = true, op = "ge", value = 257 }
+timeout = 600
+
+[[step]]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+checkpoint = "in-a-spot"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 4
+signed = true
+op = "between"
+value = 257
+value_hi = 131340
+note = "a lobby spot's text (0x101 C-up, or 0x102 / 0x103 forced: bit 16)"
+
+[[step]]
+label = "the talk opens: on its own for a forced text, on C-up for the other"
+press = ["r2"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "the first page finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "navi-text"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "between"
+value = 257
+value_hi = 268
+note = "one of the tree's Elf_Msg texts, from the tree's text bank"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "spot-spent"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "the spot that spoke died with its switch flag: standing in the same place gives nothing"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

@@ -1,0 +1,70 @@
+# The Kokiri Forest minimap (Minimap_Draw: map_grand_static's area 4 at (202,160), 96 x 62, and the compass arrows, all cooked
+# from the ROM by tools/oot-extract --minimap). Link starts where the retail pilot oot-fix/n64t/ko1b.pilot teleports him, (65,0,-235)
+# facing -27598; the retail frame there (n64t/ko1b VI 40180) shows the map with Link's arrow centred at about (227,190). Then A talks
+# to the Kokiri boy and the map goes with the HUD (HUD_VISIBILITY_A_HEARTS_MAGIC_FORCE dims minimapAlpha).
+# OOT_MINIMAP: word 0 = 1 map drawn | 2 arrows drawn | minimapAlpha << 8; word 1 = Link's arrow centre x << 16 | y (pixels).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env.
+
+name = "oot-minimap-kokiri"
+title = "Kokiri Forest: the area map and the compass arrows, gone while Link talks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the retail pilot's teleport once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "stand, as the pilot's 180 VI frames (59 game frames: the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 59
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "minimap-kokiri"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "eq"
+value = 43523
+note = "map and arrows drawn at minimapAlpha 170 (3 | 170 << 8)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 4
+op = "eq"
+value = 14811326
+note = "Link's arrow centred at (226,190): 160 + (660 + 65 / 8) / 10, 120 - (-730 - -235 / 8) / 10"
+
+[[step]]
+label = "A talks"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+# gate-lock: vblanks
+[[step]]
+label = "the HUD dims for eight game frames (Interface_UpdateHudAlphas: 32 a frame from 255)"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "minimap-kokiri-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "eq"
+value = 0
+note = "the talk row's HUD: minimapAlpha 0, nothing drawn"

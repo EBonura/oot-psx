@@ -1,0 +1,122 @@
+# Kokiri Forest's crawlspace camera (z_camera.c Camera_Subj4, CAM_SET_CRAWLSPACE on the crawl floor's bgcam 9). Link starts against the crawl
+# wall (tests/walks/cameras.env), A takes him in, and once his floor is the crawl floor the camera zooms from behind him to his eyes over 10
+# updates; while he crawls the eye rides the crawl line (x -784, y 132 bobbing up to about 136, Camera_GetBgCamFuncDataUnderPlayer's
+# points[1] and points[4]) and looks 10 units along it; out of the crawlspace the floor's setting brings the follow camera back.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/cameras.env
+# (gate-crawl-camera). OOT_TALK_CAMERA words 1..3 are the eye and 4..6 the at point (Q8); OOT_CRAWL_STATE as in journey-link-crawl.
+
+name = "oot-crawl-camera-kokiri"
+title = "Kokiri Forest: the crawlspace camera (Camera_Subj4)"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link against the crawl wall once Kokiri gameplay is live"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "eq", value = 1045 }
+timeout = 6000
+
+[[step]]
+label = "the crawlspace offers Enter (Player_TryEnteringCrawlspace: WALL_FLAG_CRAWLSPACE in front of him)"
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", offset = 4, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+checkpoint = "crawl-camera-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "A: Link starts into the crawlspace"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 1 }
+timeout = 30
+
+[[step]]
+label = "the entry animation ends: Link crawls"
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 2 }
+timeout = 200
+
+[[step]]
+label = "the zoom ends on the crawl line: the eye comes to within a unit of x -784"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 4, signed = true, op = "between", value = -201000, value_hi = -200448 }
+timeout = 60
+
+[[step]]
+label = "crawl forward (stick up) a third of the way along the line"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1160 }
+timeout = 400
+
+[[step]]
+checkpoint = "crawl-camera-line"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 4
+signed = true
+op = "between"
+value = -201000
+value_hi = -200448
+note = "eye x on the crawl line (-784)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 8
+signed = true
+op = "between"
+value = 33792
+value_hi = 35072
+note = "eye y between the line (132) and the top of its bob (137)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "eq"
+value = -784
+note = "Camera_Subj4 put Link on the line"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+op = "eq"
+value = 2
+
+[[step]]
+label = "crawl on to the exit"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+label = "the exit animation ends"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 0 }
+timeout = 234
+
+[[step]]
+label = "off the crawl floor the follow camera takes over and rises behind Link (eye above y 140)"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 8, signed = true, op = "ge", value = 35840 }
+timeout = 120
+
+[[step]]
+checkpoint = "crawl-camera-after"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = 1379
+note = "Link is out at the training area's end"

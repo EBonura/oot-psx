@@ -1,0 +1,336 @@
+# `trim-paths` is still a nightly cargo feature; the game is nightly-pinned anyway (bare-metal MIPS needs build-std).
+cargo-features = ["trim-paths"]
+
+[package]
+name    = "oot-psx"
+version = "0.1.0"
+edition = "2021"
+
+# Standalone workspace, deliberately NOT at the repo root: keeping the crate
+# (and its device `.cargo/config.toml`) under game/ stops the PSX target config
+# from leaking onto the host tools built from the submodule (mkisopsx), and
+# stops cargo adopting the SDK path-deps as implicit workspace members. Same
+# layout as the proven pico8-psx games.
+[workspace]
+
+[[bin]]
+name = "oot-psx"
+path = "src/main.rs"
+
+[features]
+# Requires the eight-clip defense bank in room 56.
+guard-stab = []
+# Adds the independently validated, resident upper-defense clips.
+moving-guard = ["guard-stab"]
+# Rooms 2 and 10 get Slingshot and Compass trailers. The pack must match.
+slotkit = []
+# Put Kokiri equipment in the cast bundle, releasing static texels after upload.
+castgear = []
+# Keep the complete paused frame in the idle room packet pool and composite band.
+pausemem = []
+default = ["climbcam", "startcam", "doorcam", "crawlcam", "onepointcam"]
+# The SDK boot splash, run once from boot-only memory (psoxide-boot.ld, build.rs) before the game's first frame.
+bootsplash = ["dep:psx-splash"]
+# Test-only: leave the music sequencer out (the dungeon test hooks do not fit next to it; see src/music_off.rs).
+nomusic = []
+# Build the model-debug scene instead of the game (see `make modeltest`):
+# orbit a model against a reference grid + RGB axis gizmo to inspect its
+# orientation, scale, winding and UVs.
+modeltest = []
+# Gate-only: one simulation tick per presented frame (see `frametime::CATCH_UP`), so a golden that
+# names an exact gameplay frame is reproducible. Not a shipping configuration.
+lockstep = []
+# Gate-only (journeys): Link counts as hurt (two hearts of three) whenever a drop is chosen or a heart is picked up, so a
+# recovery heart is neither turned into a rupee nor wasted at full health. Not a shipping configuration.
+gatehearts = []
+# Diagnostic builds only: publish the chest opening state (Link, item camera, lid clock) in OOT_CHEST_DIAG for the gate to read.
+chestdiag = []
+# Gate-only: keep the run-time VRAM ownership ledger (game/src/vram_map.rs) and count every upload
+# that goes to a region its writer does not own; the journeys read the count. A shipping build keeps
+# only the loan bookkeeping, which the layout proves at build time.
+vramcheck = []
+# Emit PSoXide emulator-only frame/visual telemetry through Expansion 2.
+# Keep this off for normal hardware-facing builds.
+emulator-telemetry = ["psx-telemetry/emit"]
+# Capture-only: the per-frame `JIT` presentation-time log (telemetry::jit) and nothing else of
+# emulator-telemetry, so the build keeps the shipping RAM layout and arena.
+jitlog = ["psx-telemetry/emit"]
+# Debug: colour every textured tri by the mip level it sampled (white 0, green 1,
+# yellow 2, red 3) instead of its shade, to inspect the per-tri LOD choice.
+lodviz = []
+# Boot straight into the Deku Tree (skip the title + file-select front-end), so
+# the gameplay room + intro cutscene can be captured without driving the menus.
+skipfront = []
+# Boot straight into the file-select menu (skip the title) for capture/iteration.
+menuonly = []
+# Capture-only: with `skipfront`, start directly at the Hyrule Field nightmare
+# beat instead of first playing Link's House sleep narration.
+nightmareonly = []
+# Capture-only: when combined with `nightmareonly`, seed the nightmare camera to
+# a later Ganondorf cue window before rendering.
+nightmareganon = []
+# Play the Deku Tree intro cutscene (the real gDekuTreeIntroCs camera) on entry.
+# Off by default: without the tree actor/dialogue and with only one extracted
+# room it just pans across close shaft walls. Re-enable once those exist.
+dekucs = []
+# The climb camera (Camera_Jump2, CAM_MODE_WALL_CLIMB). On by default (features first, 11-28); `--no-default-features` builds
+# the old follow camera on ladders and vines.
+climbcam = []
+# The spawns' start cameras (CAM_SET_START0/START1, Camera_Unique0): reads the cooked bgCamFuncData in the scene collision.
+startcam = []
+# The door camera (CAM_SET_DOORC, Camera_Special9) of the Deku Tree's Door_Shutters (Camera_ChangeDoorCam with the transition side's
+# bgCamIndex, cooked in the scene's .trn).
+doorcam = []
+# The crawlspace camera (CAM_SET_CRAWLSPACE, Camera_Subj4): reads the crawl lines cooked in the scene collision ("CAMP").
+crawlcam = []
+# One-point cutscene shots (z_onepointdemo.c, Camera_Unique9): the Deku Tree's ladder, wall web and platform shots.
+onepointcam = []
+# Test-only: script Link's position across each Kokiri Forest En_Holl boundary
+# (room 0->2 then 0->1) instead of reading the pad, so a headless capture can
+# verify the multi-room swap fires + the destination room renders. Build with
+# `skipfront`. Never used by the real game.
+roomtest = []
+# Test-only: choose exit polygons from cooked collision and exercise both
+# entrances through Player's normal floor/exit handling.
+scenetest = []
+# Test-only: the first Kokiri gameplay ticks send Link into Hyrule Field through its first entrance (journey-field-enter).
+fieldtest = []
+# Test-only: the first Kokiri gameplay ticks set the Deku Tree's ending's flags and the Kokiri Emerald and take the bridge exit's entrance
+# (ENTR_LOST_WOODS_9), so Saria's farewell plays (journey-saria-farewell).
+farewelltest = []
+# Diagnostic only: OOT_OCA_DIAG records the C press path of free play (held_items tick, ocarina::step).
+ocadiag = []
+# Test-only: teleport Link onto the Kokiri mouth exit polygon (entrance 0), walk forward
+# inside the Deku Tree, then onto the room 0 exit polygon (entrance 0x209) back to Kokiri.
+# Build with `skipfront skipprologue`. Never used by the real game.
+dekutest = []
+# Test-only: after every room texture upload, read the room texture bands and their CLUT rows back from VRAM and hash them with the
+# room's slot table into OOT_ROOM_VRAM_HASH (journeys log it per tick), to prove two builds leave the same room in VRAM.
+vramhash = []
+# Test-only: pin the grass-drop random seed (it is the frame clock otherwise), so a journey's rupee
+# income does not depend on load times or layout. Never used by the real game.
+gateseed = []
+# Test-only: a pause opened with R2 held also grants the Deku Tree's map and compass, Zelda's Lullaby, two heart pieces, the Gold
+# Skulltula token quest item with 12 tokens; with SQUARE held as well the tree's chest 2 counts as opened (tests/journey-deku-pause-marks.toml).
+pausegrants = []
+# Test builds: the Deku Stick, Nut and Slingshot in the inventory (none on a C button) at the Deku Tree start.
+itemtest = []
+# Test-only: deterministic journey frames. One simulation tick per frame, frames on a fixed grid of the
+# absolute VBlank count (`frametime::lock`), a hash chain of the published state in `OOT_GATE_LOCK`. A route
+# then plays the same ticks on every build whatever it costs to render. Never used by the real game.
+gatelock = []
+# Observe routes A and B without changing the clock, granting items or skipping any rooms.
+routecheck = []
+# Diagnostic builds only: `OOT_SFX_TICK_GAP`, the waits between two sound ticks (how late a one-shot can be retired).
+tickgap = []
+# Test-only: `OOT_READ_LOG`, the CD reads so far, the last read's first sector and its sector count, for a tick log's per-read
+# timeline of a load. Never in the real game.
+readlog = []
+# Test and video builds: `OOT_CS_VIEW`, the cutscene camera the last tick built (eye and at in Q4 units, the script frame, the
+# VBlank count then), for a tick log of a real-time run. Gate builds have it with `gatelock`.
+csview = []
+# Test-only: every cutscene clock (`pace::CutClock`) shows exactly one more cutscene frame per presented picture, with no fraction, so
+# two builds of different speed present the same pictures in the same order (frame-for-frame compares of a cutscene). Not shipping.
+cutlock = []
+# Test-only, with `gatelock`: print `GL <frame> <chain> <busy VBlanks>` for every tick, to find the first tick at which two
+# builds diverge.
+gatetrace = ["gatelock"]
+# Test-only: `OOT_PRIM_PEAK` keeps the largest per-frame primitive counts (room textured, room flat, skeleton textured, skeleton
+# flat) against the pool sizes in room.rs, so a journey can read how much of each pool a route really uses.
+primpeak = []
+# Test-only, with `primpeak` and `nomusic`: a 2,048-entry skeleton textured pool (in the padding) to measure the uncapped demand.
+skelwide = []
+# Capture-only: print every port-1 poll (`PD <buttons> <sticks>`, see `padtap.rs`), so a route the gate played can be turned into a
+# poll-bound input tape and replayed under the emulator profilers (`tools/pad-tape`).
+padlog = []
+# Test-only: like `dekutest`, but the first Kokiri gameplay ticks place Link in front of the Deku Tree
+# Mouth (spot04 spawn 1, room 1) and the pad does the rest: the Mouth meeting, the opening, and the walk
+# in. Inside the tree the hook still returns Link to Kokiri after 400 ticks, as `dekutest` does.
+mouthtest = ["dekutest"]
+# Test-only, with `dekutest`: stay inside the Deku Tree (no return hook), for frame-rate measurement.
+dekustay = ["dekutest"]
+# Test-only, with `dekutest`: the Deku Tree entry hook sends Link on to Gohma's lair (entrance 0x40F) and leaves him there.
+bosstest = ["dekutest", "dekustay"]
+# Test-only, with `bosstest`: Gohma's first meeting is already behind Link (EVENTCHKINF_BEGAN_GOHMA_BATTLE is set), so the encounter goes straight to the camera on the ceiling.
+bossseen = ["bosstest"]
+bosspilot = ["bosstest"]
+bosscleared = ["bosstest"]
+# Test-only, with `dekutest`: the web journey. Link is set down on the Room 0 floor web (not the bush ring), then dropped
+# onto it from 1000 units. No return hook.
+webtest = ["dekutest", "dekustay"]
+# Test-only, with `dekutest`: Link arrives inside the Deku Tree at the foot of the room 0 vine, facing it; the journey climbs with the pad.
+vinetest = ["dekutest", "dekustay"]
+# Test-only, with `dekutest`: the room tour. Link is set across the Deku Tree's room joints in turn (3 to 7 by the horizontal En_Holl,
+# 3 to 9 by the vertical one below, back up, and above the web hole into room 0). No return hook.
+treetour = ["dekutest", "dekustay"]
+# Test-only, with `dekutest`: the door journey. R1 sets Link in front of the next of the scene's nine Door_Shutters (door n/2, from its
+# front room when n is even, from its back room when odd), SELECT stands for the current room's puzzles (clear flag, door switches). Link
+# does not walk on his own.
+doortest = ["dekutest", "dekustay"]
+# Test-only, with `dekutest`: the walk journeys (tests/walks, tools/oot-walk). The hook only carries Link into the Deku Tree (the mouth exit polygon) and
+# leaves him at the spawn: no items, no placement, no forced walking; the pad does everything after the scene load.
+walktest = ["dekutest", "dekustay"]
+# Test-only, with `walktest`: Kokiri starts with Link at the passage end (1722, 0, 110), where journey-kokiri-opening leaves Mido's passage, so the forest walk can be
+# calibrated without playing the 30 minute prefix.
+forestwalk = ["walktest"]
+# Test-only: the closed-loop walk pad (game/src/steer.rs). The journey holds a waypoint on the second pad; each tick
+# the hook turns it into the first pad's left stick from Link's position and the camera input yaw. It never moves Link.
+padsteer = []
+# The sword on B and the Deku Shield for a walk that starts mid-game (the real chain has them from the opening and the shop).
+walkgear = ["walktest"]
+# Test-only, with `doortest`: the torch journeys. R2 sets Link in front of the first torch of the room facing it, and a stand-in Deku Stick
+# (35 units ahead of Link, 67 above his feet) is published to the item table every tick.
+torchtest = ["doortest"]
+# Test-only, with `dekutest`: the Deku Baba journeys. Link carries the Kokiri Sword and the Deku Shield and is set down in room 0
+# 215 units south of the third Baba. No return hook.
+babatest = ["dekutest", "dekustay"]
+# Test hook: Link with the Kokiri Sword and the Deku Shield is set under a ceiling Skulltula of the Deku Tree.
+skulltest = ["dekutest", "dekustay"]
+# Test-only, with `doortest`: the Deku scrub journeys. Link carries the Kokiri Sword and the Deku Shield; L1 stands him 250 units in front of
+# the hint scrub of room 1 looking at it, L2 beside it.
+scrubtest = ["dekutest", "dekustay"]
+# Test-only, with `scrubtest` and `doortest`: R2 sets Link in front of the Deku Tree's door 4 (room 11 / room 9) on the room 9 side and requests
+# room 9 (the three scrubs); D-pad up, right and down throw a reflected nut at the scrub with params 1, 2, 3.
+scrubroom9 = ["scrubtest", "doortest"]
+# Test-only, with `doortest`: the Deku Tree room 2 Slingshot chest journey. R1 sets Link before door 5 (room 1 / room 2) on the room 2 side and requests
+# room 2; R2 sets him 38 units in front of the Slingshot chest, facing it.
+chestroom = ["doortest"]
+# Test-only: L1 in the door tour puts Link afloat over room 5's sunken floor switch (the dive journey).
+diveroom = ["doortest"]
+# Test hook: the three Skullwalltulas of the Deku Tree hang 450 units lower, in reach of Link on the floor.
+swtest = ["dekutest", "dekustay"]
+# Test-only: the scripted run that compares frames of one, two and three ticks (`game/src/tick_lab.rs`).
+ticktest = ["babatest", "skulltest", "swtest"]
+# Test-only, with `swtest`: Link counts as climbing (the Skullwalltula lunge only starts while he does).
+swlunge = ["swtest"]
+# Test-only: interrupt the first House background read after one sector, then
+# require a completed Pause before the scene-load retry is allowed.
+cdfault = []
+# Test-only: the first five reads of the focus clips (the initial scene admission) fail after one sector, so the
+# admission has to keep trying across more drive errors than the old three-attempt limit.
+clipfault = []
+# Test-only RAM receipts for retained Kokiri actors during the House scene.
+scenecheck = []
+# Test-only: seed persistent and temporary flags, expose their state across
+# the normal House handoff without changing shipping gameplay.
+savecheck = []
+# Capture-only: advance the title cutscene exactly 1 frame per rendered frame, so
+# `--guest-visual-frames F` lands on cutscene frame F. Lets a PS1 title shot be
+# aligned to the N64 at the same point in the shared gHyruleFieldTitleScreenCs.
+titlesync = []
+# Test-only: draw one real extracted OoT textbox (the message system) over
+# gameplay each frame, so a headless capture can verify the box + NES-font text.
+# Real in-game triggering (signs / NPCs) needs the actor layer. Build with
+# `skipfront`.
+msgtest = []
+# Diagnostic build for a freeze on a real console (see `diag.rs`): per-frame state overlay, marks, and psx-rt's stop panel
+# that reports where the CPU is when the program stops moving. Never ships; the disc is named as a debug build.
+# The overlay starts hidden: hold L1+R1+L2+R2 and press SELECT to toggle it. The stop report needs no input.
+consolediag = ["psx-rt/console-diag"]
+# Developer-only coordinate readout. Normal builds keep debug text off-screen;
+# telemetry/debugger channels carry runtime state instead.
+debughud = []
+# Capture-only: with `skipfront`, also skip the four new-game prologue beats
+# (sleep intro, nightmare, Navi flythrough, wake-up) and drop straight into
+# Kokiri Forest gameplay so a headless run reaches the follow-cam loop fast.
+skipprologue = []
+# Capture-only: with `skipfront skipprologue`, spawn Link on Kokiri's raised
+# plateau facing its edge and hold the stick forward, so a headless run walks
+# him off the ledge (fall + landing) with no pad script.
+ledgetest = []
+# Gate-only: record one body hit (damage 8) on Link right after a ledge climb ends (hittest) or ten
+# ticks into a ledge hang (hanghit), to prove damage works while the ledge clips are resident.
+hittest = []
+hanghit = []
+# Capture-only: spawn south of a green rupee facing +Z, walk through it (pickup
+# + the rupee counter) up to a Kokiri girl, and press A on tick 45 to talk.
+npctest = []
+# Capture-only: spawn in front of a Kokiri signpost, facing it, and press A on
+# tick 30 (then again on tick 90 to close), to verify the sign dialogue path.
+signtest = []
+# Capture-only: spawn south of Saria's house door and walk onto its exit poly,
+# to verify the scene-exit trigger + fade.
+exittest = []
+
+# Capture-only: with `skipfront skipprologue`, pin the gameplay camera to a fixed
+# eye/at and room from the build-time env var OOT_VIEW="room ex ey ez ax ay az"
+# (world units), so A/B builds render the same view for frame comparisons.
+viewtest = []
+# Fog far textured tris in two passes (texel * (1 - f), then an additive
+# fog * f Gouraud tri): exact N64 fog instead of the single-pass fog_inv wash.
+# Off by default for frame rate.
+fog2pass = []
+# Capture-only (warp instrument): draw no actors, NPCs or Link, and always
+# sample mip level 0, so every textured room pixel maps back to a room tri.
+# Experiment: draw no depth proxy in the gameplay interior (the background copy only), to see where the proxy changes pixels.
+noproxy = []
+noactors = []
+nomip = []
+# Capture-only (cull verification): with `skipfront skipprologue noactors`, fly a
+# deterministic random camera tour over the loaded room, cycling the chunk
+# culling mode per window and stamping (pose, mode) into each frame's corner so
+# frames of one pose can be compared across modes.
+culltour = []
+
+# Capture-only (cost split): bracket the simulation ticks and the render pass in
+# UPDATE and RENDER telemetry stages, so the frontend's --profile-log sums their
+# cycles per frame. Needs emulator-telemetry.
+simprof = []
+# Capture-only: print `SP <frame> <chunk> <tri> <splits> <near clips> <screen clips> <prims>` for every room tri the subdividing emitter
+# handled (needs a console reader: the gate passes the guest TTY through).
+splitlog = []
+# Development only, never shipped or installed: link for a development board's 8 MB (the emulator's devkit-ram build;
+# a 2 MB machine stops at the first arena use). The streamed arena moves above the retail 2 MB and grows to 2,088,960 B,
+# the stack reserve grows 64 KB, and the resident statics get 128 KB more room, so a feature can run before it fits.
+# The game reports what the 2 MB build would have lacked (OOT_DEV_ARENA_OVER_BYTES, the build's `devram:` line).
+devram = []
+
+[profile.release]
+# no_std has no unwinder; abort keeps the binary small.
+panic         = "abort"
+codegen-units = 1
+lto           = true
+opt-level     = 3
+# Keep absolute host paths out of the image (panic Locations), as the other games do.
+trim-paths    = "all"
+
+# SDK crates from the pinned PSoXide submodule (one level up, under third_party).
+# This is the minimal set the current GTE-cube smoke-test touches. The next change
+# adds psx-pad (input), psx-spu (audio), psx-vram (texture upload), psx-asset,
+# and psx-io (CD streaming) as the port grows -- all live under the same path.
+[dependencies]
+psx-rt   = { path = "../.psoxide/sdk/crates/psx-rt" }
+psx-gpu  = { path = "../.psoxide/sdk/crates/psx-gpu" }
+psx-gte  = { path = "../.psoxide/sdk/crates/psx-gte" }
+psx-vram = { path = "../.psoxide/sdk/crates/psx-vram" }
+psx-pad  = { path = "../.psoxide/sdk/crates/psx-pad" }
+psx-math = { path = "../.psoxide/sdk/crates/psx-math" }
+# CD-ROM controller + DMA + IRQ primitives (asset streaming from disc).
+psx-io   = { path = "../.psoxide/sdk/crates/psx-io" }
+# WORLD.PAK table layout and entry parsing (the transport is psx-io's SectorReader).
+psx-pack = { path = "../.psoxide/sdk/crates/psx-pack" }
+# Fixed-timestep game clock (tick rate, catch-up policy) on the VBlank count.
+psx-tick = { path = "../.psoxide/sdk/crates/psx-tick" }
+psx-hw   = { path = "../.psoxide/crates/psx-hw" }
+# The BRIGHTNESS step and its overlay packet, and the card file that keeps it (pause menu, SELECT).
+psx-display  = { path = "../.psoxide/sdk/crates/psx-display" }
+psx-settings = { path = "../.psoxide/sdk/crates/psx-settings", features = ["overlay-local"] }
+# Reuse PSoXide's cooked-texture type/format instead of a home-grown one.
+psx-asset    = { path = "../.psoxide/sdk/crates/psx-asset" }
+psx-fx       = { path = "../.psoxide/sdk/crates/psx-fx" }
+psxed-format = { path = "../.psoxide/crates/psxed-format" }
+psx-spu      = { path = "../.psoxide/sdk/crates/psx-spu" }
+# Sample bank upload, voice lanes, priorities and stealing for the sound effects.
+psx-sfx      = { path = "../.psoxide/sdk/crates/psx-sfx" }
+# Sequenced music: the original game's sequence bytecode, played live over the SPU voices.
+psx-seq      = { path = "../.psoxide/sdk/crates/psx-seq" }
+psx-telemetry = { path = "../.psoxide/sdk/crates/psx-telemetry" }
+
+# Supported caller-owned arena and generation-bound scene-code admission.
+psx-residency = { path = "../.psoxide/sdk/crates/psx-residency" }
+psx-mc = { path = "../.psoxide/sdk/crates/psx-mc" }
+# The scene core (CORE-ABI.md): the embedded core image, `__core_boot` and the calls. The link adds
+# psoxide-core.ld (build.rs).
+psx-core = { path = "../.psoxide/sdk/crates/psx-core", features = ["link"] }
+# The boot splash, linked into `.boot` (psoxide-boot.ld) with feature `bootsplash`.
+psx-splash = { path = "../.psoxide/sdk/crates/psx-splash", optional = true }

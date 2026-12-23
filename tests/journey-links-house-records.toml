@@ -1,0 +1,134 @@
+# Link's House (link_home, scene 0x34) as a Kokiri house: its room 0 actor list (chunk 30) runs on the Forest owner and the World owner
+# (module 24, installed for it alone among the houses): En_Wonder_Talk2 0x8ABF at (78,38,116) is a check-only spot (z_en_wonder_talk2.c,
+# talkMode 2: A talks, no switch) that opens message 0x22A, Link's Records board; the child never sees the En_Cow (EnCow_Init), and
+# the Obj_Tsubo pot is a placement of the same list.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/world.env (the gate-world build):
+# L1+R1+L2 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+# The 12-01 run never left Kokiri (letterboxed, Link off the balcony by the south cliffs): L1, held from boot, had latched the Z-parallel
+# facing at the Kokiri spawn (yaw 0x638E) and the hook's jump kept it, so with L1 held Link turned back to it and walked away from the door.
+# The start hook now re-latches the facing it gives him (main.rs); with L1 held the Parallel camera and his facing both stay +z (host
+# rehearsal, tools/oot-walk spot04 zhold: z 1101 -> 1181 in about 10 ticks, inside the exit floor's z 1127..1196).
+# The walk to the board: the door's exit leads to the house spawn (-4,0,-114) facing +z; the fixed camera's yaw is 0x4FA5 (link_home_scene.bgcam,
+# 112 degrees; Link heads camera yaw minus the stick's clockwise angle from straight up). The spot talks within 40 units (xz) while Link is on
+# its front side (EnWonderTalk2 func_80B3A15C: triggerRange 0 for rot.z 0, yawTowardsPlayer within 0x4000 of rot.y -29127, i.e. -z of it).
+# Two closed legs, rehearsed on the host with link_home's collision (tools/oot-walk, camyaw 20389): +x (yaw 90, the stick 22 degrees
+# clockwise, (176,10)) until x 50 (the wall stops him near 56), then +z (yaw 0, 112 degrees clockwise, (246,176)) until z 90, about 32
+# units in front of the spot, facing it.
+
+name = "oot-links-house-records"
+title = "Link's House: the Talk2 spot opens the records board (0x22A)"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1+L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1R1L2)"
+press = ["l1", "r1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -31 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house, L1 held: the Parallel camera stays behind him, so stick up is his heading (+z)"
+press = ["l1"]
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 52 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -114)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -104, value_hi = -74 }
+timeout = 900
+
+[[step]]
+label = "the arrival walk ends (OOT_WALK[0], its ticks left)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 0, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+label = "walk +x (yaw 90) until x 50"
+lstick = [176, 10]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 50 }
+timeout = 300
+
+[[step]]
+label = "walk +z (yaw 0) toward the records spot at (78,38,116) until z 90"
+lstick = [246, 176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 90 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "links-house-before-the-board"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 52
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house kit and the Forest, Lift, Villager and World owners loaded"
+
+[[step]]
+label = "A talks"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "links-house-board-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 0x22A
+note = "the check-only Talk2's text (wonder::talk_text of params 0x8ABF)"
+
+[[step]]
+label = "A turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 10
+timeout = 12000
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

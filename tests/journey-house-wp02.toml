@@ -1,0 +1,987 @@
+# Cold New Game pad-only House entry and return.
+# Run with the same-build disc and map; see tests/WP02.md.
+
+name = "oot-wp02-j2-gatestate"
+title = "Ocarina of Time: normal-input House round trip"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 32000
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+checkpoint = "file-select"
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "gameplay starts when the heart strip shows"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 3600
+
+[[step]]
+wait = 120
+
+[[step]]
+checkpoint = "kokiri-start"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 120
+[[step.assert]]
+kind = "pixels"
+color = [200, 30, 30]
+color_tol = 60
+region = { x = 20, y = 18, w = 50, h = 14 }
+min_count = 12
+note = "HUD hearts"
+
+
+[[step]]
+label = "Cold final approach 0"
+lstick = [248,121]
+hold = 15
+
+[[step]]
+label = "Cold final approach 1"
+lstick = [241,89]
+hold = 15
+
+[[step]]
+label = "Cold final approach 2"
+lstick = [220,51]
+hold = 15
+
+[[step]]
+label = "Cold final approach 3"
+lstick = [215,45]
+hold = 15
+
+[[step]]
+label = "Cold final approach 4"
+lstick = [215,46]
+hold = 15
+
+[[step]]
+label = "Cold final approach 5"
+lstick = [190,25]
+hold = 15
+
+[[step]]
+label = "Cold final approach 6"
+lstick = [131,8]
+hold = 6
+
+[[step]]
+label = "Cold final approach 7"
+lstick = [121,8]
+hold = 6
+
+[[step]]
+label = "Cold final approach 8"
+lstick = [129,8]
+hold = 6
+
+[[step]]
+label = "Cold final approach 9"
+lstick = [131,8]
+hold = 6
+
+[[step]]
+label = "Cold final approach 10"
+lstick = [152,10]
+hold = 3
+
+[[step]]
+label = "Cold final approach 11"
+lstick = [157,12]
+hold = 3
+
+[[step]]
+label = "Cold final approach 12"
+lstick = [184,22]
+hold = 3
+
+[[step]]
+label = "Cold final approach 13"
+lstick = [184,22]
+hold = 3
+
+[[step]]
+label = "Cold final approach 14"
+lstick = [187,24]
+hold = 3
+
+[[step]]
+label = "Cold final approach 15"
+lstick = [187,24]
+hold = 3
+
+[[step]]
+label = "Cold final approach 16"
+lstick = [192,27]
+hold = 3
+
+[[step]]
+label = "Cold final approach 17"
+lstick = [190,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 18"
+lstick = [190,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 19"
+lstick = [190,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 20"
+lstick = [190,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 21"
+lstick = [190,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 22"
+lstick = [187,24]
+hold = 3
+
+[[step]]
+label = "Cold final approach 23"
+lstick = [189,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 24"
+lstick = [189,25]
+hold = 3
+
+[[step]]
+label = "Cold final approach 25"
+lstick = [181,20]
+hold = 3
+
+[[step]]
+label = "Cold final approach 26"
+lstick = [247,116]
+hold = 3
+
+[[step]]
+label = "Cold final approach 27"
+lstick = [247,116]
+hold = 3
+
+[[step]]
+label = "Ramp top across narrow rise"
+lstick = [248,128]
+hold = 18
+
+[[step]]
+label = "Ramp top onto House platform"
+lstick = [245,80]
+hold = 54
+
+[[step]]
+label = "Cold final upper platform 0"
+lstick = [217,48]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 1"
+lstick = [217,48]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 2"
+lstick = [198,30]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 3"
+lstick = [181,20]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 4"
+lstick = [181,20]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 5"
+lstick = [156,11]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 6"
+lstick = [138,8]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 7"
+lstick = [138,8]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 8"
+lstick = [119,8]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 9"
+lstick = [118,8]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 10"
+lstick = [118,8]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 11"
+lstick = [93,13]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 12"
+lstick = [40,210]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 13"
+lstick = [40,210]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 14"
+lstick = [99,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 15"
+lstick = [98,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 16"
+lstick = [98,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 17"
+lstick = [97,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 18"
+lstick = [97,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 19"
+lstick = [97,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 20"
+lstick = [97,244]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 21"
+lstick = [95,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 22"
+lstick = [95,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 23"
+lstick = [94,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 24"
+lstick = [94,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 25"
+lstick = [94,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 26"
+lstick = [93,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 27"
+lstick = [93,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 28"
+lstick = [93,243]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 29"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 30"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 31"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 32"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 33"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 34"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 35"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 36"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 37"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 38"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 39"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 40"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 41"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 42"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 43"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 44"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 45"
+lstick = [92,242]
+hold = 3
+
+[[step]]
+label = "Cold final upper platform 46"
+lstick = [92,242]
+hold = 3
+[[step]]
+label = "wait for House fade"
+wait = 350
+[[step]]
+checkpoint = "j2-house-entered"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 52
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LAST_ENTRANCE"
+op = "eq"
+value = 626
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EXIT_CONTACTS"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+label = "walk through House exit"
+lstick = [28,52]
+hold = 20
+[[step]]
+label = "wait for Kokiri return fade"
+wait = 350
+[[step]]
+checkpoint = "j2-kokiri-returned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LAST_ENTRANCE"
+op = "eq"
+value = 529
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EXIT_CONTACTS"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARENA_HIGH_WATER_WORDS"
+op = "between"
+value = 1
+value_hi = 290816
+[[step.assert]]
+kind = "not_flat"

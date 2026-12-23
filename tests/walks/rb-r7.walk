@@ -1,0 +1,35 @@
+scene ydan
+start -1839 -760 702 -32768 cam 30812
+room 7
+wait 7
+# Stow before walking. The last stick can have fewer than 50 updates left.
+wait until ram OOT_ACTION_LABEL eq 11 timeout 35 label R7 Put Away prompt before approach
+press cross hold 1 wait 1 label R7 stow the stick
+wait until ram OOT_ITEMS_STATE+0 eq 0 timeout 10 label R7 empty hand before approach
+seek -1918 575 r 16 timeout 120 label R7 skirt the Skulltula
+seek -1960 393 r 14 timeout 95 label R7 left of Skulltula
+seek -2010 158 r 20 timeout 180 label R7 outside the eggs
+seek -2130 69 r 28 timeout 100 label R7 approach the flame
+press circle hold 1 wait 6 label R7 raise the stick
+seek -2250 50 r 9 timeout 100 until OOT_ITEMS_STATE+4 ge 190 label R7 rekindle
+hold 128 128 until ram OOT_ITEMS_STATE+4 ge 150 timeout 4 label R7 verify new flame
+# Carry speed through both turns to leave time for the blocking shot and the Put Away prompt.
+seek -2015 -68 r 36 timeout 130 label R7 clear the torch
+seek -1620 -28 r 36 timeout 130 label R7 past the eggs
+seek -1340 20 r 8 timeout 100 until OOT_PUZZLE_STATE+24 le 1 label R7 burn east web
+wait until ram OOT_PUZZLE_STATE+24 eq 1 timeout 45 label R7 confirm web burned
+raw rb-room7-east-web.raw.toml
+wait until ram OOT_TALK_CAMERA le 2097151 timeout 35 label R7 wait for the web camera to release input
+wait until ram OOT_ACTION_LABEL eq 11 timeout 35 label R7 Put Away prompt before crawl
+press cross hold 1 wait 0 label R7 put away stick
+wait until ram OOT_ITEMS_STATE+0 eq 0 timeout 10 label R7 empty hand before crawl
+raw rb-room7-stowed.raw.toml
+seek -1250 0 r 8 timeout 120 label R7 approach crawlspace
+seek -1195 0 r 4 timeout 90 until OOT_CRAWL_STATE+4 eq 1 label R7 crawl prompt
+# Settle against the crawlspace before the A edge.
+hold 128 0 for 4
+press cross hold 1 wait 0 label R7 crawl into tunnel
+wait until ram OOT_CRAWL_STATE+0 eq 2 timeout 90 label R7 check crawl
+hold 128 0 until ram OOT_TREE_ROOM eq 3 timeout 200 host 20 label R3 cross the room boundary
+hold 128 0 until ram OOT_CRAWL_STATE+0 eq 0 timeout 200 host 20 label R3 stand up
+raw rb-room3-crawl-return.raw.toml

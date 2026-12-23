@@ -1,0 +1,135 @@
+# Kokiri Forest's steep slopes (FLOOR_EFFECT_1, SurfaceType_GetFloorEffect): z_player.c Player_HandleSlopes pushes Link down a slope he walks
+# up or across (pushedSpeed toward (1 - ny) * 40) and, once his velocity points down it, Player_Action_SlideOnSlope slides him down in
+# gPlayerAnim_link_normal_up_slope_slip (facing up it) until a floor without the effect stops him and up_slope_slip_end plays; then he is idle.
+# Action word 26 is the slide (OOT_PLAYER_HEALTH word 2). The slope is spot04 poly 235 at the foot of the Know-It-All Brothers' house; the
+# ground below it is at 120. The host test player::slope::tests (tools/player-check) plays the same start and walk-up on the cooked collision.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` (+ `devram` on the combined dev branch) with
+# tests/walks/world.env (the gate-world build): L1+R1 held at the start hook stand Link on the slope at (-1086,150,503), facing up it.
+
+name = "oot-kokiri-slope-slide"
+title = "Kokiri Forest: Link slides down a steep slope and cannot run up it"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1 for the start hook: Link on the slope (tests/walks/world.env OOT_PLAYER_START_L1R1)"
+press = ["l1", "r1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = 500, value_hi = 506 }
+timeout = 6000
+
+[[step]]
+label = "standing on the slope, he slips (action 26)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 26 }
+timeout = 40
+
+[[step]]
+checkpoint = "kokiri-slope-slipping"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 121
+value_hi = 152
+note = "still on the slope, above the ground (120)"
+
+[[step]]
+label = "he slides down, the end clip plays and he stands (action 0)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "kokiri-slope-foot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120
+note = "on the ground at the foot of the slope"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 520
+value_hi = 560
+note = "slid down it, towards +z (host: z 535)"
+
+[[step]]
+label = "run up the slope (the camera looks up it): pushed back, he slips again"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 26 }
+timeout = 120
+
+[[step]]
+label = "down again, and he stands"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "kokiri-slope-pushed-back"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120
+note = "the slope did not let him up"
+
+[[step]]
+label = "run up it again"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 26 }
+timeout = 120
+
+[[step]]
+label = "down again"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+label = "and once more, for the film"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 26 }
+timeout = 120
+
+[[step]]
+label = "he stands at the foot of the slope"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "kokiri-slope-end"
+golden = false
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120

@@ -1,0 +1,10 @@
+[[step]]
+label = "retail diagnostic verifies collision table"
+checkpoint = "retail-collision-table"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 1692
+note = "the Overworld scene table holds the collision boxes of the scene (0 would mean every query silently runs through the vertex tests)"

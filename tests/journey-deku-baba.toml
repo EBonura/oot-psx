@@ -1,0 +1,339 @@
+# Inside the Deku Tree: the Deku Baba (En_Dekubaba 0055, room 0). A build with the `babatest` feature (test-only, on top of
+# `dekutest`, with `skipfront,skipprologue` so the route starts in Kokiri): Link carries the Kokiri Sword and the Deku Shield, goes
+# through the Mouth exit as soon as Kokiri is live and is set down 62 units south of the third Baba (194, 0, 105). SELECT sets him
+# back on that spot, TRIANGLE 25 units from it (in reach of a head that has lunged and pulls back). Nothing else places him.
+#
+# What the route shows, all by the original actor's own state (the Dungeon owner's code): the sleeping Baba grows and plays its
+# grow sound, lunges (attack sound) and bites for 8 (a half heart); behind the raised Deku Shield the next lunge bounces and costs
+# nothing; a blade that meets the head while it pulls back stuns it (health 2 to 1, vertical stem); a second blade prunes it (health 0,
+# somersault), the head lands and becomes a Deku Stick that Link picks up (item get, "You got a Deku Stick!"). The Dungeon owner's
+# words: OOT_DEKU_BABA_STATE 0 alive, 1..3 action of each placement (0 wait, 1 grow, 3 decide, 4 prepare, 5 lunge, 6 pull back,
+# 7 recover, 8 hit, 9 stunned, 11 pruned, 12 shrink, 13 stick drop, -1 gone), 4..6 health, 7 sword hits, 8 hits on Link,
+# 9 nuts dropped, 10 sticks taken, 13 heads pruned. OOT_PLAYER_HEALTH: health (sixteenths of a heart), item-get running, action,
+# target slot + 1, sticks, nuts. OOT_ENEMY_SFX: sounds requested, last original NA_SE id (0x39E2 grow 14818, 0x3861 jr attack 14433).
+
+name = "oot-deku-baba"
+title = "Inside the Deku Tree: the Deku Baba"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first ticks inside: three Babas, all asleep, Link at full health 62 units from the third"
+wait = 4
+[[step]]
+checkpoint = "babas-asleep"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 3
+note = "the three placements of room 0 exist (Init ran in the Dungeon owner)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 0
+note = "the third Baba waits"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "eq"
+value = 48
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 28
+note = "Inside the Deku Tree (NA_BGM_INSIDE_DEKU_TREE) plays the original's sequence 28"
+
+[[step]]
+label = "Link is within 200 units and level: the Baba grows"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 1 }
+timeout = 400
+[[step]]
+checkpoint = "baba-grows"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 20
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENEMY_SFX"
+offset = 4
+signed = true
+op = "eq"
+value = 14818
+note = "NA_SE_EN_DUMMY482, the grow sound request"
+
+[[step]]
+label = "it lunges at him"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 5 }
+timeout = 400
+[[step]]
+label = "the attack sound plays on frame 1 of the lunge"
+wait = 3
+[[step]]
+checkpoint = "baba-lunges"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 2
+size = 1
+op = "ge"
+value = 5
+note = "leaves off the bud while it grew (EnDekubaba_Grow: EffectSsHahen_SpawnBurst at home, one a tick; OOT_DEATH_FX byte 2 = leaves spawned, game/src/death_fx.rs)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENEMY_SFX"
+offset = 4
+signed = true
+op = "eq"
+value = 14433
+note = "NA_SE_EN_DEKU_JR_ATTACK"
+
+[[step]]
+label = "the head reaches Link: 8 damage, a half heart"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 0, signed = true, op = "eq", value = 40 }
+timeout = 100
+[[step]]
+checkpoint = "link-bitten"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "one hit on Link"
+
+# ---- the shield: the next lunge bounces and costs nothing ----
+[[step]]
+label = "SELECT sets Link back on the spot"
+press = ["select"]
+hold = 1
+[[step]]
+label = "Link raises the shield (R1) and keeps it up until the Baba pulls back after its next lunge"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 6 }
+timeout = 600
+[[step]]
+checkpoint = "baba-pulls-back"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "eq"
+value = 40
+note = "the shield took the bite"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "still one hit on Link"
+
+# ---- the blade meets the head while it pulls back: it is stunned ----
+[[step]]
+label = "TRIANGLE puts Link 25 units from the home, in reach of the head"
+press = ["triangle"]
+hold = 2
+wait = 1
+[[step]]
+label = "a slash"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the head is hit: health 2 to 1, the stem goes vertical (stunned)"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 9 }
+timeout = 200
+[[step]]
+checkpoint = "baba-stunned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 1
+size = 1
+op = "ge"
+value = 3
+note = "a green puff at each of the two lunges' ends and three brown puffs down the stem as it pulled back (EnDekubaba_Lunge, EnDekubaba_PullBack; byte 1 = puffs spawned)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "health 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 28
+signed = true
+op = "ge"
+value = 1
+note = "the blade registered"
+
+# ---- a second blade prunes the stem: the head somersaults and lands as a stick ----
+[[step]]
+label = "SELECT puts Link back at the stem, a slash"
+wait = 2
+[[step]]
+press = ["select"]
+hold = 2
+wait = 3
+[[step]]
+press = ["square"]
+hold = 2
+[[step]]
+label = "health 0 on a stunned Baba: the pruned somersault"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 11 }
+timeout = 200
+[[step]]
+checkpoint = "head-pruned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "the head lands and turns into a Deku Stick"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 13 }
+timeout = 400
+[[step]]
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 52
+signed = true
+op = "eq"
+value = 1
+note = "one head pruned"
+
+# ---- Link takes it ----
+[[step]]
+label = "Link walks up to the stick"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 4, signed = true, op = "eq", value = 1 }
+timeout = 400
+[[step]]
+lstick = [128, 128]
+hold = 2
+[[step]]
+label = "the item-get presentation runs: He got a Deku Stick"
+wait = 60
+[[step]]
+checkpoint = "stick-get"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 1
+size = 1
+op = "ge"
+value = 10
+note = "the pruned stem has left four puffs along it and one at the root (EnDekubaba_PrunedSomersault), after the two lunges' green puffs and the pull back's three"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 40
+signed = true
+op = "eq"
+value = 1
+note = "the head has a parent"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "one Deku Stick"
+[[step]]
+label = "A closes the message (it needs a few presses: the text reveals, then the box waits)"
+press = ["cross"]
+hold = 2
+wait = 40
+[[step]]
+press = ["cross"]
+hold = 2
+wait = 40
+[[step]]
+press = ["cross"]
+hold = 2
+wait = 40
+[[step]]
+press = ["cross"]
+hold = 2
+wait = 40
+[[step]]
+press = ["cross"]
+hold = 2
+wait = 60
+[[step]]
+checkpoint = "stick-taken"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "the presentation is over"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = -1
+note = "the Baba is gone"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

@@ -1,0 +1,13 @@
+[package]
+name = "perf-gate"
+version = "0.1.0"
+edition = "2021"
+description = "Per-commit performance gate: Kokiri spawn frame rate from a fixed headless route log."
+
+# Standalone host workspace, like tools/oot-extract.
+[workspace]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

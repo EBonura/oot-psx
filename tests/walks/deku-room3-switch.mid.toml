@@ -1,0 +1,55 @@
+
+[[step]]
+checkpoint = "switch-pressed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "the floor switch is down"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 1
+note = "switch flag 2 is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 31
+note = "the golden torch burns with the four permanent ones"
+
+[[step]]
+label = "C-down takes the stick out"
+press = ["circle"]
+lstick = [128, 128]
+hold = 1
+[[step]]
+wait = 6
+[[step]]
+checkpoint = "stick-out"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the stick is in the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "unlit"

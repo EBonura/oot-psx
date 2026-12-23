@@ -1,0 +1,10 @@
+[[step]]
+label = "let the walk and shutter close finish"
+lstick = [128, 128]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+op = "eq"
+value = 0
+note = "The room 1 scrub stays gone after Link returns with the Slingshot"

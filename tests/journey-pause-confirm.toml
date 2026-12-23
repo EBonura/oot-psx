@@ -1,0 +1,145 @@
+# Cold boot. Cross must accept the visible choice even if the stick reverses on that poll.
+name = "oot-pause-confirm"
+title = "Confirm the visible answer when saving in Kokiri Forest"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: ticks nested
+[[step]]
+label = "settle after arriving in Kokiri Forest"
+lstick = [128,128]
+hold = 60
+[[step]]
+label = "preserve the new card before opening pause"
+card = { action = "snapshot" }
+[[step]]
+label = "pause"
+sync = "poll"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 6000
+[[step]]
+wait = 90
+[[step]]
+label = "B: the page turns over to the save prompt"
+sync = "poll"
+press = ["square"]
+hold = 7
+wait = 60
+[[step]]
+checkpoint = "save-prompt-up"
+golden = false
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+[[step]]
+label = "select No with the stick"
+sync = "poll"
+lstick = [220,128]
+hold = 6
+[[step]]
+wait = 30
+[[step]]
+checkpoint = "visible-no"
+golden = false
+[[step.assert]]
+kind = "pixels"
+color = [48, 48, 97]
+color_tol = 27
+region = { x = 177, y = 114, w = 34, h = 13 }
+min_count = 24
+note = "blue highlight over No"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 8
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+[[step]]
+sync = "poll"
+label = "Left and Cross together on No must leave the card alone"
+lstick = [36,128]
+press = ["cross"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 2000
+[[step]]
+wait = 300
+[[step]]
+checkpoint = "save-no-writes-nothing"
+golden = false
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 0
+[[step]]
+label = "card image after No (compared with the one before the prompt)"
+card = { action = "snapshot" }
+[[step]]
+label = "pause again"
+sync = "poll"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 6000
+[[step]]
+wait = 90
+[[step]]
+label = "B: the save prompt (the cursor starts on Yes)"
+sync = "poll"
+press = ["square"]
+hold = 7
+wait = 60
+[[step]]
+checkpoint = "visible-yes"
+golden = false
+[[step.assert]]
+kind = "pixels"
+color = [48, 48, 97]
+color_tol = 27
+region = { x = 109, y = 114, w = 34, h = 13 }
+min_count = 24
+note = "blue highlight over Yes"
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+[[step]]
+label = "Right and Cross together on Yes must write"
+lstick = [220,128]
+sync = "poll"
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 60
+[[step]]
+checkpoint = "save-yes-wrote"
+golden = false
+# The protocol counter also sees earlier writes. Require the current Saved phase.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 9
+[[step.assert]]
+kind = "card_writes"
+min_count = 1
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 2000
+[[step]]
+wait = 600
+[[step]]
+checkpoint = "save-yes-after-close"
+golden = false
+[[step.assert]]
+kind = "card_writes"
+min_count = 1
+[[step]]
+card = { action = "snapshot" }

@@ -1,0 +1,149 @@
+# The backflip and the side hops (Player_ActionHandler_10 -> func_8083BCD0, Player_Action_8084411C): A in a Z-target with the stick back
+# (backflip, link_fighter_backturn_jump, vertical 5.8, speed 6) or to a side (link_fighter_Lside_jump / Rside_jump, 3.5 and 8.5), Link's voice
+# (NA_SE_VO_LI_SWORD_N + 0x20) and NA_SE_PL_ROLL or NA_SE_PL_SKIP; no steering in the air (PLAYER_STATE2_19); the landing clip of the row.
+# B in the air of a side hop is the jump slash (func_8083BBA0: speed 3, vertical 4.5), not in the backflip. Action 25 is the hop.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/sword.env (add `devram` until the moves fit 2 MB).
+name = "oot-sword-hops-kokiri"
+title = "Kokiri Forest: the backflip, the side hops and a jump slash out of a hop"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the lawn with the Kokiri Sword on B once Kokiri gameplay is live (R1+R2 held)"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 300 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "draw the sword"
+press = ["square"]
+hold = 2
+[[step]]
+label = "held"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 2 }
+timeout = 60
+[[step]]
+label = "hold Z"
+press = ["l1"]
+hold = 10
+[[step]]
+label = "stick back and A: the backflip"
+press = ["l1", "cross"]
+lstick = [128, 255]
+hold = 2
+[[step]]
+label = "in the hop (action 25), the roll sound"
+press = ["l1"]
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 2108 }
+timeout = 4
+[[step]]
+wait = 3
+[[step]]
+checkpoint = "backflip-air"
+golden = false
+
+[[step]]
+label = "he lands and stands"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 14, size = 2, op = "ne", value = 25 }
+timeout = 60
+[[step]]
+label = "stick left and A: the left hop, the skip sound"
+press = ["l1", "cross"]
+lstick = [0, 128]
+hold = 2
+[[step]]
+label = "the skip"
+press = ["l1"]
+lstick = [0, 128]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 2109 }
+timeout = 4
+[[step]]
+label = "he lands"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 14, size = 2, op = "ne", value = 25 }
+timeout = 60
+[[step]]
+label = "settle"
+press = ["l1"]
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "stick right and A: the right hop"
+press = ["l1", "cross"]
+lstick = [255, 128]
+hold = 2
+[[step]]
+label = "airborne"
+press = ["l1"]
+lstick = [255, 128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 14, size = 2, op = "eq", value = 25 }
+timeout = 4
+[[step]]
+label = "B in the air: the jump slash out of the hop"
+press = ["l1", "square"]
+lstick = [128, 128]
+hold = 2
+[[step]]
+label = "the jump slash clip as mwa 17"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 2, op = "eq", value = 4415 }
+timeout = 4
+[[step]]
+label = "its landing finisher"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 2, op = "eq", value = 4928 }
+timeout = 40
+[[step]]
+label = "let it finish"
+lstick = [128, 128]
+hold = 60
+[[step]]
+checkpoint = "hops-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 2
+note = "the sword is held"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 14
+size = 2
+op = "ne"
+value = 25
+note = "no longer hopping"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "every sound the moves asked for is cooked"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

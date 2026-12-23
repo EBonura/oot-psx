@@ -1,0 +1,105 @@
+# The walk-off hang (z_player.c func_8083AA10 -> func_8083A6AC -> func_8083A5C4, Player_Action_8084BBE4): Link walks slowly (no auto
+# jump: speed 3 or less) off the 60-unit platform south of (-83,-600); the drop is deeper than unk_34 (45 for the child) and the line
+# back past prevPos meets the platform's south face, so he slips over the edge (link_normal_fall), hangs (link_normal_fall_wait) and,
+# with the stick pushed, climbs back up (PLAYER_ANIMGROUP_fall_up).
+# The retail pilot (oot-fix/s1204/s1204-world5/n64/ledge60.pilot) teleports him to (-83,60,-600) facing -3794, holds Z to bring the
+# camera behind him and walks him off with the stick at (128, 60): he hangs from VI 40156 at (-96.25, 60, -565.20), his position 1 unit
+# into the face and back on the platform's floor (n64/ledge60.csv).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/talk.env, holding
+# L1, R1 and R2.
+
+name = "oot-walk-off-hang-kokiri"
+title = "Kokiri Forest: walking slowly off a ledge, Link slips into the hang and climbs back"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the platform once Kokiri gameplay is live (L1, R1 and R2 held)"
+press = ["l1", "r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -83 }
+timeout = 120000
+
+[[step]]
+label = "settle, the camera behind him"
+lstick = [128, 128]
+hold = 15
+
+[[step]]
+label = "standing on the platform: his foot shadows under the noon sun"
+checkpoint = "walkoff-stand"
+golden = false
+
+[[step]]
+label = "a light stick walks him off the south edge: he slips into the hang"
+lstick = [128, 60]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 1, size = 1, op = "eq", value = 11 }
+timeout = 150
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+offset = 0
+size = 1
+op = "eq"
+value = 94
+note = "link_normal_fall (the universal bank's 94)"
+
+[[step]]
+label = "let go: the fall plays out into the hanging loop"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 0, size = 1, op = "eq", value = 95 }
+timeout = 60
+
+[[step]]
+label = "hanging from the edge"
+lstick = [128, 128]
+hold = 10
+checkpoint = "walkoff-hang"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+offset = 1
+size = 1
+op = "eq"
+value = 11
+note = "the hang"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -567
+value_hi = -563
+note = "z on the platform's south face, retail -565.20"
+
+[[step]]
+label = "the stick climbs him back up (fall_up at 1.3)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 1, size = 1, op = "eq", value = 12 }
+timeout = 30
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+offset = 0
+size = 1
+op = "eq"
+value = 96
+note = "PLAYER_ANIMGROUP_fall_up"
+
+[[step]]
+label = "the climb ends standing on the platform"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 1, size = 1, op = "eq", value = 0 }
+timeout = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 60
+note = "on top"

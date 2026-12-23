@@ -1,0 +1,44 @@
+# Deku Tree room 1 (the hint scrub): from the 2F door of the lobby, through the Door_Shutter, shield the scrub's nuts back at it, talk to it
+# (its hint opens the barred door of room 2). Source for the intended path: zeldauniverse.net Inside the Deku Tree walkthrough (steps 3, 4):
+# "block the Scrub's nuts with the Deku Shield to send them back; chase the Scrub down and talk to it to open the door".
+include deku-lobby.walk
+# Door 0 (-455,400,455) faces yaw -8192, so its axis runs (-0.71,+0.71): Link must stand on that axis (|x_local| < 20, |z_local| < 50) facing within 67 degrees
+goto -372 372 r 10 label back on the door's axis
+goto -436 436 r 5 cap 120 label 27 units in front of door 0 on its axis, facing it
+hold 2 130 for 3 label press on against the door until it offers Open
+press cross hold 2 wait 10 sx 2 sy 130 label the door is accepted and Link walks through it
+wait until ram OOT_TREE_ROOM eq 1 timeout 200 label room 1 is requested and streamed in
+wait until ram OOT_DOOR_STATE eq 1 timeout 300 label the door drops behind Link and is barred
+# the walk through the door ends at (-510,400,489) with the camera at -5628; the scrub is at (-695,400,692) and pops up within about 250 units, so
+# step 70 units toward it (facing it, a point on the line to it) before the shield goes up
+start -510 400 489 -8192 cam -5628
+goto -560 545 r 10 label 200 units from the scrub, facing it
+hold 128 128 until ram OOT_SCRUB_STATE+8 eq 1 timeout 400 buttons r1 label shield up until a nut bounces off it and strikes the scrub (it is no enemy any more)
+wait 4 label shield down
+# the struck scrub runs from Link, then home; standing on its home (-695,692) Link is touched when it returns, and its body contact auto-accepts the talk
+start -575 400 564 -8000 cam -4710
+goto -692 690 r 14 stair 60 label to the scrub's home (axis-aligned moves, each guarded on its own coordinate)
+wait until ram OOT_MESSAGE_STATE eq 1 timeout 900 label the scrub's hint opens (touch talk)
+# the hint: three pages, each answered with A once it is fully shown; the last waits for the scrub, which closes the box and leaves (the room is clear)
+wait until ram OOT_MESSAGE_STATE+20 eq 1 timeout 600 label page 0 is fully shown
+press cross hold 1 wait 2 label A: page 0
+wait until ram OOT_MESSAGE_STATE+20 eq 1 timeout 600 label page 1 is fully shown
+press cross hold 1 wait 2 label A: page 1
+wait until ram OOT_MESSAGE_STATE+20 eq 1 timeout 600 label page 2 is fully shown
+press cross hold 1 wait 2 label A: page 2
+wait until ram OOT_MESSAGE_STATE+28 eq 11 timeout 200 label the last page waits for the actor
+wait until ram OOT_SCRUB_STATE eq 0 timeout 600 label the scrub runs off, closes the box and is gone
+wait until ram OOT_MESSAGE_STATE eq 0 timeout 40 label the box is closed
+wait until ram OOT_DOOR_STATE+4 eq 0 timeout 200 label the room is clear: the bars rise
+# door 5 (-936,400,936) faces yaw 24576, its axis runs (+0.71,-0.71) toward room 1: Link stands on it, 27 units off, facing the door, then presses on and A.
+# The talk camera leaves the follow camera wherever the hint ended it (the guest's stays near -32454): Z swings it behind Link first, then
+# axis-aligned moves (each guarded on its own coordinate) to the axis 150 out, a straight leg along the axis, Z again, the last 120 units.
+press l1 hold 2 wait 25 label Z: the camera behind Link after the hint
+goto -830 830 r 10 stair 60 label to door 5's axis, 150 units out
+goto -880 880 r 6 cap 200 label along the axis toward door 5
+press l1 hold 2 wait 10 label Z: the camera behind Link, along the axis
+goto -917 917 r 4 cap 150 label 27 units in front of door 5 on its axis, facing it
+hold keep keep until ram OOT_DOOR_STATE+24 eq 1 timeout 60 host 4 label press on against door 5 until it offers Open
+press cross hold 2 wait 10 sx keep label the door is accepted and Link walks through it
+wait until ram OOT_TREE_ROOM eq 2 timeout 300 label room 2 is requested and streamed in
+wait until ram OOT_DOOR_STATE eq 0 timeout 400 label the door is shut behind Link and idle

@@ -1,0 +1,164 @@
+# Cold New Game into Navi's flight over Kokiri Forest (beat 2): its sounds (ObjectKankyo_Fairies, scene layer 7). The fairy holds
+# NA_SE_EV_NAVY_FLY every frame at a pitch from the camera's speed (func_800F436C) and plays NA_SE_VO_NA_HELLO_3 at curFrame 473,
+# NA_SE_VO_NA_HELLO_2 at 583, NA_SE_EV_NAVY_CRASH at 763 and NA_SE_VO_RT_THROW at 771, all from the forest's flight sound set
+# (chunk 290, loaded with the Kokiri bank). Receipts: OOT_SFX_HELD_AT (the held loop), OOT_SFX_STRIKE (the last effect struck and the
+# count; the tick log has them per frame against OOT_CS_FRAME for the timing), OOT_SFX_UNKNOWN (no request missed its table).
+# The title and text presses copy journey-flight-cast. Gate build, no debug spawn.
+
+name = "oot-flight-sounds"
+title = "Navi's flight: her loop, her calls, the crash and Link's cry"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: through the nightmare to the flight's speech ----------------
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c); the prelude runs in VBlank mode.
+# gate-lock: vblanks
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the flight starts under the gray the nightmare left (frame 30); its first text box opens at 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 15000
+
+[[step]]
+label = "the Deku Tree's call is up: its box opened after frame 50 and holds the clock at its end frame, 60 (CutsceneCmd_Text)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 60" }
+timeout = 600
+
+[[step]]
+label = "A until the call closes and the clock moves on (a press while it prints only finishes the printing)"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 61" }
+max_iter = 20
+timeout = 1800
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the speech is up: 0x109A opened after frame 120 and holds the clock at its end frame, 150"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 150" }
+timeout = 1200
+
+[[step]]
+label = "A turns the speech's pages until its last one closes and the clock moves on"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 151" }
+max_iter = 60
+timeout = 9000
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the flight reaches frame 300: Navi's loop is held"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 300" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-sounds-cs0300"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_HELD_AT"
+offset = 0
+op = "eq"
+value = 10353
+note = "NA_SE_EV_NAVY_FLY (0x2871) is the held place sound"
+
+[[step]]
+label = "the flight reaches frame 480: past HELLO_3 (473)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 480" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-sounds-cs0480"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_STRIKE"
+offset = 2
+size = 2
+op = "eq"
+value = 26692
+note = "NA_SE_VO_NA_HELLO_3 was struck"
+
+[[step]]
+label = "the flight reaches frame 590: past HELLO_2 (583)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 590" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-sounds-cs0590"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_STRIKE"
+offset = 2
+size = 2
+op = "eq"
+value = 26719
+note = "NA_SE_VO_NA_HELLO_2 was struck"
+
+[[step]]
+label = "the flight reaches frame 780: past the crash (763) and the cry (771)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 780" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-sounds-cs0780"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_STRIKE"
+offset = 2
+size = 2
+op = "eq"
+value = 26725
+note = "NA_SE_VO_RT_THROW was the last struck"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+note = "the bank and the flight set loaded"

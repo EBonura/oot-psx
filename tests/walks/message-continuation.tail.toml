@@ -1,0 +1,183 @@
+
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "native-page-0"
+golden = false
+
+[[step.assert]]
+# The planned route (tests/walks/message-continuation.walk, goal x 680 within 6) stops at X691 on the gate build (688 before the OC push: the last tick of his slide pushes him out 3 units), tick-locked; held dialogue input must preserve it exactly.
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "eq"
+value = 691
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4106
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 4
+[[step]]
+label = "held advance with movement must consume only one page"
+press = ["square"]
+lstick = [255,128]
+hold = 110
+[[step]]
+checkpoint = "held-input-stays-on-page-one"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4106
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = 691
+value_hi = 691
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+op = "eq"
+value = 0
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "native-long-page-linked-terminal"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 7
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+wait = 7
+[[step]]
+press = ["square"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4107 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "linked-native-text-id"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 4
+[[step]]
+wait = 7
+[[step]]
+press = ["square"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "linked-final-page"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4107
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 2
+[[step]]
+wait = 7
+[[step]]
+press = ["square"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 0 }
+timeout = 34
+[[step]]
+wait = 10
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "native-dialogue-reopened"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4107  # 0x100B: the reopened talk is the repeat line (EnKo_GetTextIdChild, INFTABLE set when 0x100A closed)
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+op = "eq"
+value = 0

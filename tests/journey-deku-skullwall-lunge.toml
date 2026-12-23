@@ -1,0 +1,126 @@
+# Inside the Deku Tree, room 0: the Skullwalltula's lunge at a climbing Link (func_80B0E728 and its helpers). A build with `swtest,swlunge`
+# (test-only: the `swlunge` feature makes Link count as climbing, PLAYER_STATE1_21, which the original lunge needs; the real vine is the
+# Dungeon owner's and its journey is deku-vine). Link stands on the ledge 63 units from the first Skullwalltula (it hangs 80 lower here).
+# It rolls until its head points at him (within 0x1FC2 of its roll), laughs, dashes at him (speed 8: it stays on the wall plane, as the original's
+# wall snap keeps it, and stops short of a Link standing 63 units out), TRIANGLE puts Link against the wall: it touches him (he loses a half heart),
+# turns back onto its home heading, creeps home and rolls again. OOT_SKULLWALL_STATE: 0 alive, 1 action of the first (0 idle roll, 3 dash,
+# 4 stop, 5 return), 8 touches, 18 x of the first.
+name = "oot-deku-skullwall-lunge"
+title = "Inside the Deku Tree: the Skullwalltula lunges at Link while he climbs"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first ticks inside: three Skullwalltulas on the wall, rolling, Link at the entrance far from them"
+# The scene id word is set before the area's music bank streams in, so the owners' first ticks come a few
+# ticks later than the word: wait for the state itself.
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 16, signed = true, op = "eq", value = 1 }
+timeout = 60
+[[step]]
+checkpoint = "skullwalltulas-idle"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 3
+note = "the three placements of room 0 exist (Init ran in the Skullwalltula owner)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "the first one is in its idle roll"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "health 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 48
+signed = true
+op = "eq"
+value = 398
+note = "hanging at the test height (478 - 80)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 72
+signed = true
+op = "ge"
+value = 270
+note = "snapped onto its wall (the placement is at x 283)"
+
+[[step]]
+label = "the hook sets Link on the ledge in front of the first one"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 223 }
+timeout = 200
+[[step]]
+label = "the first Skullwalltula lunges: the dash starts once its head points at Link"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 4, signed = true, op = "eq", value = 3 }
+timeout = 2000
+
+[[step]]
+checkpoint = "lunge-1-dash"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Link is on the vine, against the wall (TRIANGLE puts him inside the sphere's reach: the dash stays on the wall plane, so only a Link at the wall is touched)"
+press = ["triangle"]
+hold = 2
+
+[[step]]
+label = "the dash touches Link: his half heart is gone"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 32, signed = true, op = "ge", value = 1 }
+timeout = 300
+
+[[step]]
+label = "it turns back and creeps home (the return action)"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 4, signed = true, op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+checkpoint = "lunge-2-return"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "home again: the idle roll"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+checkpoint = "lunge-3-home"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 72
+signed = true
+op = "ge"
+value = 270
+note = "back on its wall at x 283 - 6"

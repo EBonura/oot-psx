@@ -1,0 +1,176 @@
+# Inside the Deku Tree, room 2: the fallen ladder (Bg_Ydan_Maruta type 1, 0x0051 at -1066, 560, 1066, yaw -45 degrees, params 0x0123) climbed.
+# Its solid is a Dyna pool box with the ladder's wall type (z_bg_ydan_maruta.c: gDTFallingLadderCol, wall type 2), so the climb holds a Dyna
+# owner's wall (func_8083EC18 on the bgId of BgCheck_EntitySphVsWall3; Player_PosVsWallLineTest over the scene and every bgId) and leaves it over
+# the top onto the scene's ledge (y 400). A build with `skipfront,skipprologue,nomusic,chestroom,gateseed,devram` (+ `gatelock` in the gate):
+# R1 brings room 2 in (the door tour), RIGHT (released) stages a seed's hit on the hanging ladder through the item hit pass and sets Link
+# 40 units in front of its foot, facing it. OOT_ROOM_ACTOR_STATE words: 0 ladder phase | live << 8 (0 hangs, 1 shakes, 2 falls, 3 down), 1 ladder y.
+
+name = "oot-deku-room2-ladder"
+title = "Inside the Deku Tree, room 2: a seed drops the ladder and Link climbs it onto the ledge"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-no-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 0 (the lobby) has its Map chest's kit: room 2's replaces it at the room change"
+
+[[step]]
+label = "R1: Link is set before door 5 on the room 2 side and room 2 is requested"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 2 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room2-ladder-hangs"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 256
+note = "the ladder is live and hangs, waiting for a seed"
+
+[[step]]
+label = "RIGHT, held until the hook has read it (OOT_TEST_HOOK word 1 = 2)"
+press = ["right"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 2 }
+timeout = 60
+
+[[step]]
+label = "RIGHT released: the seed's hit is staged on the ladder, Link stands at its foot facing it"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "the hit starts the ladder's 20 tick shake"
+wait_until = { kind = "ram", sym = "OOT_ROOM_ACTOR_STATE", offset = 0, signed = true, op = "eq", value = 257 }
+timeout = 60
+
+[[step]]
+wait = 8
+
+[[step]]
+# The hit's one-point shot (OnePointCutscene_Init 3010, 50 ticks): the fixed view of the ladder from across the room, letterboxed.
+checkpoint = "ladder-shot"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "it falls 280 and stands on its foot"
+wait_until = { kind = "ram", sym = "OOT_ROOM_ACTOR_STATE", offset = 0, signed = true, op = "eq", value = 259 }
+timeout = 120
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "ladder-down"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_ACTOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 280
+note = "the ladder is down at its foot"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 280
+note = "Link stands on the floor at its foot"
+
+[[step]]
+label = "the stick forward: Link walks into the ladder's face and grabs it"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 300 }
+timeout = 120
+
+[[step]]
+checkpoint = "on-the-ladder"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "lt"
+value = 390
+note = "Link is on the ladder, between its foot and the ledge"
+
+[[step]]
+label = "still forward: he climbs to the top and steps off onto the ledge behind it"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 395 }
+timeout = 300
+
+[[step]]
+lstick = [128, 128]
+wait = 30
+
+[[step]]
+checkpoint = "on-the-ledge"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 395
+value_hi = 402
+note = "Link stands on the ledge (y 400, the step-off clip ends a unit short) behind the ladder, not fallen back to 280"

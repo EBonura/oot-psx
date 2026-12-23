@@ -1,0 +1,91 @@
+# Link's idle fidgets in Kokiri Forest (z_player.c Player_Action_Idle, Player_ChooseNextIdleAnim): standing still, every other idle loop
+# is a fidget played once at two thirds speed. Kokiri's rooms are ROOM_ENV_DEFAULT, so the pick is the look-around three times in five
+# and the tunic or the foot tap otherwise (Rand_ZeroOne() * 5; the sword swing and the shield fidget need the shield hand). The first
+# idle after the hook plays at speed 1 (89 frames, about 60 ticks), the next one at 2/3 (89 ticks), then the fidget starts.
+# OOT_PLAYER_ANIM (scenecheck): byte 0 the body-bank clip (29 look, 30 stretch, 31 tunic, 32 tap, 33 and 34 critical health), byte 1
+# the action (0 idle), half-word 1 the clip's whole frame; word 1 the play speed, Q12.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build):
+# L2 held at the start hook stands Link 40 units south of the slash switch at (-488,140,600), facing it.
+
+name = "oot-idle-fidget-kokiri"
+title = "Kokiri Forest: Link fidgets while he stands still"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L2 for the start hook: Link by the slash switch (tests/walks/world.env OOT_PLAYER_START_L2)"
+press = ["l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "between", value = -500, value_hi = -476 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "a short step toward the switch (north) so Link leaves the pose the start hook left him in; the camera stays behind him"
+lstick = [128, 0]
+sync = "poll"
+hold = 4
+
+# gate-lock: ticks
+[[step]]
+label = "let go and stand: the default idle twice, then a fidget clip"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 0, size = 1, op = "between", value = 29, value_hi = 32 }
+timeout = 900
+
+[[step]]
+checkpoint = "idle-fidget-start"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+offset = 1
+size = 1
+op = "eq"
+value = 0
+note = "Link is in Player_Action_Idle"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+offset = 4
+op = "eq"
+value = 2730
+note = "two thirds speed (Q12)"
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 40 game frames into the fidget"
+lstick = [128, 128]
+sync = "poll"
+hold = 40
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "idle-fidget-middle"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the fidget ends and the default idle comes back"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_ANIM", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+checkpoint = "idle-fidget-after"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -500
+value_hi = -476
+note = "he stood still after the step"

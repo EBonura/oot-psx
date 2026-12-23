@@ -1,0 +1,219 @@
+# Inside the Deku Tree: the Skullwalltulas (En_Sw 0095, params 0, three on the walls of room 0). A build with the `swtest` feature (test-only,
+# on top of `dekutest`, with `skipfront,skipprologue` so the route starts in Kokiri). The original three crawl on the wall of the ledge at
+# 478 units, 100 above the floor Link walks (360); the test build hangs them 80 lower, where the sword reaches them, and sets Link on
+# the ledge 63 units from the first one, facing it, with the Kokiri Sword and the Deku Shield (SELECT sets him back there, TRIANGLE inside
+# its sphere). Nothing else places him.
+#
+# What the route shows, all by the original actor's own state (the Skullwalltula owner's code): each one is snapped onto its wall by the line
+# of `EnSw_Init` and rolls about its axis, pausing, with the leg animation speeding up and stopping; its sphere (radius 21) costs Link a
+# half heart when he touches it, then waits 30 ticks; one blade kills it (health 1): it falls tumbling (gravity -1), bounces twice,
+# burns for 10 ticks and drops what table 3 gives. The lunge at Link needs him climbing (PLAYER_STATE1_21), which the port cannot do yet.
+# OOT_SKULLWALL_STATE: 0 alive, 1..3 action (0 idle roll, 1 fall, 2 burn, -1 gone), 4..6 health, 7 blade hits, 8 touches, 9 drops, 10 sounds
+# played, 11 last sound id, 12..14 height, 15..17 roll angle (high half).
+
+name = "oot-deku-skullwall"
+title = "Inside the Deku Tree: the Skullwalltula"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first ticks inside: three Skullwalltulas on the wall, rolling, Link at the entrance far from them"
+# The scene id word is set before the area's music bank streams in, so the owners' first ticks come a few
+# ticks later than the word: wait for the state itself.
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 16, signed = true, op = "eq", value = 1 }
+timeout = 60
+[[step]]
+checkpoint = "skullwalltulas-idle"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 3
+note = "the three placements of room 0 exist (Init ran in the Skullwalltula owner)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "the first one is in its idle roll"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "health 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 48
+signed = true
+op = "eq"
+value = 398
+note = "hanging at the test height (478 - 80)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 72
+signed = true
+op = "ge"
+value = 270
+note = "snapped onto its wall (the placement is at x 283)"
+
+[[step]]
+label = "the hook sets Link on the ledge in front of the first one"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 223 }
+timeout = 200
+[[step]]
+label = "its roll turns, pauses, and the roll sound plays while the camera is near"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 40, signed = true, op = "ge", value = 2 }
+timeout = 200
+[[step]]
+checkpoint = "skullwalltulas-roll"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 20
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENEMY_SFX"
+offset = 4
+signed = true
+op = "eq"
+value = 14476
+note = "NA_SE_EN_STALWALL_ROLL"
+
+# ---- Link touches the sphere: damage 8, a half heart; the next touch waits 30 ticks ----
+[[step]]
+label = "TRIANGLE puts Link inside its sphere"
+press = ["triangle"]
+hold = 2
+wait = 4
+[[step]]
+checkpoint = "skullwalltula-touches-link"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 1
+note = "one touch"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "eq"
+value = 40
+note = "a half heart"
+
+# ---- one blade: the fall, two bounces, the burn, the drop ----
+[[step]]
+label = "SELECT sets Link back on the spot, with room to swing"
+press = ["select"]
+hold = 2
+wait = 45
+[[step]]
+label = "a slash"
+press = ["square"]
+hold = 2
+wait = 8
+[[step]]
+checkpoint = "skullwalltula-hit"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 28
+signed = true
+op = "ge"
+value = 1
+note = "the blade registered"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 4
+signed = true
+op = "ge"
+value = 1
+note = "it falls (or burns)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 0
+note = "health 0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 44
+signed = true
+op = "ge"
+value = 1
+note = "sounds played"
+
+[[step]]
+label = "it burns out and is gone from the pool"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 4, signed = true, op = "eq", value = -1 }
+timeout = 400
+[[step]]
+checkpoint = "skullwalltula-dead"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 2
+note = "two left"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLWALL_STATE"
+offset = 36
+signed = true
+op = "eq"
+value = 1
+note = "one drop requested (table 3)"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

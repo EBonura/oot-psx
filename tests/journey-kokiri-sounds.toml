@@ -1,0 +1,116 @@
+# Kokiri Forest's interaction sounds (game/src/sfx.rs; cooked by tools/oot-extract/src/audio_cook.rs): with the Kokiri Sword
+# Link swings at a bush on the upper floor, NA_SE_IT_SWORD_SWING (0x1801, the blade with his child voice, func_80833A20) plays
+# as the melee state turns on and NA_SE_EV_PLANT_BROKEN (0x284E, EnKusa_Main's AC hit) as the bush is cut (asked for with the
+# cut itself: OOT_GRASS_CUTS counts it and OOT_SFX_UNKNOWN shows it was found; its drop is picked up at once); then, standing,
+# Navi's C-up call starts with her "Hey!" (NA_SE_VO_NA_HELLO_2 0x685F, Interface_SetNaviCall 0x1D). Every id is one the table
+# holds (OOT_SFX_UNKNOWN stays 0) and the mixer took their voices (OOT_SFX_PLAYS).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the
+# gate-talk build): R1+R2 held at the hook stand Link 22 units south of the bush at (-835,120,605), facing it, with the
+# Kokiri Sword on B.
+
+name = "oot-kokiri-sounds"
+title = "Kokiri Forest: the sword, a bush and Navi's call make their sounds"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "R1+R2 held at the test hook: Link by the bush with the Kokiri Sword once Kokiri gameplay is live"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -835 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "by-the-bush"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+op = "eq"
+value = 0
+note = "no bush cut yet"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "every sound asked for so far is in the table"
+
+[[step]]
+label = "B: the sword comes out and slashes; the swing sounds as the blade's collider turns on"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 6145 }
+timeout = 60
+
+[[step]]
+label = "the blade cuts the bush (its sound plays in that tick; the drop it leaves is picked up right after, so the last id moves on)"
+wait_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "bush-cut"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+op = "eq"
+value = 1
+note = "one bush cut"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "the bush's sound was asked for (the cut and the sound are one step) and found: it travels with the forest's music bank"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_PLAYS"
+offset = 0
+op = "ge"
+value = 3
+note = "the swing's two voices and the bush's first one reached the mixer"
+
+[[step]]
+label = "standing, naviTimer reaches 600: Navi's call starts with her Hey!"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 26719 }
+timeout = 6000
+
+[[step]]
+checkpoint = "navi-call"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 4
+op = "eq"
+value = 320
+note = "the call is the 0x140 hint's"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "her voice is in the table"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_PLAYS"
+offset = 0
+op = "ge"
+value = 7
+note = "the swing's 2, the bush's 4 and Navi's 1 voices reached the mixer"

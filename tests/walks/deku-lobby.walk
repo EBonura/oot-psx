@@ -1,0 +1,48 @@
+# The Deku Tree lobby (ydan room 0): from the spawn at the foot of the mouth corridor, to the vine, up it, around the ledge spiral.
+scene ydan
+# the lobby's Map chest (En_Box 0823) stands on the ring as a box of the Dyna pool
+solid actors/chest.col 333 360 253 8374
+# The scene start walks Link in from the mouth corridor (603) to (-4, 0, 560) on its own; the camera swings after him and comes to rest at
+# yaw 30640 by the 130th frame inside (probed on the guest). The host models the walk-in with the stick (nothing emitted) and waits for the same rest.
+start -4 0 603 -32768
+navispots scenes/ydan_room_0.oact
+# probed on the guest: where Link stands after each text, and his facing (the camera yaw Z gives right after it)
+naviplace 258 461 360 12 -4104
+scripted 128 40 11
+wait 200
+autocheck 80
+goto -199 175 r 25 label to the vine foot
+goto -250 218 r 4 cap 300 label into the vine
+# the guest may let go once on the way up (a different camera reads the climbing stick differently): up holds on until he is at the top
+hold 128 0 until ram OOT_PLAYER_POS+4 ge 189 timeout 400 label up the vine to its top
+check vine-top -250 218 tol 40
+# the west ledge spiral (the N64 pilot's waypoints, route-lobby-to-2f-door)
+goto -334 292 r 30 label ledge south end
+goto -400 100 r 30 label west ledge
+goto -400 -100 r 30
+goto -390 -250 r 30
+goto -245 -395 r 25
+goto -100 -420 r 30
+goto 100 -430 r 30
+goto 275 -360 r 30
+goto 404 -231 r 25
+goto 436 -28 r 30
+goto 437 20 r 20 label ring end below the free-climb wall
+check ring-end 437 20 tol 40
+# past the chest ring (the chest at 333 360 253 is opened later), south around the ring to the 2F door
+goto 440 150 r 30 label ring south of the wall
+# Inside the Map chest (333, 360, 253; its box 50 by 39 turned 8374 fills the ring from about 395 to 443 out of the centre, the outer wall leaves Link
+# no way past): the ring's inner corridor, about 340 to 395 out, along 380. Z first sets the camera behind Link in both runs.
+goto 400 110 r 8 label before the chest, on the ring
+press l1 hold 2 wait 10 label Z: the camera behind Link before the chest
+goto 360 130 r 8
+goto 335 180 r 8
+goto 305 225 r 8
+goto 269 269 r 8
+goto 218 311 r 8
+goto 160 380 r 15 label past the chest
+goto 117 434 r 30
+goto -77 445 r 30
+goto -288 436 r 30
+goto -393 451 r 25 label in front of the 2F door
+check door-2f -393 451 tol 40

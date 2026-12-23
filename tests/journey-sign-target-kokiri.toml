@@ -1,0 +1,96 @@
+# skipfront,skipprologue,dekutest,forestwalk,scenecheck,gatelock,gateseed
+# OOT_PLAYER_START="-537 380 -1223 -16384" OOT_PLAYER_START_L2="787 0 326 18204" OOT_FOREST_SLING=1 OOT_FOREST_NUT=1
+name = "oot-sign-target"
+title = "Kokiri Forest, the stump loses attention after the last board piece falls"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "eq", value = 787 }
+timeout = 6000
+
+[[step]]
+sync = "poll"
+lstick = [128, 0]
+hold = 7
+
+[[step]]
+sync = "poll"
+wait = 6
+checkpoint = "start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 30
+
+[[step]]
+sync = "poll"
+press = ["l1", "circle"]
+hold = 17
+checkpoint = "draw"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 321
+
+[[step]]
+sync = "poll"
+press = ["l1", "triangle"]
+hold = 2
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 9
+checkpoint = "burst"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 8
+op = "eq"
+value = 1
+note = "Triangle threw a nut and cut the board directly from the lock"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 30
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 321
+note = "While the board flies off, the original keeps its focus briefly"
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 15
+checkpoint = "stump"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 0
+note = "An empty stump releases focus with L1 continuously held"

@@ -1,0 +1,68 @@
+# skipfront,skipprologue,dekutest,forestwalk,scenecheck,gatelock,gateseed
+# OOT_PLAYER_START="-537 380 -1223 -16384" OOT_PLAYER_START_L2="787 0 326 18204" OOT_FOREST_SLING=1 OOT_FOREST_NUT=1
+name = "oot-sling-talk"
+title = "Kokiri Forest, use Check with a locked Slingshot"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "eq", value = -537 }
+timeout = 6000
+
+[[step]]
+sync = "poll"
+wait = 12
+checkpoint = "start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 30
+
+[[step]]
+sync = "poll"
+press = ["l1", "circle"]
+hold = 17
+checkpoint = "draw"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 441
+
+[[step]]
+sync = "poll"
+press = ["l1", "cross"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait = 34
+checkpoint = "talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 5
+note = "Cross took the Check offer on the same press"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 30
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 32
+op = "eq"
+value = 0

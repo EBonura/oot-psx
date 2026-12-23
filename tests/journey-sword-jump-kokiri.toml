@@ -1,0 +1,109 @@
+# The jump slash (Player_ActionHandler_10 -> func_8083BA90, Player_Action_80844AF4): A in a Z-target with the blade out and the stick at rest
+# or forward: Link leaves the ground at speed 5, vertical 5, gravity -1.2, with his big voice (NA_SE_VO_LI_SWORD_L + 0x20); the blade is
+# live from frame 6 of link_fighter_Lpower_jump_kiru (10 frames, clip 63, PLAYER_MWA_JUMPSLASH_START 17); landing is the finisher
+# (PLAYER_MWA_JUMPSLASH_FINISH 19, link_fighter_Lpower_jump_kiru_hit, clip 64) with unk_845 at 3, then link_fighter_power_jump_kiru_end (65).
+# Its quads carry DMG_JUMP_KOKIRI. Z is L1.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/sword.env (add `devram` until the moves fit 2 MB).
+name = "oot-sword-jump-kokiri"
+title = "Kokiri Forest: the jump slash"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the lawn with the Kokiri Sword on B once Kokiri gameplay is live (R1+R2 held)"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 300 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "draw the sword"
+press = ["square"]
+hold = 2
+[[step]]
+label = "held"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 2 }
+timeout = 60
+[[step]]
+label = "hold Z"
+press = ["l1"]
+hold = 10
+[[step]]
+label = "A in the Z-target: the jump slash"
+press = ["l1", "cross"]
+hold = 2
+[[step]]
+label = "in the air (phase 8), clip 63 as mwa 17, his voice"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 2, op = "eq", value = 4415 }
+timeout = 4
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "jump-air"
+golden = false
+
+[[step]]
+label = "the big voice as he leaves the ground"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 26657 }
+timeout = 4
+[[step]]
+label = "the landing: the finisher clip 64 as mwa 19 with the counter at 3"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 4, op = "eq", value = 201536 }
+timeout = 40
+[[step]]
+label = "the end clip"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 65 }
+timeout = 30
+[[step]]
+label = "let it finish"
+lstick = [128, 128]
+hold = 60
+[[step]]
+checkpoint = "jump-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 2
+note = "the sword is held"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 8
+size = 2
+op = "eq"
+value = 3
+note = "three moves: the draw's first strike, the jump slash, its finisher"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "every sound the moves asked for is cooked"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

@@ -1,0 +1,105 @@
+# OC: the Kokiri boy type 1 at (45,0,-272) is an immovable 20 x 46 cylinder (En_Ko, z_en_ko.c), so Link (radius 12) cannot walk
+# through him. Link starts 100 units north of him facing him along -z (tests/walks/talk.env R1), as the retail pilot
+# oot-fix/n64t/kooc.pilot teleports him, runs into him and keeps pushing, then lets go. Retail (n64t/kooc.csv): the run in is
+# z -175, -181, -189.25, -197.5 ... -238.75, -247 (touching, 25 units out); while he pushes he stands 23.0 to 23.75 units
+# from the Kokiri (z -248.25 to -249: each frame he runs 8.25 units in and the push-out of the frame before takes him back to
+# 32), and once he lets go he settles at 32.00 (z -240). Positions are whole units (floor).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env.
+name = "oot-oc-kokiri"
+title = "Kokiri Forest: Link stops at a Kokiri (OC)"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the retail pilot's teleport once Kokiri gameplay is live"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 45 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle, as the pilot's 30 VI frames (10 game frames: the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+label = "run straight at it until he touches it (the retail Link does in 11 ticks)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -245 }
+timeout = 30
+
+# gate-lock: vblanks
+[[step]]
+label = "keep pushing 4 game frames (the retail pilot steers at the centre every frame; a fixed stick a unit off the centre line slides Link round the cylinder after that, on both)"
+lstick = [128, 0]
+sync = "poll"
+hold = 4
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "kokiri-pushing"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = 44
+value_hi = 50
+note = "pushing: x near the approach line (retail 45.00; the port's fixed stick leaves Link a fraction of a unit off the centre line, and the push-out, radial, turns him round the cylinder a unit a tick, as it would the N64's; the retail pilot steers at the centre every frame)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -250
+value_hi = -248
+note = "pushing: z within about a unit of the retail -248.25 .. -249 (23.0 to 23.75 out) in the 4 ticks after touching (without the collider he would be at z -280)"
+
+# gate-lock: vblanks
+[[step]]
+label = "let go, as the pilot's 60 VI frames: the push-out moves Link back out to the touching distance (20 game frames)"
+lstick = [128, 128]
+sync = "poll"
+hold = 20
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "kokiri-rest"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = 44
+value_hi = 60
+note = "let go: x turned round the cylinder by the slide above (retail 45.00)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -246
+value_hi = -239
+note = "let go: back out to the touching distance (retail z -240.00, 32.00 out; ours settles at (58, -243), 31.8 out in whole units)"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

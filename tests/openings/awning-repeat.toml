@@ -1,0 +1,50 @@
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 150
+[[step]]
+checkpoint = "awning-repeat"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4109
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 5
+[[step]]
+label = "Finish the repeat and confirm ordinary control returns"
+block = "awning-next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 0 }
+max_iter = 32
+timeout = 700
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, op = "eq", value = 0 }
+timeout = 40
+[[step]]
+checkpoint = "awning-end"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

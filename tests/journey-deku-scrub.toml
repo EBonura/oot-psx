@@ -1,0 +1,218 @@
+# Inside the Deku Tree, room 1: the hint scrub (En_Hintnuts, params 0x1a00) keeps the barred Door_Shutter to room 2 shut. A build with
+# `skipfront,skipprologue,nomusic,dekutest,doortest,scrubtest` (test-only, plus gatelock,gateseed): the door tour takes Link through door 0 into
+# room 1 (R2 is the tour here: R1 is the shield), L1 stands him 250 units from the scrub looking at it, and the pad does the rest in ticks:
+# R1 raises the shield until a nut has bounced off it and struck the scrub (it turns friendly and runs), L2 stands him beside it, A talks,
+# A turns the pages of its hint (three presses, each once the page is shown) to the event, the scrub leaves, closes the box and the last enemy of the room is gone: the room is clear and
+# the bars of the doors rise. OOT_SCRUB_STATE: scrubs alive, action of the first, its category (5 enemy, 1 BG), x, z, nuts in the air,
+# nuts the shield bounced, nuts that hurt Link.
+name = "oot-deku-scrub"
+title = "Inside the Deku Tree: the room 1 hint scrub, its nut turned back by the shield, its hint, the barred door"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+# ---- through door 0 into room 1 (the tour is on R2 in this build)
+[[step]]
+label = "R2: Link is set 40 units in front of door 0 on the room 0 side, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 0 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "Link stands past the door plane: room 1 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+label = "the door drops behind Link, the bars are down and he sees them"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+label = "the door is barred and waits (the room is not clear)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+label = "room 1 has its scrub: one Deku scrub alive"
+wait_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 20
+
+[[step]]
+checkpoint = "scrub-1-room1-entered"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 5
+note = "the scrub is an enemy of the room"
+
+[[step]]
+label = "L1: Link is set 250 units from the scrub looking at it"
+press = ["l1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the shield stays up until a nut has bounced off it and struck the scrub (it is no enemy any more)"
+press = ["r1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 8, signed = true, op = "eq", value = 1 }
+timeout = 1500
+
+[[step]]
+checkpoint = "scrub-2-struck-by-its-own-nut"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 24
+signed = true
+op = "ge"
+value = 1
+note = "the shield bounced a nut"
+
+[[step]]
+label = "shield down"
+lstick = [128, 128]
+hold = 4
+
+[[step]]
+label = "L2 held: Link is kept against the running scrub, its body contact makes the talk offer auto-accepted (no A) and the text opens"
+press = ["l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+checkpoint = "scrub-3-hint-text"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4122
+note = "the room 1 hint, text 0x101A"
+
+[[step]]
+label = "page 0 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "page 1 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "page 2 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the last page waits for the actor (Terminal::Event)"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, op = "eq", value = 11 }
+timeout = 200
+
+[[step]]
+label = "the scrub runs off, closes the box and is gone"
+wait_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the box is closed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 20
+
+[[step]]
+label = "the room is clear: the bars of the doors rise (no bars left on the door nearest to Link)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "scrub-4-room-clear"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "the door is idle: open to Link"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE with 256 bytes to spare"

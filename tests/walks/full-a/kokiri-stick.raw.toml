@@ -1,0 +1,125 @@
+# The second meadow Karebaba stands at (2237,-1,-291). Cut it from the
+# right side of the corridor, let the item land and advance its actual text.
+[[step]]
+# gate-lock: fixed-only
+lstick = [244, 78]
+hold = 4
+# Poll until in striking distance. Fixed mode keeps its four-tick approach.
+[[step]]
+# gate-lock: polls-only
+lstick = [244, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 2207 }
+timeout = 6
+[[step]]
+press = ["square"]
+lstick = [128, 128]
+hold = 1
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_BABA_STATE", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 9
+[[step]]
+# gate-lock: polls-only
+# Hold the shield after cutting the very first stick, then release it.
+press = ["r1"]
+hold = 32
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_BABA_STATE", offset = 24, signed = true, op = "ge", value = 1 }
+timeout = 18
+[[step]]
+label = "Advance every page of the first Deku Stick pickup"
+until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 4, op = "eq", value = 0 }
+max_iter = 10
+timeout = 150
+[[step.body]]
+wait_until = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE + 20) == 1 || i32(OOT_PLAYER_HEALTH + 4) == 0" }
+timeout = 50
+[[step.body]]
+block = "turn-page"
+when = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+[[step]]
+checkpoint = "earned-karebaba-stick"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 24
+signed = true
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BABA_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+label = "after the pickup camera, run toward the Mouth"
+lstick = [128, 2]
+hold = 32
+
+[[step]]
+label = "to the edge of the Mouth's trigger radius"
+lstick = [128, 2]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 2318 }
+timeout = 42
+
+[[step]]
+label = "to the edge of the Mouth's trigger radius"
+lstick = [128, 2]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 2349 }
+timeout = 42
+
+[[step]]
+label = "to the edge of the Mouth's trigger radius"
+lstick = [128, 2]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 2379 }
+timeout = 42
+
+[[step]]
+label = "to the edge of the Mouth's trigger radius"
+lstick = [128, 2]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 2409 }
+timeout = 42
+
+[[step]]
+label = "to the edge of the Mouth's trigger radius"
+lstick = [128, 2]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 2439 }
+timeout = 42
+
+[[step]]
+label = "to the edge of the Mouth's trigger radius"
+lstick = [128, 2]
+hold = 3
+
+[[step]]
+checkpoint = "kokiri-to-mouth-leg-04"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = 2390
+value_hi = 2550
+note = "rehearsed x"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -587
+value_hi = -427
+note = "rehearsed z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "between"
+value = 17412
+value_hi = 23412
+note = "rehearsed camera yaw"

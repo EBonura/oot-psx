@@ -1,0 +1,66 @@
+
+[[step]]
+checkpoint = "web-burnt"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "the wall web in front of the golden torch burnt away with the switch flag (the one at the south shore needs fire)"
+
+[[step]]
+label = "L2: Link at the golden torch, the idle stick's tip in its flame (the last metres are placed, see the hook)"
+press = ["l2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "idle with the stick out until the flame lights it"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 4, signed = true, op = "ge", value = 150 }
+timeout = 60
+
+[[step]]
+lstick = [128, 128]
+hold = 4
+
+[[step]]
+checkpoint = "golden-torch-lit-real-stick"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+signed = true
+op = "between"
+value = 150
+value_hi = 210
+note = "burning"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 8
+signed = true
+op = "ge"
+value = 1
+note = "the torch counted the ignition"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864

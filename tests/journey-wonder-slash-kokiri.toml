@@ -1,0 +1,85 @@
+# En_Wonder_Item mode 3 (WONDERITEM_INTERACT_SWITCH, colTypeIndex 0 = DMG_SLASH | DMG_DEKU_STICK): the hidden blue rupee at (-488,140,600) (params 0x1A53,
+# switch 0x13) hangs above the sign at (-494,120,598). A slash that reaches it makes it drop a rupee that falls and waits for Link (not auto-collected).
+# The same slash can reach the sign; the nearer cylinder wins, so the assertion takes either and a second swing settles which.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env, holding L2.
+
+name = "oot-wonder-slash-kokiri"
+title = "Kokiri Forest: a slash opens the hidden rupee over the sign"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (L2 held)"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "between", value = -492, value_hi = -484 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "draw and swing the sword"
+press = ["square"]
+hold = 2
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "let the swing finish"
+lstick = [128, 128]
+hold = 40
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "a second swing"
+press = ["square"]
+hold = 2
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "let it finish"
+lstick = [128, 128]
+hold = 40
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "slashed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 0
+size = 4
+op = "between"
+value = 0
+value_hi = 1
+note = "the rupee dropped at most once"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 8
+size = 4
+op = "between"
+value = 0
+value_hi = 1
+note = "the sign was cut at most once"

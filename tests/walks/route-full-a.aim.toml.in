@@ -1,0 +1,49 @@
+[[step]]
+label = "C-right held: the Slingshot is raised"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 32, op = "eq", value = 1 }
+timeout = 60
+[[step]]
+label = "turn the view onto yaw @yaw@ (C-right kept held)"
+until = { kind = "expr", expr = "abs(i16(OOT_SWORD_MOVE + 20) - @yaw@) <= 90" }
+max_iter = 400
+timeout = 400
+[[step.body]]
+when = { kind = "expr", expr = "i16(OOT_SWORD_MOVE + 20) - @yaw@ > 600" }
+[[step.body.body]]
+press = ["l2"]
+lstick = [160, 128]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "i16(OOT_SWORD_MOVE + 20) - @yaw@ < -600" }
+[[step.body.body]]
+press = ["l2"]
+lstick = [96, 128]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "let e = i16(OOT_SWORD_MOVE + 20) - @yaw@ in e > 90 && e <= 600" }
+[[step.body.body]]
+press = ["l2"]
+lstick = [132, 128]
+hold = 1
+[[step.body]]
+when = { kind = "expr", expr = "let e = i16(OOT_SWORD_MOVE + 20) - @yaw@ in e < -90 && e >= -600" }
+[[step.body.body]]
+press = ["l2"]
+lstick = [124, 128]
+hold = 1
+[[step]]
+label = "raise the view"
+press = ["l2"]
+lstick = [128, 0]
+hold = @up@
+@trim@
+[[step]]
+label = "C-right held until the Slingshot is drawn"
+press = ["l2"]
+lstick = [128, 128]
+hold = 30
+[[step]]
+label = "C-right let go: a seed leaves"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 40, op = "ge", value = 1 }
+timeout = 20

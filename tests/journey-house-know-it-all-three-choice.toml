@@ -1,0 +1,184 @@
+# The Know-It-All Brothers' House (kokiri_home, scene 0x26): the type 8 brother at (1,12,121) (z_en_ko.c EnKo_CanSpawn keeps types 7, 8 and 11 for
+# the child) says 0x1038: a box that breaks into a three-choice box (MESSAGE_THREE_CHOICE, control 0x1C: "About the map", "About items",
+# "Don't ask"). The stick moves the cursor one step down (Message_HandleChoiceSelection(2)); A takes the second option and the talk continues
+# with 0x103A in the same box (EnKo_UpdateTalkState, TEXT_STATE_CHOICE: 0x1039, 0x103A, 0x103B by choiceIndex).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build):
+# L1 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+# The walk to the brother: the house's spawn is (-1,0,-134) facing +z, its fixed camera's yaw 0xAC17 (kokiri_home_scene.bgcam), so a stick
+# that heads Link along yaw h degrees is (242 - h) degrees clockwise from straight up. Leg one goes along yaw -31 degrees to (-45,-60)
+# (round the type 7 brother at (14,9,-36)), stick (28, 123); leg two along yaw 16 degrees to z 78, 43 units short of the brother, stick (56, 197).
+# If he is blocked or wide of the brother, change the sticks or the stop z here.
+
+name = "oot-house-know-it-all-three-choice"
+title = "The Know-It-All Brothers' House: the type 8 brother's three-choice box, the second option continues the talk"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1)"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -1060 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 38 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -134)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -124, value_hi = -74 }
+timeout = 900
+
+[[step]]
+label = "leg one: round the type 7 brother, to z -60"
+lstick = [28, 123]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = -60 }
+timeout = 300
+
+[[step]]
+label = "leg two: toward the type 8 brother until 43 units short of him"
+lstick = [56, 197]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 78 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "house-three-choice-before-the-brother"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 38
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+
+[[step]]
+label = "A talks"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "house-three-choice-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 0x1038
+note = "the type 8 brother's line (EnKo_GetTextIdChild)"
+
+[[step]]
+label = "the first box (the map and items speech) finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+label = "A turns to the question box"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 200
+
+[[step]]
+label = "the question and its three options finish printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+checkpoint = "house-three-choice-box"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 16
+note = "the page ends in a choice control (Terminal::Choice, three option lines)"
+
+# gate-lock: vblanks
+[[step]]
+label = "the stick down moves the cursor to the second option (one step per excursion past -30: Message_HandleChoiceSelection)"
+lstick = [128, 255]
+sync = "poll"
+hold = 6
+
+[[step]]
+label = "the stick returns to neutral"
+lstick = [128, 128]
+sync = "poll"
+hold = 6
+
+# gate-lock: ticks
+[[step]]
+label = "A takes the second option: the talk continues with 0x103A, not 0x1039 (the cursor is not in the telemetry)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 0x103A }
+timeout = 80
+
+[[step]]
+checkpoint = "house-three-choice-continued"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the box stayed open (Message_ContinueTextbox)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEXT_LAST_ID"
+op = "eq"
+value = 0x103A
+note = "the continuation came from the house kit's text pack"
+
+[[step]]
+label = "A turns each page until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

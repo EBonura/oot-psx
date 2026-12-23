@@ -1,0 +1,176 @@
+# gate-lock: ticks
+# The shared opening of the cold New Game journeys (`# gate-lock: include openings/new-game-to-kokiri-spawn.toml` after the
+# prologue's A presses), in game ticks: first control in Link's House where the wake-up leaves him, out of the door onto the
+# balcony, Saria's greeting (gKokiriForestSariaGreetingCs, text 0x1001), down the ladder, and a walk to Kokiri Forest's spawn 0
+# (-68,-80,941) ending facing its heading 25486, where the journeys written for the old start (spawn 0) carry on.
+
+[[step]]
+label = "first control: the House under its fixed camera, Link where the wake-up left him"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 52 }
+timeout = 400
+
+[[step]]
+label = "the House is built and Link stands (the HUD hearts)"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 200
+
+[[step]]
+lstick = [128, 128]
+hold = 2
+
+[[step]]
+label = "walk to the door (the exit floor, x -36..36, z -216..-136; the stick is read against the House's fixed camera)"
+lstick = [13, 74]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 200
+
+[[step]]
+label = "the balcony: the place-name card, then Saria's greeting"
+lstick = [128, 128]
+hold = 60
+
+[[step]]
+label = "Saria's greeting runs: her text opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+lstick = [128, 128]
+hold = 2
+
+[[step]]
+label = "close the greeting"
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+press = ["cross"]
+hold = 1
+wait = 15
+
+[[step]]
+label = "the script stops; play returns on the balcony"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+label = "the clock runs on to the stop at 270; Saria back at her placement, the balcony camera settles"
+lstick = [128, 128]
+hold = 60
+
+[[step]]
+label = "straight at the ladder's top (x -45..-13, z 1008): down and right against the balcony camera's yaw"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 60 }
+timeout = 150
+
+[[step]]
+label = "down the ladder to the channel floor"
+lstick = [128, 255]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = -78 }
+timeout = 150
+
+[[step]]
+label = "stick released at the ladder's foot: the climb's end steps him onto the channel floor (held down, he turns and runs on at the camera)"
+lstick = [128, 128]
+hold = 30
+
+[[step]]
+lstick = [128, 128]
+hold = 15
+
+[[step]]
+checkpoint = "ladder-foot"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -82
+value_hi = -78
+
+[[step]]
+label = "at the ladder's foot Link faces the ladder (yaw 0); Z with no target latches the parallel camera behind him, so the walk to spawn 0 does not depend on where the climb left the follow camera"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = -100, value_hi = 100 }
+timeout = 60
+
+[[step]]
+label = "finish the parallel camera's entry"
+press = ["l1"]
+lstick = [128, 128]
+hold = 16
+
+[[step]]
+label = "from the ladder's foot (-30,982) to spawn 0 (-68,941): Z held, back and to the camera's right (-x, -z) without turning"
+press = ["l1"]
+lstick = [218, 218]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 951 }
+timeout = 80
+
+[[step]]
+press = ["l1"]
+lstick = [128, 128]
+hold = 10
+
+[[step]]
+label = "release Z: the camera stays at yaw 0, and Link plays the focus release (the idle clip to its end, FocusAction::Release) before he reads the stick again"
+lstick = [128, 128]
+hold = 100
+
+[[step]]
+label = "one tick of stick turns him to the spawn heading 25486 (Player_GetMovementSpeedAndYaw: camera yaw 0 minus the stick's atan2(-77, -92) = -25500)"
+lstick = [51, 220]
+hold = 1
+
+[[step]]
+lstick = [128, 128]
+hold = 20
+
+[[step]]
+checkpoint = "kokiri-start"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 40
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "pixels"
+color = [200, 30, 30]
+color_tol = 60
+region = { x = 20, y = 18, w = 50, h = 14 }
+min_count = 12
+note = "HUD hearts"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 921
+value_hi = 961
+note = "near spawn 0 (z 941)"

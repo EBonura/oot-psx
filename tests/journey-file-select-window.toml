@@ -1,0 +1,168 @@
+# The file select's window and sky (z_file_choose.c): the night sky turning behind the menu (FileSelect_ConfigModeDraw), the
+# real window panel sliding in from the right (FileSelect_StartFadeIn) and the warning labels beside Copy and Erase on a card
+# with no file (FileSelect_UpdateMainMenu). Gate build; front end only, nothing past the file select.
+name = "oot-file-select-window"
+title = "File select: the night sky, the window and the Copy/Erase warnings"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "boot, wait for the title"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "the window has slid into place"
+wait_until = { kind = "ram", sym = "OOT_FILE_SELECT", offset = 2, size = 1, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+label = "the window has faded in (windowAlpha 200 after 50 game ticks)"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+[[step]]
+checkpoint = "file-select-window"
+golden = false
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT"
+offset = 0
+size = 1
+op = "eq"
+value = 1
+note = "the cooked window (gFileSelWindow1Tex..20Tex) streamed into VRAM"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT"
+offset = 1
+size = 1
+op = "eq"
+value = 0
+note = "no warning on File 1"
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# gate-lock: vblanks
+[[step]]
+label = "release"
+sync = "poll"
+lstick = [128, 128]
+hold = 6
+
+[[step]]
+label = "down to File 2"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT", offset = 3, size = 1, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+label = "release"
+sync = "poll"
+lstick = [128, 128]
+hold = 6
+
+[[step]]
+label = "down to File 3"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT", offset = 3, size = 1, op = "eq", value = 2 }
+timeout = 120
+
+[[step]]
+label = "release"
+sync = "poll"
+lstick = [128, 128]
+hold = 6
+
+[[step]]
+label = "down to Copy"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT", offset = 3, size = 1, op = "eq", value = 3 }
+timeout = 120
+
+[[step]]
+label = "release"
+sync = "poll"
+lstick = [128, 128]
+hold = 6
+
+[[step]]
+checkpoint = "file-select-copy-warning"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT"
+offset = 1
+size = 1
+op = "eq"
+value = 1
+note = "\"No file to copy.\" on a card with no file"
+[[step.assert]]
+kind = "pixels"
+color = [255, 255, 255]
+color_tol = 40
+region = { x = 122, y = 131, w = 136, h = 20 }
+min_count = 100
+note = "the white label beside Copy"
+
+[[step]]
+label = "down to Erase"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_FILE_SELECT", offset = 3, size = 1, op = "eq", value = 4 }
+timeout = 120
+
+[[step]]
+label = "release"
+sync = "poll"
+lstick = [128, 128]
+hold = 6
+
+[[step]]
+checkpoint = "file-select-erase-warning"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FILE_SELECT"
+offset = 1
+size = 1
+op = "eq"
+value = 2
+note = "\"No file to erase.\" on a card with no file"
+[[step.assert]]
+kind = "pixels"
+color = [255, 255, 255]
+color_tol = 40
+region = { x = 122, y = 148, w = 136, h = 20 }
+min_count = 100
+note = "the white label beside Erase"

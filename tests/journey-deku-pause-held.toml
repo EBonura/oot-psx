@@ -1,0 +1,79 @@
+# Pause, then resume with Start and Cross held down past the restore: the first frame after the resume must see them as held, not pressed (no second pause, no action). Build: skipfront,skipprologue,nomusic,doortest,gatelock,gateseed.
+name = "oot-deku-pause-held"
+title = "Deku Tree: resume with Start and Cross still held"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "psx-rt has started: on the scene core the program's .bss holds the stored .boot and core bytes until _start clears it"
+wait_until = { kind = "ram", sym = "__psx_rt_started", op = "eq", value = 0x5F6E7572 }
+timeout = 6000
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "before-pause"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "pause"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "paused"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "resume with Start and Cross held through the restore and the first frames after it (the tracker settles; a held button is not a fresh press)"
+press = ["start", "cross"]
+hold = 400
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+wait = 90
+
+[[step]]
+checkpoint = "after-resume"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 0

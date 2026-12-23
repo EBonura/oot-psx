@@ -1,0 +1,31 @@
+scene ydan
+start -1591 -760 1061 -16384 cam -16384
+room 6
+# Stop within sword range before the Baba hits Link near Z=1215.
+seek -1667 1204 r 4 mode walk timeout 150 label R6 face the wilted Baba
+press square hold 1 wait 8 label R6 cut the stalk
+wait until ram OOT_BABA_STATE+0 ge 1 timeout 18 label R6 cut
+wait 24
+seek -1674 1248 r 5 mode walk timeout 50 until OOT_BABA_STATE+24 ge 1 label R6 walk over the cut stem to collect a distant drop
+# While spinning the head can land more than 50 units from the root. Check the
+# arc around it, stopping as soon as the game awards a stick. No input once owned.
+seek -1638 1215 r 5 mode walk timeout 65 until OOT_BABA_STATE+24 ge 1 label R6 look for the drop southeast
+seek -1692 1203 r 5 mode walk timeout 65 until OOT_BABA_STATE+24 ge 1 label R6 look for the drop south
+seek -1722 1248 r 5 mode walk timeout 65 until OOT_BABA_STATE+24 ge 1 label R6 look for the drop west
+seek -1685 1294 r 5 mode walk timeout 65 until OOT_BABA_STATE+24 ge 1 label R6 look for the drop north
+wait until ram OOT_BABA_STATE+24 ge 1 timeout 30 label R6 stick
+raw rb-room6-stick.raw.toml
+seek -1770 1190 r 15 timeout 130 label R6 approach flame
+press circle hold 1 wait 6 label R6 equip stick
+seek -1865 1188 r 5 mode walk timeout 80 until OOT_ITEMS_STATE+4 ge 150 label R6 light stick
+hold 128 128 until ram OOT_ITEMS_STATE+4 ge 150 timeout 5 label R6 confirm ignition
+seek -1944 964 r 12 timeout 140 label R6 west torch
+seek -1860 902 r 12 timeout 90 label R6 around the central Baba
+seek -1718 967 r 12 timeout 140 until OOT_DOOR_STATE+0 eq 2 label R6 pass east of the second torch
+wait 36
+seek -1855 770 r 10 timeout 120 until OOT_DOOR_STATE+24 eq 1 label R6 sweep the flame past the second torch on the way to the shutter
+raw rb-room6-unbarred.raw.toml
+press cross hold 1 wait 0 label R6 open
+wait until ram OOT_TREE_ROOM eq 7 timeout 160 label R7 enter
+wait until ram OOT_DOOR_STATE+0 eq 0 timeout 90 label R7 wait for the door to close
+raw rb-room7-entry.raw.toml

@@ -1,0 +1,11 @@
+[package]
+name = "oot-hintnuts-check"
+version = "0.1.0"
+edition = "2021"
+description = "Host checks of the Deku scrub (hintnuts.rs) against the cooked skeleton, with scripted contexts instead of the game."
+[workspace]
+[dependencies]
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }

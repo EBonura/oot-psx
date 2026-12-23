@@ -1,0 +1,461 @@
+name = "oot-intro-capture"
+title = "OoT intro capture sweep (CPU1/HW1/HW3 every 240 ticks)"
+disc = ["dist/oot-psx.cue"]
+max_ticks = 20000
+symbols = ["dist/oot-psx.map"]
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+label = "native PRESS START (about 630 ticks after the boot wait since WARP_PX 8, 566 before; 0d6da1a)"
+wait_until = { kind = "pixels", color = [255,30,30], color_tol = 50, region = { x = 119, y = 174, w = 75, h = 10 }, min_count = 20 }
+timeout = 1200
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i001"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i002"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i003"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i004"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i005"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i006"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i007"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i008"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i009"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i010"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i011"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i012"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i013"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i014"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i015"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i016"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i017"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i018"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i019"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i020"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i021"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i022"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i023"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i024"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i025"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i026"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i027"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i028"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i029"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i030"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i031"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i032"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i033"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i034"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i035"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i036"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i037"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i038"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i039"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i040"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i041"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i042"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i043"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i044"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i045"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i046"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i047"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i048"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i049"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i050"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i051"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i052"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i053"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i054"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i055"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i056"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i057"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i058"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i059"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i060"
+golden = false
+
+[[step]]
+wait = 240
+
+[[step]]
+checkpoint = "i061"
+golden = false

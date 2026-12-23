@@ -1,0 +1,1024 @@
+# Saria's farewell on the bridge (build `skipfront,skipprologue,farewelltest,gatelock,gateseed,devram`, [[build]] gate-farewell): the
+# test hook sets what the Deku Tree's ending leaves (EVENTCHKINF 07 and 09, the Kokiri Emerald) and takes the Kokiri Forest bridge exit's
+# entrance, ENTR_LOST_WOODS_9, through the real scene change. Cutscene_HandleConditionalTriggers there sets EVENTCHKINF_C1, gives the Fairy
+# Ocarina and enters ENTR_LOST_WOODS_0 with CS_INDEX_0; gLostWoodsFairyOcarinaCs plays through the shared reader (beat 6 in OOT_CS_EVENT).
+# What it shows:
+#  (1) the scene id is Lost Woods (0x5B), the bridge room (5) is the one loaded and drawn (OOT_BUNDLE_ROOM), and the farewell runs (OOT_FAREWELL: clock, Saria's action, her alpha, her clip);
+#  (2) Saria fades in on cue 12 after cue 4 (action 1, DemoSa_Action_BridgeFadeIn), then looks sad (action 2);
+#  (3) each of her lines opens its box (0x1011, 0x1094 with its choice, 0x1012, 0x1013, 0x004A, 0x1014) and holds the clock until closed;
+#  (4) she clutches the ocarina (action 3, cue 13) and gives it (action 4, cue 14);
+#  (5) the script's START_SEQ at 420 started NA_BGM_OCA_FAIRY_GET (word 1: 6 << 24 | 1 << 16 | 61);
+#  (6) CS_DEST_HYRULE_FIELD_FROM_FAIRY_OCARINA at 1130 (word 2: 6 << 24 | 0x72 << 16 | 1130) loads Hyrule Field (0x51) by ENTR_HYRULE_FIELD_3.
+#  (7) the Field's first arrival (game/src/field.rs, OOT_FIELD): Link at spawn 3 (5105, 8467), gHyruleFieldIntroCs pans from the castle,
+#      the place-name card starts at frame 40 and the script stops at 330; then the Field's minimap is on, its music is NA_BGM_FIELD_LOGIC's
+#      day loop (FIELD_INIT, then a day part), and the stick walks Link out of the canyon.
+#  (8) the Field owl stops Link, repeats the directions on No and flies off on Yes. Link walks under player control again.
+# gate-lock: ticks
+name = "oot-saria-farewell"
+title = "Saria's farewell on the bridge: her script, her cues, the Fairy Ocarina and the way to Hyrule Field"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+[[step]]
+label = "the hook takes the bridge exit's entrance; the scene id word switches to Lost Woods (0x5B)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 91 }
+timeout = 4000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BUNDLE_ROOM"
+op = "eq"
+value = 5
+note = "Room_SetupFirstRoom: the slot holds the spawn's room, room 5 (the bridge, chunk 345), so the farewell plays over its scenery"
+
+# The opening shot (frames 0 to 59) holds the camera on one eye and one at point (Camera_Demo1, func_800BB0A0 over four equal
+# points): the drawn camera (OOT_CS_VIEW, titlecam::cutscene_view) stays exactly on them. Its weights used to sum to 4094..4096,
+# so this 60-unit look flicked by several pixels from frame to frame.
+[[step]]
+label = "the opening shot's camera at frame 5 is its points exactly"
+wait_until = { kind = "ram", sym = "OOT_CS_VIEW", offset = 24, op = "ge", value = 5 }
+timeout = 3000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "eq"
+value = 0
+note = "The bridge has no active overworld map. The later Field check must see a fresh draw."
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 0
+signed = true
+op = "eq"
+value = -21184
+note = "eye x (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 4
+signed = true
+op = "eq"
+value = 48
+note = "eye y (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 8
+signed = true
+op = "eq"
+value = 16128
+note = "eye z (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 12
+signed = true
+op = "eq"
+value = -20912
+note = "at x (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 16
+signed = true
+op = "eq"
+value = -176
+note = "at y (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 20
+signed = true
+op = "eq"
+value = 17024
+note = "at z (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+
+[[step]]
+label = "still exactly there at frame 30"
+wait_until = { kind = "ram", sym = "OOT_CS_VIEW", offset = 24, op = "ge", value = 30 }
+timeout = 3000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 0
+signed = true
+op = "eq"
+value = -21184
+note = "eye x (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 4
+signed = true
+op = "eq"
+value = 48
+note = "eye y (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 8
+signed = true
+op = "eq"
+value = 16128
+note = "eye z (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 12
+signed = true
+op = "eq"
+value = -20912
+note = "at x (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 16
+signed = true
+op = "eq"
+value = -176
+note = "at y (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 20
+signed = true
+op = "eq"
+value = 17024
+note = "at z (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+
+[[step]]
+label = "and at frame 55, before Saria's cue 12"
+wait_until = { kind = "ram", sym = "OOT_CS_VIEW", offset = 24, op = "ge", value = 55 }
+timeout = 3000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 0
+signed = true
+op = "eq"
+value = -21184
+note = "eye x (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 4
+signed = true
+op = "eq"
+value = 48
+note = "eye y (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 8
+signed = true
+op = "eq"
+value = 16128
+note = "eye z (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 12
+signed = true
+op = "eq"
+value = -20912
+note = "at x (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 16
+signed = true
+op = "eq"
+value = -176
+note = "at y (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_VIEW"
+offset = 20
+signed = true
+op = "eq"
+value = 17024
+note = "at z (Q4) of the held first shot: its five eye and five at points are one point each, so the spline gives that point exactly"
+
+[[step]]
+label = "Saria's cue 12 after cue 4: she fades in on the bridge"
+wait_until = { kind = "ram", sym = "OOT_FAREWELL", offset = 4, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the fade ends: she looks sad (gSariaWaitOnBridgeAnim)"
+wait_until = { kind = "ram", sym = "OOT_FAREWELL", offset = 4, op = "eq", value = 2 }
+timeout = 400
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FAREWELL"
+offset = 8
+op = "eq"
+value = 255
+note = "her alpha is 255 once faded in"
+
+[[step]]
+label = "Saria's first line: text 0x1011 opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4113 }
+timeout = 6000
+
+[[step]]
+label = "its first page is up"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the clock runs into Saria's face close-up (the script's camera shot from 140 to 189, between her first line and the bridge shot that carries her question; shot edges from the host replay of spot10_cs4.otcm)"
+wait_until = { kind = "ram", sym = "OOT_FAREWELL", offset = 0, op = "ge", value = 160 }
+timeout = 1200
+
+[[step]]
+checkpoint = "saria-farewell-closeup"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FAREWELL"
+offset = 0
+op = "le"
+value = 189
+note = "still inside the face close-up: the still shows her face (gSariaEyeSadTex through segments 8 and 9) at the size the head DL draws it"
+
+[[step]]
+label = "her question (a choice: Cross takes the first answer): text 0x1094 opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4244 }
+timeout = 6000
+
+[[step]]
+label = "its first page is up"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "her next line: text 0x1012 opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4114 }
+timeout = 6000
+
+[[step]]
+label = "its first page is up"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+[[step]]
+label = "cue 13 (from 270): she clutches the ocarina"
+wait_until = { kind = "ram", sym = "OOT_FAREWELL", offset = 4, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+label = "into the clutch: her hands come together over the Fairy Ocarina"
+wait = 40
+
+[[step]]
+checkpoint = "saria-clutches-ocarina"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FAREWELL"
+offset = 4
+op = "eq"
+value = 3
+note = "ClutchOcarina: DemoSa_OverrideLimbDraw draws limb 15 as gSariaRightHandAndOcarinaDL (the still shows the ocarina in her hands)"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the ocarina handed over: text 0x1013 opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4115 }
+timeout = 6000
+
+[[step]]
+label = "its first page is up"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+[[step]]
+label = "cue 14 (from 321): she gives Link the ocarina (DemoSa_CsBridge_GiveOcarina)"
+wait_until = { kind = "ram", sym = "OOT_FAREWELL", offset = 4, op = "eq", value = 4 }
+timeout = 400
+
+[[step]]
+checkpoint = "saria-gives-ocarina"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the script's START_SEQ at 420: beat 6 starts sequence 61 (0x0601003D, NA_BGM_OCA_FAIRY_GET)"
+wait_until = { kind = "ram", sym = "OOT_CS_EVENT", offset = 4, op = "eq", value = 100728893 }
+timeout = 1200
+
+[[step]]
+label = "the Fairy Ocarina's item text: the ocarina in Link's hands: text 0x004a opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 74 }
+timeout = 6000
+
+[[step]]
+label = "its first page is up"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+[[step]]
+checkpoint = "ocarina-get"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "expr"
+expr = "u32(OOT_SFX_EXT + 8) - u32(OOT_SFX_EXT + 4) == 32608"
+note = "The full farewell set follows the relocatable forest bank. Chunk 294 contains the 13,120-byte fanfare tail and the waterfall."
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 61
+note = "the Fairy Ocarina's fanfare is the song playing"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "no music or sound set load failed"
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "her last line: text 0x1014 opens"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4116 }
+timeout = 6000
+
+[[step]]
+label = "its first page is up"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "Cross turns each page until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the destination at 1130: ENTR_HYRULE_FIELD_3's black fade loads Hyrule Field (0x51)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 81 }
+timeout = 6000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_EVENT"
+offset = 8
+op = "eq"
+value = 108135530
+note = "0x0672046A: beat 6 ran CS_DEST_HYRULE_FIELD_FROM_FAIRY_OCARINA (0x72) at frame 1130"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "no load error on the way"
+
+# Hyrule Field's first arrival (game/src/field.rs): Cutscene_HandleEntranceTriggers' row for ENTR_HYRULE_FIELD_3 with EVENTCHKINF_A0 clear
+# plays gHyruleFieldIntroCs (the pan from the castle across the field to the forest exit; OOT_FIELD: clock, 1 playing | 2 ended, the card's
+# frame, the minimap's scene), its CS_MISC_SHOW_TITLE_CARD at 40 shows the place-name card, its stop at 330 starts the handoff.
+[[step]]
+label = "the Field's pan starts once the load is done, Link at spawn 3 (the Lost Woods exit) and the Field's minimap in VRAM"
+wait_until = { kind = "ram", sym = "OOT_FIELD", offset = 4, op = "eq", value = 1 }
+timeout = 3000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "eq"
+value = 5105
+note = "spot00 spawn 3 x (ENTR_HYRULE_FIELD_3): the canyon from the Lost Woods bridge"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "eq"
+value = 8467
+note = "spot00 spawn 3 z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FIELD"
+offset = 12
+op = "eq"
+value = 81
+note = "the Field's minimap (area 0) went up with its kit"
+
+[[step]]
+label = "the first shot: the castle"
+wait_until = { kind = "ram", sym = "OOT_FIELD", offset = 0, op = "ge", value = 30 }
+timeout = 600
+
+[[step]]
+checkpoint = "field-pan-castle"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "CS_MISC_SHOW_TITLE_CARD at 40 starts the place-name card, which rises after its delay of 20"
+wait_until = { kind = "ram", sym = "OOT_FIELD", offset = 0, op = "ge", value = 110 }
+timeout = 1200
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FIELD"
+offset = 8
+op = "eq"
+value = 40
+note = "the script's title-card command acted on its first frame"
+
+[[step]]
+checkpoint = "field-pan-title"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the pan crosses the field toward the forest exit"
+wait_until = { kind = "ram", sym = "OOT_FIELD", offset = 0, op = "ge", value = 240 }
+timeout = 1200
+
+[[step]]
+checkpoint = "field-pan-forest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "CS_MISC_STOP_CUTSCENE starts the timer at frame 330"
+wait_until = { kind = "ram", sym = "OOT_FIELD", offset = 0, op = "eq", value = 330 }
+timeout = 1200
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FIELD"
+offset = 4
+op = "eq"
+value = 1
+
+[[step]]
+label = "the pan still owns the camera and movement during the handoff"
+lstick = [128, 0]
+hold = 6
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FIELD"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "eq"
+value = 5105
+
+[[step]]
+label = "the stop timer releases the gameplay camera"
+wait_until = { kind = "ram", sym = "OOT_FIELD", offset = 4, op = "eq", value = 2 }
+timeout = 1200
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FIELD"
+offset = 0
+op = "eq"
+value = 330
+note = "the stop frame"
+
+[[step]]
+label = "the letterbox eases away and the HUD comes back"
+wait = 60
+
+[[step]]
+checkpoint = "field-control"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "ge"
+value = 1
+note = "the Field's minimap is drawn"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "no load error"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 2
+note = "the Field's music: NA_BGM_FIELD_LOGIC's day loop (its bank and FIELD_INIT), not the Kokiri theme (60)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_DAY_PARTS"
+op = "ge"
+value = 1
+note = "FIELD_INIT ran out under the pan and a day part followed it from the Field's bundle"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the Field's bank and song loaded"
+
+[[step]]
+label = "the stick forward: Link walks out of the canyon (spawn 3 faces -x)"
+lstick = [128, 0]
+hold = 60
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "le"
+value = 4900
+note = "he has walked at least 200 units under the stick"
+
+[[step]]
+checkpoint = "field-walk"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+lstick = [128, 128]
+wait = 10
+
+# Walk down the canyon, turn right and approach the branch. No camera or actor state injection.
+[[step]]
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = 4290 }
+timeout = 190
+
+[[step]]
+lstick = [128,128]
+wait = 9
+hold = 1
+[[step]]
+checkpoint = "canyon"
+golden = false
+
+[[step]]
+lstick = [255, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 8340 }
+timeout = 190
+
+[[step]]
+lstick = [128,128]
+wait = 3
+hold = 1
+[[step]]
+checkpoint = "turn"
+golden = false
+
+[[step]]
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 8220 }
+timeout = 190
+
+[[step]]
+lstick = [128,128]
+wait = 9
+hold = 1
+[[step]]
+checkpoint = "look"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 8292
+note = "The owl speaks on approach without Cross"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+offset = 0
+op = "eq"
+value = 90
+note = "NA_BGM_OWL begins with the greeting"
+
+
+[[step]]
+lstick = [128,128]
+wait = 40
+hold = 1
+[[step]]
+checkpoint = "look2"
+golden = false
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 8292 }
+timeout = 60
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 90 }
+timeout = 60
+
+[[step]]
+lstick = [128,128]
+wait = 46
+hold = 1
+[[step]]
+checkpoint = "first"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 28
+op = "eq"
+value = 204800
+note = "The owl close-up holds at 50 degrees"
+
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, op = "eq", value = 16 }
+timeout = 800
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 800
+
+[[step]]
+lstick = [128,128]
+wait = 9
+hold = 1
+[[step]]
+checkpoint = "repeat"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 8294
+note = "Did you get all that? First choice"
+
+
+[[step]]
+lstick = [128,128]
+hold = 4
+[[step]]
+press = ["cross"]
+hold = 2
+[[step]]
+lstick = [128,128]
+hold = 4
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 8293 }
+timeout = 60
+
+[[step]]
+lstick = [128,128]
+wait = 30
+hold = 1
+[[step]]
+checkpoint = "second"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 8293
+note = "No repeats the instructions without the greeting"
+
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+block = "turn-page"
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, op = "eq", value = 16 }
+timeout = 800
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 800
+
+[[step]]
+lstick = [128,128]
+wait = 9
+hold = 1
+[[step]]
+checkpoint = "again"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 8294
+note = "The choice comes back"
+
+
+[[step]]
+lstick = [128,255]
+hold = 4
+[[step]]
+press = ["cross"]
+hold = 2
+[[step]]
+lstick = [128,128]
+hold = 4
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 8295 }
+timeout = 60
+
+[[step]]
+lstick = [128,128]
+wait = 32
+hold = 1
+[[step]]
+checkpoint = "advice"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 8295
+note = "Yes advances to his last words"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+offset = 0
+op = "eq"
+value = 90
+note = "Still hearing the owl after a repeat"
+
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 800
+
+[[step]]
+lstick = [128,128]
+hold = 4
+[[step]]
+press = ["cross"]
+hold = 2
+[[step]]
+lstick = [128,128]
+hold = 4
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, op = "eq", value = 2 }
+timeout = 60
+
+[[step]]
+lstick = [128,128]
+wait = 3
+hold = 1
+[[step]]
+checkpoint = "unfold"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OWL"
+offset = 0
+op = "eq"
+value = 2
+note = "Unfold wings"
+
+
+[[step]]
+lstick = [128,128]
+wait = 24
+hold = 1
+[[step]]
+checkpoint = "takeoff"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OWL"
+offset = 0
+op = "eq"
+value = 3
+note = "Take off"
+
+
+[[step]]
+lstick = [128,128]
+wait = 47
+hold = 1
+[[step]]
+checkpoint = "flight"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OWL"
+offset = 0
+op = "eq"
+value = 4
+note = "Flapping"
+
+
+[[step]]
+lstick = [128,128]
+wait = 168
+hold = 1
+[[step]]
+checkpoint = "pan-away"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OWL"
+offset = 0
+op = "eq"
+value = 5
+note = "Gliding"
+
+
+[[step]]
+lstick = [128,128]
+wait = 263
+hold = 1
+[[step]]
+checkpoint = "gone"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OWL"
+offset = 0
+op = "eq"
+value = 6
+note = "Retired beyond the distance limit"
+
+
+[[step]]
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 8000 }
+timeout = 190
+
+[[step]]
+lstick = [128,128]
+wait = 8
+hold = 1
+[[step]]
+checkpoint = "control"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "Link remains free on walking back through the trigger"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+offset = 0
+op = "eq"
+value = 2
+note = "The Field day song is back"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_DAY_PARTS"
+offset = 0
+op = "ge"
+value = 2
+note = "The day scheduler has continued"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "All sound requests were resolved"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+note = "No failed room load"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+op = "eq"
+value = 0
+note = "No music load error"
+
+
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-ending-script.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

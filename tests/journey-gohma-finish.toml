@@ -1,0 +1,73 @@
+# skipfront,skipprologue,dekutest,bosstest,bossseen,bosspilot,routecheck,guard-stab,moving-guard,gatelock,gateseed. No OOT_BOSS_SLING.
+# Pilot positions Link for Nut and sword attacks against a full-health boss on a repeat visit.
+name = "oot-gohma-finish"
+title = "Gohma finishing blow and return to the defeat sequence"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 182000
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 10500
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 17 }
+timeout = 10500
+
+[[step]]
+sync = "poll"
+wait = 45
+
+[[step]]
+sync = "poll"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, op = "eq", value = 1 }
+timeout = 154000
+checkpoint = "fatal"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FINISH_TIMER"
+size = 1
+op = "eq"
+value = 5
+
+[[step]]
+sync = "poll"
+wait = 3
+checkpoint = "pulse"
+golden = false
+
+[[step]]
+sync = "poll"
+wait = 20
+checkpoint = "resumed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FINISH_TIMER"
+size = 1
+op = "eq"
+value = 0
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, op = "ge", value = 1 }
+timeout = 12500
+checkpoint = "reward"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+op = "eq"
+value = 0

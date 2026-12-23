@@ -1,0 +1,21 @@
+# The full run, route A: journey-kokiri-opening's steps (cold boot to the end of Mido's passage, Sword and Shield equipped), then route A
+# (route-full-a.toml: the forest, the Meeting, the Deku Tree's lobby, rooms 1 and 2, back up to 3F and off it onto the floor web).
+# Keep the opening segments shared with journey-kokiri-opening. No test hooks or state grants.
+name = "oot-full-a"
+title = "Full run, route A: cold boot to the fall onto the Deku Tree's floor web"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+# gate-lock: include openings/kokiri-shop-return-to-mido.toml
+# gate-lock: include openings/mido-passage.toml
+# gate-lock: include openings/kokiri-stack.toml
+# gate-lock: include openings/kokiri-blocks.toml
+# gate-lock: include route-full-a.toml

@@ -1,0 +1,120 @@
+# The Know-It-All Brothers' House (kokiri_home, scene 0x26): one of the Kokiri houses cooked from its manifest row alone (scenes/scenes.toml: the background,
+# collision, depth proxy, spawn, light setting and fixed camera of the ROM's scene; game/src/main.rs load_admitted_interior). Its five Kokiri (En_Ko types 7, 8, 11) run on the Forest owner (tests/journey-house-know-it-all-talk.toml talks to one).
+# Link walks in from Kokiri through the door's exit floor (z_player.c Player_HandleExitsAndVoids, the entrance the exit list names),
+# the house loads (fast black fade, entrance_table.h TRANS_TYPE_FADE_BLACK_FAST), he walks in (Player_Init start mode 14: 15 ticks at
+# speed 2.0), then walks back out onto the house's exit floor to Kokiri spawn 5 (params 0x0e00).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build):
+# L1 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+
+name = "oot-house-know-it-all"
+title = "The Know-It-All Brothers' House: walk in, the room, walk out"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1)"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -1060 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 38 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -134)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -124, value_hi = -74 }
+timeout = 900
+
+[[step]]
+checkpoint = "house-know-it-all-room"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 38
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house's chunks (background, collision, depth proxy) loaded"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 138
+note = "the Overworld scene table holds the collision boxes of the house's 138 polys"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0e00
+note = "the house's spawn 0 params as the ROM has them (start mode 14)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 31
+note = "the house plays the header's sequence 31 (NA_BGM_LINK_HOUSE)"
+
+[[step]]
+label = "walk back onto the house's exit floor (the camera-relative stick that heads for the door behind the spawn)"
+lstick = [216, 81]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 600
+
+[[step]]
+label = "Kokiri after the house: Link walks out of the door from spawn 5"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "between", value = -1026, value_hi = -990 }
+timeout = 900
+
+[[step]]
+checkpoint = "kokiri-after-house-know-it-all"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ARRIVAL"
+offset = 8
+op = "eq"
+value = 0x0e00
+note = "Kokiri spawn 5's params: the door the house's exit list names"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri's music (NA_BGM_KOKIRI) after the house"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

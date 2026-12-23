@@ -1,0 +1,186 @@
+# EnIshi_SpawnFragmentsSmall. Stop earlier than journey-lift-rock-kokiri
+# so that the narrow alley does not conceal the impact.
+# OOT_PLAYER_START_R1L2="248 0 566 0" OOT_ROCK_TEST=1
+# Extra features: skipfront,skipprologue,dekutest,forestwalk,scenecheck,gateseed,gatelock
+
+name = "oot-stone-debris"
+title = "Kokiri Forest: Link lifts a small rock, carries it, throws it and it breaks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "R1+L2 held at the test hook: Link in front of the rock once Kokiri gameplay is live"
+press = ["r1", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 248 }
+timeout = 6000
+
+[[step]]
+label = "settle 60 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+
+[[step]]
+checkpoint = "by-the-rock"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+offset = 0
+op = "eq"
+value = 7
+note = "the rock offers itself: A reads Grab"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 0
+size = 1
+op = "eq"
+value = 0
+note = "nothing lifted yet"
+
+[[step]]
+label = "A: Link lifts the rock (carryB_free) and carries it"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", offset = 0, size = 1, op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+label = "stand with it a moment (the label of the frame drawn after the lift)"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+
+[[step]]
+checkpoint = "carrying"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 2
+size = 1
+op = "eq"
+value = 1
+note = "the rock is in his hands"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+offset = 0
+op = "eq"
+value = 8
+note = "A reads Throw"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "the pull-up's sound is in the forest's table"
+
+[[step]]
+label = "walk ahead with the rock over his head"
+lstick = [128, 0]
+sync = "poll"
+hold = 4
+
+[[step]]
+label = "stop"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+
+[[step]]
+checkpoint = "walked-carrying"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 0
+size = 1
+op = "eq"
+value = 2
+note = "still carrying"
+
+[[step]]
+label = "A: Link throws it (throw_free, released on frame 3)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_LIFT", offset = 3, size = 1, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+label = "it flies and breaks on the ground"
+wait_until = { kind = "ram", sym = "OOT_LIFT", offset = 6, size = 1, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+checkpoint = "rock-broken"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LIFT"
+offset = 3
+size = 1
+op = "eq"
+value = 0
+note = "nothing in the air"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+op = "eq"
+value = 0
+note = "the rock's drop bursts no grass and counts no cut"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+op = "eq"
+value = 0
+note = "the break's sound is in the forest's table"
+[[step]]
+sync = "poll"
+lstick = [128,128]
+hold = 4
+[[step]]
+checkpoint = "debris"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROCK_EFFECTS"
+offset = 0
+op = "eq"
+value = 1
+note = "the mixer accepted one throw cue"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROCK_EFFECTS"
+offset = 4
+op = "ge"
+value = 6
+note = "at least one complete burst drawn"
+[[step]]
+sync = "poll"
+lstick = [128,128]
+hold = 9
+[[step]]
+checkpoint = "scatter"
+golden = false
+[[step]]
+sync = "poll"
+lstick = [128,128]
+hold = 50
+[[step]]
+checkpoint = "cleared"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROCK_EFFECTS"
+offset = 4
+op = "eq"
+value = 246
+note = "six shards for 41 draws with no lingering submissions"

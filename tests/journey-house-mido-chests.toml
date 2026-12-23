@@ -1,0 +1,347 @@
+# Mido's House (kokiri_home4, scene 0x28): its four small chests (En_Box ENBOX_TYPE_SMALL, the actor list's 0x59A0 and 0x59A1 at x 58,
+# blue rupees, treasure flags 0 and 1; 0x5982 at (-60,0,-55), a green rupee, flag 2; 0x5903 at (-60,0,35), a recovery heart, flag 3; the
+# west pair faces +x, yaw 0xC000 behind them). The house kit reads chunk 266 with them (the chest skeleton and collision, object_gi_rupy's
+# green and blue get-item models, texts 0x6F, 0xCC, 0x55); the heart's model is the kit's placed heart. Box Init runs for each (EnBox_Init);
+# every one is drawn at 0.005 (Actor_SetScale) and the one nearest Link is solid (its COL at the reciprocal scale 200).
+# Link walks in, opens the green rupee chest, then the heart chest. Both open short (z_player.c Player_ActionHandler_2: Item_CheckObtainability
+# returns ITEM_RUPEE_GREEN / ITEM_RECOVERY_HEART, never ITEM_NONE): Link kicks the lid (gPlayerAnim_link_normal_box_kick, the universal clip
+# bank's clip 91), holds the reward up with get_itemB (the green rupee at 0.7 of the get-item scale: GetItem_DrawSmallRupee), the textbox
+# opens on 0x6F / 0x55, Item_Give adds one rupee (Rupees_ChangeBy(1)) / heals (Health_ChangeBy(0x10), capped at the full three hearts),
+# and the chest's treasure flag is set (Flags_SetTreasure; Play_SaveSceneFlags keeps it on leaving).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/world.env (the gate-world
+# build): L1L2 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+# The walks: the house's spawn is (-2,0,-162) facing +z; its fixed camera's yaw is 0x53E9 (kokiri_home4_scene.bgcam, 118 degrees; Link heads
+# the camera yaw minus the stick's clockwise angle from straight up, radius 127): +z (yaw 0) is the stick 118 degrees clockwise, (240,188);
+# -x (yaw -90) is 208 degrees, (68,240). Walking -x at a chest's z, Link meets its front (x about -50) inside EnBox_WaitOpen's box
+# (local z -50..0, |x| < 20) facing it, and A offers Open.
+# OOT_CHEST_STATE words: 0 room, 1 the current chest (the one nearest Link: 1 closed, 2 opening, 3 open), 2 its treasure flag, 3 item phase + 1.
+# OOT_CHEST_CLIP (gatelock): Link's clip in the opening (word 0) and in the get-item (word 1), | 0x100 when posed from the universal clip bank.
+# OOT_SHOP_STATE word 0: the wallet. OOT_PLAYER_HEALTH word 0: health in sixteenths of a heart.
+
+name = "oot-house-mido-chests"
+title = "Mido's House: the four small chests stand in the room; the green rupee and the heart chests open and give their rewards"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1L2 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1L2)"
+press = ["l1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "eq", value = -514 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 40 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -162)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -152, value_hi = -102 }
+timeout = 900
+
+[[step]]
+checkpoint = "house-mido-chests"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house kit with its chest bundle (chunk 266) and the Box owner loaded"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "room 0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 1
+note = "a chest was built (Box Init) and the one nearest Link is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+op = "eq"
+value = 0
+note = "its treasure flag is clear"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "an empty wallet (a new game)"
+
+[[step]]
+label = "the arrival walk ends (Player_Action_80845CA4's forced stick: OOT_WALK[0], its ticks left)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WALK", offset = 0, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+label = "walk +z (yaw 0) to the west chests' first row, z -55"
+lstick = [240, 188]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = -55 }
+timeout = 300
+
+[[step]]
+label = "stand: the stick released lets him stop on the row, so the -x walk starts with a turn in place (Player_Action_TurnInPlace) instead of an arc off the row"
+lstick = [128, 128]
+hold = 40
+
+[[step]]
+label = "walk -x (yaw -90) to the green rupee chest at (-60,0,-55) until A offers Open (hud::ActionLabel::Open)"
+lstick = [68, 240]
+hold_until = { kind = "ram", sym = "OOT_A_LABEL", op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+label = "release the stick and press A: the chest opens (the item phase starts)"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "green-chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 2
+note = "the green rupee chest is opening"
+
+[[step]]
+label = "the item textbox opens on the green rupee's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+checkpoint = "green-rupee-textbox"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 0x6f
+note = "text 0x6F (sGetItemTable GI_RUPEE_GREEN), from the house's chest bundle"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 0
+op = "eq"
+value = 347
+note = "the short opening: box_kick from the universal clip bank (0x100 | 91)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 4
+op = "eq"
+value = 23
+note = "then get_itemB from Link's own model"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "Item_Give(ITEM_RUPEE_GREEN) at the textbox: one rupee"
+
+[[step]]
+label = "A turns each page of the text as it finishes printing until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 10
+timeout = 3000
+
+[[step]]
+label = "the item flow is over and the chest stays open"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+checkpoint = "green-rupee-obtained"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 3
+note = "the green rupee chest is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+op = "eq"
+value = 1
+note = "its treasure flag (2) is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "one rupee, given once"
+
+[[step]]
+label = "walk +z (yaw 0) along the west chests to the second row, z 35"
+lstick = [240, 188]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 35 }
+timeout = 300
+
+[[step]]
+label = "stand: the stick released lets him stop on the row, so the -x walk starts with a turn in place (Player_Action_TurnInPlace) instead of an arc off the row"
+lstick = [128, 128]
+hold = 40
+
+[[step]]
+label = "walk -x (yaw -90) to the heart chest at (-60,0,35) until A offers Open"
+lstick = [68, 240]
+hold_until = { kind = "ram", sym = "OOT_A_LABEL", op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+checkpoint = "before-heart-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 1
+note = "the nearest chest is now the heart chest, closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+op = "eq"
+value = 0
+note = "its treasure flag (3) is clear"
+
+[[step]]
+label = "release the stick and press A: the heart chest opens"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+label = "the item textbox opens on the heart's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+checkpoint = "heart-textbox"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 0x55
+note = "text 0x55 (sGetItemTable GI_RECOVERY_HEART)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 0
+op = "eq"
+value = 347
+note = "the heart opens short too: box_kick"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 48
+note = "Item_Give(ITEM_RECOVERY_HEART): Health_ChangeBy(0x10), capped at the full three hearts"
+
+[[step]]
+label = "A turns each page of the text until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 10
+timeout = 3000
+
+[[step]]
+label = "the item flow is over and the heart chest stays open"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+checkpoint = "heart-obtained"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 3
+note = "the heart chest is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+op = "eq"
+value = 1
+note = "its treasure flag (3) is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the wallet is unchanged by the heart"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-small-chest.toml).
+[[block]]
+name = "turn-page"
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 1200
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

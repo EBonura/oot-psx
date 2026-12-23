@@ -1,0 +1,81 @@
+
+[[step]]
+checkpoint = "sign-e-targeted"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_KOKIRI_TARGET"
+op = "eq"
+value = 1
+note = "Navi has a target: the signpost (ATTENTION_RANGE_0, 70 units)"
+
+[[step]]
+label = "A reads the signpost"
+press = ["cross"]
+hold = 4
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 120
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "sign-e-reading"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 831
+note = "the box shows text 0x33F (EnAObj_Init: (params >> 8) | 0x300)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEXT_LAST_ID"
+op = "eq"
+value = 831
+note = "read from the Forest kit's text pack"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "page 1 of 1 printed: A turns it (the last closes the box)"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+[[step]]
+press = ["cross"]
+hold = 4
+wait = 10
+
+[[step]]
+checkpoint = "sign-e-closed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "every page read and the box closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

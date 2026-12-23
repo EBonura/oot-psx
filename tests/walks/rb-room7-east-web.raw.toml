@@ -1,0 +1,35 @@
+[[step]]
+checkpoint = "room7-east-web"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+op = "eq"
+value = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 24
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "ge"
+value = -1400
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

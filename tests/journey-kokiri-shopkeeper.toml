@@ -1,0 +1,219 @@
+# Cold New Game, native Kokiri keeper greeting and owned Talk/Quit menu.
+# Ordinary approach, held-stick isolation, reopening, cancel and native return.
+# Default-feature disc, normal pad input, no debug spawn.
+
+name = "oot-kokiri-shop-entry"
+title = "Native Kokiri keeper greeting and Talk Quit menu"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-shop.toml
+# gate-lock: include openings/kokiri-enter-shop.toml
+# gate-lock: include openings/kokiri-keeper-menu.toml
+[[step]]
+label = "down selects Quit once"
+lstick = [128,230]
+hold = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 1
+[[step]]
+label = "opposite stick without neutral remains latched"
+lstick = [128,26]
+hold = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 1
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+lstick = [128,26]
+hold = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "fresh A chooses the original Talk response"
+press = ["cross"]
+lstick = [128,26]
+hold = 7
+[[step]]
+lstick = [128,230]
+hold = 7
+[[step]]
+lstick = [128,230]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "eq", value = 32 }
+timeout = 200
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "native-keeper-talk-response"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4282
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 3
+[[step]]
+label = "held downward excursion persists across menu continuation"
+press = ["cross"]
+lstick = [128,230]
+hold = 7
+[[step]]
+lstick = [128,230]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 200
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+lstick = [128,230]
+hold = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 1
+[[step]]
+label = "Quit closes without held A reopening"
+press = ["cross"]
+lstick = [128,128]
+hold = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 0
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "fresh A reopens native greeting"
+press = ["cross"]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "eq", value = 10 }
+timeout = 100
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 200
+[[step]]
+label = "native B cancels the ready menu"
+press = ["square"]
+hold = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 0
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "walk to original shop exit floor"
+lstick = [166,230]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 300
+[[step]]
+wait = 27
+[[step]]
+label = "Wait for the shop return walk to finish before checking the landing"
+wait_until = { kind = "expr", expr = "i32(OOT_PLAYER_POS + 8) >= -256 && i32(OOT_PLAYER_HEALTH + 8) == 0" }
+timeout = 300
+[[step]]
+checkpoint = "native-shop-return-spawn-in-kokiri"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "eq"
+value = 854
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+# Kokiri spawn 4 at -272. Mode 14 walks 15 updates at 3 units, then coasts 3.75.
+op = "eq"
+value = -224
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+op = "eq"
+value = 0
+# gate-lock: include openings/kokiri-blocks.toml

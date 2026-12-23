@@ -1,0 +1,170 @@
+# Pause and resume in Deku Tree room 1 (a room entered by change_tree_room, with no web, Baba or Skulltula actors): the HUD and the frozen world must come
+# back. The pause restore used to ensure only the owners with live actors (Dungeon, Skulltula, Skullwall), so the Door and Puzzles images landed in other
+# gaps than the capacity plan and the restore failed for good (cached backdrop, no HUD). Pause and resume in the lobby (no kit, no chest): is the HUD back and the camera where it was? Build: skipfront,skipprologue,nomusic,doortest,gatelock,gateseed.
+name = "oot-deku-pause-room1"
+title = "Deku Tree: pause and resume"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "psx-rt has started: on the scene core the program's .bss holds the stored .boot and core bytes until _start clears it"
+wait_until = { kind = "ram", sym = "__psx_rt_started", op = "eq", value = 0x5F6E7572 }
+timeout = 6000
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "R1 twice: the second crossing is the back side of door 0, room 1 is requested"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 60
+
+# gate-lock: ticks
+
+[[step]]
+label = "the first crossing stands Link in Navi's spot by door 0 (Elf_Msg 0x103, forced: z_elf_msg.c, forceTalkToNavi): he talks to her at once"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 259 }
+timeout = 60
+
+[[step]]
+label = "A turns each page of her text as it finishes printing until the box closes (no pause while a text box is open, as on the cartridge)"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+# gate-lock: ticks
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 90
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "before-pause"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "pause"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "paused"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 90
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "after-resume"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 400
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "late"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-door.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

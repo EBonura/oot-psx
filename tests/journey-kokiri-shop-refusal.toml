@@ -1,0 +1,205 @@
+# Empty wallet. Decline, cancel, try to buy, quit and speak to the keeper again.
+
+name = "oot-kokiri-shop-refusal"
+title = "Kokiri Shop, refusal and insufficient funds"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-shop.toml
+# gate-lock: include openings/kokiri-enter-shop.toml
+# gate-lock: include openings/kokiri-keeper-menu.toml
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+label = "native right shelf browsing"
+lstick = [230,128]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 200
+[[step]]
+checkpoint = "native-deku-shield-description"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 159
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 10
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+checkpoint = "native-deku-shield-buy-choice"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 137
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 20
+op = "eq"
+value = 1
+[[step]]
+label = "native No choice declines the shield"
+lstick = [128,230]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+label = "No returns the original description"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 159
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+press = ["square"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+label = "cancel returns original description"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 159
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+checkpoint = "native-deku-shield-insufficient-rupees"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 133
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+lstick = [20,128]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 200
+[[step]]
+checkpoint = "native-shop-return-to-keeper-after-rejection"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 131
+[[step]]
+lstick = [128,230]
+hold = 7
+[[step]]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 67
+[[step]]
+label = "quit after rejected purchase"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+label = "fresh A reopens the native keeper after rejected purchase"
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 200
+[[step]]
+checkpoint = "native-shop-reopen-after-insufficient-funds"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 158
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+op = "eq"
+value = 0
+# gate-lock: include openings/kokiri-blocks.toml

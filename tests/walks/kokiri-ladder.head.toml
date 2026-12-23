@@ -1,0 +1,16 @@
+# GENERATED head of kokiri-ladder-walk (tests/walks/make.sh joins it with the rehearsed legs and kokiri-ladder.tail.toml).
+# Kokiri Forest's ladder with the pad alone. Build `skipfront,skipprologue,dekutest,walktest,forestwalk,walkgear,nomusic,gatelock,gateseed` with
+# OOT_PLAYER_START="-29 -80 940 0" (the river channel floor south of the ladder, facing it): the test hook stands Link there once Kokiri gameplay is live.
+
+name = "oot-kokiri-ladder"
+title = "Kokiri Forest: climb the ladder up and down"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the foot of the ladder once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = 930, value_hi = 950 }
+timeout = 6000
+

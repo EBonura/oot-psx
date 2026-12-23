@@ -1,0 +1,374 @@
+# Inside the Deku Tree: the Skulltulas (En_St 0037, three big ones in room 0). A build with the `skulltest` feature (test-only, on top of
+# `dekutest`, with `skipfront,skipprologue` so the route starts in Kokiri). The original three hang 1070 units above the floor, over the
+# ramps Link cannot walk yet; the test build hangs them 700 units lower so Link reaches them from the floor (the placement, the home
+# height, the ceiling point and every number below are otherwise the original actor's). Link carries the Kokiri Sword and the Deku
+# Shield and is set down 80 units west of the second Skulltula (256, -62), facing it; SELECT sets him back there, TRIANGLE inside its
+# body cylinders. Nothing else places him.
+#
+# What the route shows, all by the original actor's own state (the Skulltula owner's code): the Skulltula hangs from the ceiling and bobs;
+# Link below it within 160 units and 400 high makes it drop (MoveToGround), land (LandOnGround) and wait on the ground (WaitOnGround),
+# turning to face him for 30 ticks and away for 30; its three OC cylinders push Link out and cost him a half heart; a blade that meets the
+# shield side (it faces him) clangs and starts the sway (no damage), and the swung Skulltula swings under the ceiling point for 60 ticks; a blade from
+# behind takes a point of its health (2 to 1: it spins, flashes red and retreats), a second one kills it: it bounces, rolls onto its back,
+# burns for 8 ticks and drops what table 14 gives. OOT_SKULLTULA_STATE: 0 alive, 1..3 action of each placement (0 start, 1 wait on the
+# ceiling, 2 move to the ground, 3 land, 4 wait on the ground, 5 return to the ceiling, 6 bounce, 7 finish bouncing, 8 die, -1 gone),
+# 4..6 health, 7 blade hits on the back, 8 blade hits on the shield side, 9 touches of Link, 10 drops, 11 sounds played, 12 last sound id,
+# 13..15 height, 19..21 bit 0 shield side towards Link / bit 1 AC registered / bit 2 OC registered. OOT_PLAYER_HEALTH: health in
+# sixteenths of a heart.
+
+name = "oot-deku-skulltula"
+title = "Inside the Deku Tree: the Skulltula"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first ticks inside: three Skulltulas on the ceiling, Link at the entrance, far from all of them"
+# The scene id word is set before the area's music bank streams in, so the owners' first ticks come a few
+# ticks later than the word: wait for the state itself.
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 8, signed = true, op = "eq", value = 1 }
+timeout = 60
+[[step]]
+checkpoint = "skulltulas-hang"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 3
+note = "the three placements of room 0 exist (Init ran in the Skulltula owner)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+note = "the second waits on the ceiling"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 2
+note = "health 2"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 56
+signed = true
+op = "ge"
+value = 360
+note = "hanging high"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 28
+note = "Inside the Deku Tree (NA_BGM_INSIDE_DEKU_TREE) plays the original's sequence 28"
+
+[[step]]
+label = "the hook sets Link under it: it drops"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 8, signed = true, op = "eq", value = 2 }
+timeout = 200
+[[step]]
+wait = 2
+[[step]]
+checkpoint = "skulltula-drops"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 20
+min_changes = 1
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENEMY_SFX"
+offset = 4
+signed = true
+op = "eq"
+value = 14440
+note = "NA_SE_EN_STALTU_DOWN, the sound of the drop"
+
+[[step]]
+label = "it lands, then waits on the ground"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 8, signed = true, op = "eq", value = 4 }
+timeout = 200
+[[step]]
+checkpoint = "skulltula-waits"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 56
+signed = true
+op = "le"
+value = 70
+note = "down on the floor"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "eq"
+value = 48
+note = "Link untouched"
+
+# ---- Link walks into its body cylinders: the OC pass pushes him out and the touch costs a half heart ----
+[[step]]
+label = "TRIANGLE puts Link inside its body"
+press = ["triangle"]
+hold = 2
+wait = 4
+[[step]]
+checkpoint = "skulltula-touches-link"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 36
+signed = true
+op = "eq"
+value = 1
+note = "one touch"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "eq"
+value = 40
+note = "a half heart"
+
+# ---- the shield side: the blade clangs, the Skulltula sways away and goes back up ----
+[[step]]
+label = "SELECT sets Link back on the spot"
+press = ["select"]
+hold = 2
+wait = 3
+[[step]]
+label = "it faces him (shield side), the AC cylinder is registered"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 80, signed = true, op = "eq", value = 7 }
+timeout = 300
+[[step]]
+label = "a slash"
+press = ["square"]
+hold = 2
+wait = 10
+[[step]]
+checkpoint = "blade-on-the-shield-side"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 32
+signed = true
+op = "ge"
+value = 1
+note = "the blade registered on the shield side"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0
+note = "none on the back"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 2
+note = "no damage"
+
+[[step]]
+label = "the sway lasts 60 ticks (a pendulum under the ceiling point), then it waits again"
+wait = 70
+[[step]]
+checkpoint = "sway-over"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 4
+note = "still on the ground, near Link"
+
+# ---- the back: damage, then death ----
+[[step]]
+label = "it faces him for 30 ticks"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 80, signed = true, op = "eq", value = 7 }
+timeout = 300
+[[step]]
+label = "then turns its back"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 80, signed = true, op = "eq", value = 6 }
+timeout = 300
+[[step]]
+label = "a slash"
+press = ["square"]
+hold = 2
+wait = 6
+[[step]]
+checkpoint = "blade-on-the-back"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 28
+signed = true
+op = "ge"
+value = 1
+note = "the blade registered on the back"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 1
+note = "health 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 5
+note = "a spinning Skulltula is not near Link: it goes back up (the damage sound, then the one of the climb)"
+
+[[step]]
+label = "it retreats and comes back down"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 8, signed = true, op = "eq", value = 4 }
+timeout = 600
+[[step]]
+label = "facing him"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 80, signed = true, op = "eq", value = 7 }
+timeout = 300
+[[step]]
+label = "its back"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 80, signed = true, op = "eq", value = 6 }
+timeout = 300
+[[step]]
+label = "the second slash"
+press = ["square"]
+hold = 2
+wait = 6
+[[step]]
+checkpoint = "skulltula-dying"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 8
+signed = true
+op = "ge"
+value = 6
+note = "bounce, finish bouncing or die"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 0
+note = "health 0"
+
+# The death effects (game/src/death_fx.rs, scenecheck: OOT_DEATH_FX bytes 0..3 = flames, puffs, leaves spawned (u8), live effects):
+# each ground hit of the bounce raises eleven puffs (EnSt_SpawnDust), the dying body a flame a tick for seven ticks (EnSt_Die).
+[[step]]
+label = "the first puffs of the bounce"
+wait_until = { kind = "ram", sym = "OOT_DEATH_FX", offset = 1, size = 1, op = "ge", value = 11 }
+timeout = 300
+[[step]]
+wait = 3
+[[step]]
+checkpoint = "bounce-dust"
+golden = false
+[[step]]
+label = "the first death flame"
+wait_until = { kind = "ram", sym = "OOT_DEATH_FX", offset = 0, size = 1, op = "ge", value = 1 }
+timeout = 300
+[[step]]
+checkpoint = "death-flame"
+golden = false
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "death-flames-late"
+golden = false
+
+[[step]]
+label = "it burns out and is gone from the pool"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 8, signed = true, op = "eq", value = -1 }
+timeout = 400
+[[step]]
+checkpoint = "skulltula-dead"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 2
+note = "two left"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 40
+signed = true
+op = "eq"
+value = 1
+note = "one drop requested (table 14)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 0
+size = 1
+op = "eq"
+value = 7
+note = "seven flames (EnSt_Die: finishDeathTimer 8, a flame while DECR leaves it above 0)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 1
+size = 1
+op = "ge"
+value = 22
+note = "eleven puffs at each of at least two ground hits (EnSt_IsDoneBouncing)"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

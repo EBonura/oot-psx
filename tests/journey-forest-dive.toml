@@ -1,0 +1,92 @@
+# Seed above Kokiri Forest's west pool, upstream from the planks.
+# OOT_PLAYER_START="368 0 -320 -16384", skipfront,skipprologue,dekutest,forestwalk,scenecheck,gatelock,gateseed.
+name = "oot-forest-stream"
+title = "Kokiri Forest, dive and return to the surface"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 4000
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", op = "eq", value = 368 }
+timeout = 4000
+
+[[step]]
+sync = "poll"
+wait = 58
+checkpoint = "afloat"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 24
+note = "treading water in the stream"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold = 8
+checkpoint = "dive"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+size = 1
+op = "eq"
+value = 128
+note = "the dive animation starts"
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold = 9
+checkpoint = "pool"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+offset = 4
+op = "le"
+value = -49
+note = "Link reaches the shallow stream bed"
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+sync = "poll"
+wait = 11
+checkpoint = "surfacing"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WATER_FX"
+
+op = "ge"
+value = 65536
+note = "underwater bubbles have spawned"
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+sync = "poll"
+wait = 32
+checkpoint = "returned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_ANIM"
+size = 1
+op = "eq"
+value = 33
+note = "Link is treading water again"
+[[step.assert]]
+kind = "not_flat"

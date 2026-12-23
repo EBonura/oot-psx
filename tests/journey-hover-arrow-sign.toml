@@ -1,0 +1,76 @@
+# The attention arrow (Attention_Draw, gLockOnArrowDL from the ROM) over the directional signpost 0x33D at (-1008,120,479), En_A_Obj:
+# lockOnArrowOffset 500 at scale 0.01 puts it 5 units higher than over a Kokiri (focus + 5 + 17). Link walks up as the retail pilot
+# oot-fix/n64t/signb.pilot does (tests/walks/talk.env L2); retail: the green (prop) arrow over the sign (n64t/signb VI 40140, 40146).
+# OOT_ATTENTION_ARROW: word 0 = hover profile << 16 | category << 8 | triangles drawn, word 1 = the lock-on actor's profile.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env.
+
+name = "oot-hover-arrow-sign"
+title = "Kokiri Forest: the attention arrow over a directional signpost"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the walk-up line once Kokiri gameplay is live"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -882 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle, as the pilot's 30 VI frames (10 game frames: the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+label = "walk straight up to the talk spot (the follow camera trails Link)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -945 }
+timeout = 400
+
+[[step]]
+label = "the last units at a walk, so Link stops where the pilot's goto does (-981, 454) to a unit or two"
+lstick = [128, 90]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -979 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+label = "stand, as the pilot's 60 VI frames (20 game frames)"
+lstick = [128, 128]
+sync = "poll"
+hold = 20
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "arrow-sign"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 2
+size = 2
+op = "eq"
+value = 57
+note = "the arrow hovers over En_A_Obj (0x0039)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 1
+size = 1
+op = "eq"
+value = 6
+note = "category PROP: the green arrow"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 0
+size = 1
+op = "between"
+value = 8
+value_hi = 34
+note = "front faces drawn"

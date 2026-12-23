@@ -1,0 +1,169 @@
+# Room 2's Elf_Msg2 (z_elf_msg2.c) inside the Deku Tree, build gate-door-camera (`skipfront,skipprologue,dekutest,doortest,scenecheck,gatelock,gateseed,devram`; scenecheck publishes OOT_ATTENTION_ARROW).
+# The spot over the hanging ladder (-1065, 590, 1074; rot (5, 36, 1), params 0x3F04) is a targetable actor (ElfMsg2_Init:
+# ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_TALK_WITH_C_UP, attentionRangeType rot.x - 1 = 4, ACTORCAT_BG): the attention arrow hovers
+# over it, Z locks on, Navi's C-up text is its textId 0x104 (ElfMsg2_GetMessageId) and C-up opens it. rot.z 1 keeps it after the text
+# (ElfMsg2_WaitForTextClose); the ladder's switch 0x23 (rot.y - 1, set by the seed's hit, z_bg_ydan_maruta.c func_808BF078) kills it
+# (ElfMsg2_KillCheck; host test actors::elf_msg2_tests). LEFT (door tour hook) sets Link before door 5 on the room 2 side, a second LEFT
+# in room 2 160 units out from the ladder's foot facing it with no seed (the chest room's RIGHT stages one, which would kill the spot); nearer,
+# the spot 310 up is above the screen's 160-pixel leeway and is never a hover (Attention_ActorOnScreen). Z is L1 in this port.
+# OOT_ATTENTION_ARROW: word 0 = hover profile << 16 | category << 8 | triangles, word 1 = the lock-on actor's profile.
+# OOT_NAVI_HINT is [naviTimer, naviTextId | forced << 16]; OOT_MESSAGE_STATE [open, text id, ...].
+
+name = "oot-deku-elf-msg2"
+title = "Inside the Deku Tree, room 2: Link targets Navi's spot over the ladder and C-up reads its text"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+[[step]]
+label = "LEFT, held until the hook has read it (OOT_TEST_HOOK word 1 = 5)"
+press = ["left"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+label = "LEFT released: Link is set before door 5 on the room 2 side and room 2 is requested"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "room 2 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+[[step]]
+label = "LEFT again, held until read"
+press = ["left"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+label = "LEFT released in room 2: Link stands 160 units out from the hanging ladder's foot facing it, the camera behind him (the spot projects at y ~ -137, inside Attention_ActorOnScreen's y > -160; from the foot it was ~ -369)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "the attention arrow hovers over the spot (Elf_Msg2, ACTORCAT_BG)"
+wait_until = { kind = "ram", sym = "OOT_ATTENTION_ARROW", offset = 0, op = "between", value = 24313856, value_hi = 24379391 }
+timeout = 120
+
+[[step]]
+checkpoint = "spot-hovered"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 0
+op = "between"
+value = 24313856
+value_hi = 24379391
+note = "hover profile 0x173 (Elf_Msg2) in the high half"
+
+[[step]]
+label = "Z (L1) locks on the spot"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_ATTENTION_ARROW", offset = 4, op = "eq", value = 371 }
+timeout = 60
+
+[[step]]
+label = "Navi's C-up cue is the spot's text 0x104"
+wait_until = { kind = "ram", sym = "OOT_NAVI_HINT", offset = 4, signed = true, op = "eq", value = 260 }
+timeout = 30
+
+[[step]]
+checkpoint = "spot-locked"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_NAVI_HINT"
+offset = 4
+signed = true
+op = "eq"
+value = 260
+note = "naviTextId 0x104, not forced (ElfMsg2_GetMessageId: 0x100 + params' low byte)"
+
+[[step]]
+label = "C-up (R2) opens Navi's text"
+press = ["r2"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "the first page finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "spot-text"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 260
+note = "text 0x104 from the tree's text bank"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

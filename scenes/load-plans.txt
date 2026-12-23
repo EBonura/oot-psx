@@ -1,0 +1,48 @@
+# Read plans of the scene changes (game/src/loader.rs `plan_begin`).
+#
+#   plan <destination scene id>[/<source scene id>] <first copy id> : <chunk ids in the order the change reads them>
+#
+# A plan with a source is taken for a change from that scene; the plain one for any other. Copy ids lie above every chunk id.
+#
+# The pack holds every listed chunk a second time at <first copy id>, <first copy id> + 1, ... (Makefile pack-assets), so a change
+# into the scene reads its chunks back to back, one seek for the whole load instead of one a chunk. The lists come from headless runs
+# of a disc through the changes: `tools/load-plans DISC.bin scenes/load-plans.txt --write CD.csv ROUTE.csv ...` (the emulator's CD
+# command log and route log of each run) sets every plan to the chunks its change reads, in read order, and lays the copy ids out
+# again. A chunk the code reads that is not listed, or listed out of order, is read from its own place: the load is slower, never
+# wrong. Run it again when a scene change starts reading other chunks.
+
+# Kokiri Shop (0x2D), from Kokiri Forest: in the code's read order (not yet from a run's CD log): the scene chunk, Mode, the shop kit (the blue
+# rupee, the girl alone, the gear, the shop's text pack), the Forest and Shop owners, the Player's owners, the Villager owner, the Camera's
+# read (with the Sword, Arrow and World owners), the clips, the shop's actor list, the room and the shop's own chunks, the music.
+plan 0x2D 400 : 27 126 60 287 38 42 243 23 24 129 143 136 135 139 140 141 142 149 56 14 20 21 22 35 36 37 242 39 193 197
+# The gameplay init (0xFE, no scene: boot_assets::gameplay_init, the boot bank's one-shot uploads before the first gameplay load):
+# the HUD buttons, item icons, minimap, Navi, hit marks and the sound effects bank, then Link, the three rooms and collision.
+plan 0xFE/0xFE 430 : 224 227 241 226 267 41 7 3 4 5 6
+# Forest from homes or the shop. After the creation story some kits also read 244
+# and use a different music or movie tail. Same-scene reloads may begin at 126.
+plan 0x55 441 : 25 126 3 4 5 6 57 58 59 60 61 63 132 34 44 40 244 29 43 46 47 138 137 380 23 129 143 136 134 135 139 140 141 142 149 56 120 262 192 115 295 195 291 130 133
+# Deku Tree and Gohma, including the room kit, timed puzzle actors and room audio.
+plan 0x00 486 : 45 126 48 49 188 63 62 44 38 42 296 40 228 50 51 52 53 54 230 231 234 238 239 259 235 236 189 190 250 251 43 232 144 147 23 129 143 136 139 140 141 149 56 120 298 125 127 128 145 233 131 146 253 264 194 331 198
+plan 0x11 543 : 229 232 144 147 126 211 212 214 213 63 209 219 38 42 296 40 221 222 54 216 124 208 210 218 220 232 144 147 23 129 143 136 139 140 141 149 56 120 297 215 207 145 151 245 246
+# Forest staging on a new game or reload (0xFE is the boot source). The prologue reads 25, 232, 144 before the first
+# gameplay pass reads 25 again and restarts this plan. 148 is the once-per-session pause art.
+plan 0x55/0xFE 588 : 25 232 144 23 17 147 126 148 57 58 59 60 61 63 132 34 44 40 29 43 46 47 138 137 380 23 129 143 136 134 135 139 140 141 142 149 56 120 262
+# Actual readlog requests into the four houses from the forest. Link already has the Emerald
+# and Ocarina. The two homeowners always load in place of chunk 13.
+# Chunk 196 changes the music settings without reloading the area bank.
+plan 0x26 627 : 309 126 28 63 13 38 42 296 381 23 129 143 136 134 135 139 140 141 149 56 240 308 310 306 305 282 196
+plan 0x27 654 : 315 126 28 63 13 38 42 296 381 23 129 143 136 134 135 139 140 141 149 56 240 314 316 312 311 283 196
+plan 0x28 681 : 321 126 28 63 32 266 38 42 296 381 23 129 143 136 134 135 139 140 141 149 56 240 320 131 322 318 317 284 196
+plan 0x29 710 : 327 126 28 63 31 38 42 296 381 23 129 143 136 134 135 139 140 141 149 56 240 326 328 324 323 285 196
+# Link's House. Prologue and reload share the kit. A cold load may also need the area's music.
+plan 0x34 737 : 26 126 148 28 63 13 38 42 296 381 23 129 143 136 134 135 139 140 141 142 149 56 240 30 17 18 19 191 192 196
+# The blue warp goes through the ending kit and loads a different Forest audio bank.
+plan 0x55/0x11 767 : 25 232 144 147 126 3 4 5 6 57 58 59 60 61 63 241 132 34 44 40 244 29 43 46 47 138 137 380 23 129 143 136 134 135 139 140 141 149 56 248 192 115 195 130 133 205
+# Creation story scenes. The same scene can reload with its entrance already
+# cached, skipping the first chunk. 272 to 276 play on specific script beats.
+plan 0x47 813 : 369 126 365 367 366 57 58 59 60 61 63 44 38 42 296 40 269 29 43 23 368 129 143 136 134 135 139 140 141 142 116 149 56 272 273 274 275
+plan 0x5A 850 : 374 126 370 372 371 57 58 59 60 61 63 44 38 42 296 40 270 29 43 23 373 129 143 136 134 135 139 140 141 142 116 149 56 276
+plan 0x60 884 : 379 126 375 377 376 57 58 59 60 61 63 44 38 42 296 40 271 29 43 23 378 129 143 136 134 135 139 140 141 142 116 149 56 273
+# Farewell on the bridge and the playable Hyrule Field entrance.
+plan 0x5B 918 : 362 126 345 350 351 57 58 59 60 61 63 260 44 38 42 296 40 29 43 232 144 147 23 352 129 143 136 135 139 140 141 149 56 294 195
+plan 0x51 953 : 304 232 144 147 126 300 302 301 57 58 59 60 61 63 299 44 38 42 296 40 29 23 303 129 143 136 134 135 139 140 141 142 149 56 120 262 329 330

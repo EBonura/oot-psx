@@ -1,0 +1,20 @@
+scene ydan
+pushblock -365 -905 -290 30
+solid actors/deku_web_floor.col -635 -820 0 0 10
+start -410 -820 -290 16384 cam 14198
+room 3
+seek -180 -290 r 18 timeout 90 until OOT_PLAYER_HEALTH+8 eq 11 label Cross the block and catch the shelf
+hold 128 0 until ram OOT_PLAYER_HEALTH+8 eq 12 timeout 40 host 2 label Pull up onto the platform
+wait until ram OOT_PLAYER_HEALTH+8 eq 0 timeout 90 label Stand by the switch
+seek -110 -288 r 15 timeout 140 label Climb onto the platform
+press circle hold 1 wait 6 label C-down draws the saved stick
+seek -40 -280 r 12 timeout 160 label Approach the golden torch
+seek -2 -277 r 6 mode walk timeout 120 label Touch the stick to the flame
+hold 128 128 until ram OOT_ITEMS_STATE+4 ge 150 timeout 60 label Confirm ignition
+seek -370 -290 r 9 timeout 150 label Step onto the shortcut
+seek -623 -152 r 15 timeout 120 label Approach the web from the north
+seek -635 -5 r 18 timeout 100 label Reach the center of the web
+hold 128 128 until ram OOT_WEB_STATE+8 eq 3 timeout 70 buttons r1 label Kneel to set the floor web alight
+wait until ram OOT_TREE_ROOM eq 9 timeout 300 label Fall through the B2 doorway
+wait until ram OOT_PLAYER_HEALTH+8 eq 24 timeout 200 label B2 splash down in the pool
+raw rb-b2-entry.raw.toml

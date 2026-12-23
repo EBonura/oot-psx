@@ -1,0 +1,150 @@
+# A hostile lock-on's recoveries (z_player.c D_80854190, each row's third clip): while Link is Z-targeting a hostile actor a swing's
+# recovery is the guarded one. The forward combo's finisher (the third B, PLAYER_MWA_FORWARD_COMBO_1H) ends in
+# link_anchor_normal_kiru_finsh_endR (clip 73 of the universal bank) and a spin with the lock-on in the spins' hostile end (77, game/src/sword.rs SPIN_R). The lock-on takes the Baba only while it pulls back.
+# Build `skipfront,skipprologue,dekutest,babatest,itemtest,gatelock,gateseed` (add `devram` until the moves fit 2 MB).
+# OOT_SWORD_MOVE byte 0: the clip; byte 2: the combo count; word 1: charge (Q12). OOT_DEKU_BABA_STATE word 3: the third Baba's action.
+name = "oot-sword-hostile-baba"
+title = "Inside the Deku Tree: locked on a Deku Baba, a finisher and a spin recover hostile"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first frames inside, Link on his own feet"
+wait = 60
+[[step]]
+checkpoint = "tree-start"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the Baba lunges and pulls back (visible, attention on)"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 6 }
+timeout = 3000
+[[step]]
+label = "Z (L1): the lock-on takes the nearest Baba (OOT_PLAYER_HEALTH word 3: the target slot + 1)"
+press = ["l1"]
+hold = 15
+[[step]]
+checkpoint = "after-l1"
+golden = false
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 12, signed = true, op = "ne", value = 0 }
+timeout = 20
+[[step]]
+checkpoint = "locked"
+golden = false
+
+[[step]]
+label = "back away from the head, still locked on (stick down)"
+lstick = [128, 255]
+hold = 8
+[[step]]
+lstick = [128, 128]
+hold = 10
+[[step]]
+checkpoint = "backed"
+golden = false
+[[step]]
+label = "B: the first strike (targeting, stick neutral: the forward slash)"
+press = ["square"]
+hold = 2
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 2, size = 1, op = "eq", value = 1 }
+timeout = 80
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 4 }
+timeout = 80
+[[step]]
+label = "B in the recovery: the second"
+press = ["square"]
+hold = 2
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 2, size = 1, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 4 }
+timeout = 80
+[[step]]
+label = "B again: the finisher (its own clip passes too quickly to wait for the combo count)"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the finisher's recovery with the lock-on: the hostile end clip (73)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 73 }
+timeout = 60
+[[step]]
+checkpoint = "finisher-hostile"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 0
+size = 1
+op = "eq"
+value = 73
+note = "the finisher ends in the hostile recovery (link_anchor_normal_kiru_finsh_endR)"
+
+[[step]]
+label = "swing and hold B, still locked on"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 6 }
+timeout = 80
+[[step]]
+label = "a short charge (past 0.1)"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 4, size = 2, op = "ge", value = 1300 }
+timeout = 60
+[[step]]
+label = "let go: the spin, and with the lock-on its hostile recovery (77)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 77 }
+timeout = 60
+[[step]]
+checkpoint = "spin-hostile"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 0
+size = 1
+op = "eq"
+value = 77
+note = "the spin ends in the hostile recovery"
+[[step]]
+wait = 60
+[[step]]
+checkpoint = "end"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "every sound the moves asked for is cooked"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

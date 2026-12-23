@@ -1,0 +1,110 @@
+[[step]]
+checkpoint = "return-to-native-tunnel-approach-above-stick-threshold"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -793
+value_hi = -777
+
+[[step]]
+label = "fresh A enters the original crawlspace from the training-area mouth"
+press = ["cross"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 2 }
+timeout = 700
+[[step]]
+lstick = [128,0]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", op = "eq", value = 0 }
+timeout = 1200
+[[step]]
+checkpoint = "sword-chest-room-unloaded-normally"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4353
+[[step]]
+lstick = [128,255]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 3 }
+timeout = 1200
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 0 }
+timeout = 700
+[[step]]
+checkpoint = "original-open-chest-restored-on-room-reentry"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+op = "eq"
+value = 1
+
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "revisited-open-chest-cannot-award-again"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4353

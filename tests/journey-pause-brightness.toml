@@ -1,0 +1,404 @@
+# The pause menu's BRIGHTNESS row at every step, the gameplay view at the ends, and the step kept across the resume. The gate has no memory card, so closing the row also proves the no-card write is ignored. Build: skipfront,skipprologue,nomusic,doortest,gatelock,gateseed.
+name = "oot-pause-brightness"
+title = "Pause menu brightness row, every step"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "psx-rt has started: on the scene core the program's .bss holds the stored .boot and core bytes until _start clears it"
+wait_until = { kind = "ram", sym = "__psx_rt_started", op = "eq", value = 0x5F6E7572 }
+timeout = 6000
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "before-pause"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "pause"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "pause-default"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BRIGHTNESS"
+op = "eq"
+value = 0
+
+[[step]]
+label = "SELECT opens the row"
+press = ["select"]
+hold = 3
+[[step]]
+wait = 8
+
+[[step]]
+label = "stick left: darker-1"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 255 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-darker-1"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick left: darker-2"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 254 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-darker-2"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick left: darker-3"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 253 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-darker-3"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick left: darker-4"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 252 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-darker-4"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick left: darker-5"
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 251 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-darker-5"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: darker-4"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 252 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-up-darker-4"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: darker-3"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 253 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-up-darker-3"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: darker-2"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 254 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-up-darker-2"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: darker-1"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 255 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-up-darker-1"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: default"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 0 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-up-default"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: brighter-1"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 1 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-brighter-1"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: brighter-2"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 2 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-brighter-2"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: brighter-3"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 3 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-brighter-3"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: brighter-4"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 4 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-brighter-4"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right: brighter-5"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 5 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-brighter-5"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the stick at the end stops: it does not wrap"
+press = ["right"]
+hold = 3
+[[step]]
+wait = 12
+[[step]]
+checkpoint = "pause-brighter-5-stop"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BRIGHTNESS"
+op = "eq"
+value = 5
+
+[[step]]
+label = "SELECT closes the row (the write goes nowhere without a card, and nothing waits on it)"
+press = ["select"]
+hold = 3
+[[step]]
+wait = 40
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+[[step]]
+wait = 90
+
+[[step]]
+checkpoint = "game-brighter-5"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BRIGHTNESS"
+op = "eq"
+value = 5
+
+[[step]]
+label = "pause again, open the row, go to DARKER 5, close the pause with START while the row is open"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+[[step]]
+wait = 20
+[[step]]
+press = ["select"]
+hold = 3
+[[step]]
+wait = 8
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 4 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 3 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 2 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 1 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 0 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 255 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 254 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 253 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 252 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_BRIGHTNESS", op = "eq", value = 251 }
+timeout = 60
+[[step]]
+wait = 12
+[[step]]
+label = "START with the row open closes the pause"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+[[step]]
+wait = 90
+
+[[step]]
+checkpoint = "game-darker-5"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BRIGHTNESS"
+op = "eq"
+value = 251

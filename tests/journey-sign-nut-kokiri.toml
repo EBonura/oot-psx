@@ -1,0 +1,56 @@
+# OOT_PLAYER_START="787 0 326 18204" OOT_FOREST_SLING=1 OOT_FOREST_NUT=1
+# skipfront,skipprologue,dekutest,forestwalk,scenecheck,gateseed,gatelock. Aim and attacks use normal pad input.
+name = "oot-sign-nut"
+title = "Kokiri Forest, strike the sign with a Deku Nut"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 14500
+pad = "dualshock"
+# gate-lock: polls-only
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "eq", value = 787 }
+timeout = 6000
+
+[[step]]
+sync = "poll"
+wait = 12
+checkpoint = "start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+op = "eq"
+value = 30
+
+[[step]]
+sync = "poll"
+press = ["triangle"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait = 15
+checkpoint = "burst"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 8
+op = "eq"
+value = 1
+
+[[step]]
+sync = "poll"
+wait = 24
+checkpoint = "ready"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "not_flat"

@@ -1,0 +1,52 @@
+# En_Wonder_Item modes 0 and 1 (EnWonderItem_MultitagFree): the free chain at (364,0,28) (params 0x0260, rot.z 2) reads the tag points (548,3,-158) and
+# (188,3,-198) in any order within 81 ticks of each. Link runs through the first and along to the second (west is x falling).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env, holding R1.
+
+name = "oot-wonder-free-kokiri"
+title = "Kokiri Forest: the free pair of tag points gives a blue rupee"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (R1 held)"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 640 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+[[step]]
+label = "run west along the stepping stones through both tag points"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_WORLD", offset = 0, op = "ge", value = 1 }
+timeout = 160
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+hold = 10
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "chain-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 0
+size = 4
+op = "eq"
+value = 1
+note = "the chain dropped once"

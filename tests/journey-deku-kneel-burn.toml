@@ -1,0 +1,1220 @@
+# R over the floor web of room 3 with a lit Deku Stick: the kneel drops the stick's tip into the web's reach (0..50 below its surface) and it burns; standing with the stick up does not
+# (the N64 does the same: n64/webE4.pilot, review/n64-web-burning-crouch-r.png). Build `nomusic,dekutest,doortest,torchtest,itemtest,gatelock,gateseed`, a cold New Game. The route of
+# journey-deku-room3-switch-walk (the pad swims Link to the floor switch, the golden torch lights); L2 stands Link at the golden torch (it also puts the stick away: L2 is C-right), C-down takes the
+# real stick out again and it lights at the flame; L1 (with the real stick out) sets Link on the web at its floor (the walk over the shelf and the ring is placed here), R is held.
+
+name = "oot-deku-kneel-burn"
+title = "Inside the Deku Tree: R over the floor web with a lit Deku Stick burns it"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+
+
+
+# gate-lock: ticks
+# gate-lock: include openings/new-game-to-greeting-end.toml
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon once Saria's greeting is over (the House door was the first exit contact): the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+label = "R1 (crossing 0): room 0"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 1): room 1"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 2): room 5"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 3): room 6"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 6 }
+timeout = 400
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "R1 (crossing 4): room 3"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "torch-room3"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 15
+note = "the five torches of room 3 burn: four permanent ones (0x2400), the golden one through the room's switch flag"
+
+
+[[step]]
+checkpoint = "c-items"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 12
+op = "eq"
+value = 16711681
+note = "the nut (item 1) on C-left, the stick (item 0) on C-down, C-right empty"
+
+[[step]]
+label = "SQUARE: Link on the pool bed of room 3, where the lobby web's fall leaves him, facing north"
+press = ["square"]
+lstick = [128, 128]
+hold = 1
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "pool-bed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 2
+note = "room 3 has two wall webs, both intact"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -3
+value_hi = 3
+note = "Link stands at x 0 on the pool bed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -945
+value_hi = -915
+note = "in the pool: on the bed (y -940) or floating at the swim depth (about -923)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 15
+note = "the four permanent torches burn, the golden one does not"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 0
+note = "the floor switch is up"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 0
+note = "switch flag 2 is clear"
+
+# generated by tools/oot-walk from tests/walks/deku-room3-switch.walk; ticks mode
+# gate-lock: ticks
+
+[[step]]
+label = "wait 120"
+lstick = [128, 128]
+hold = 120
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [14, 74]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [14, 74]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [30, 48]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [30, 48]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [48, 30]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [48, 30]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [80, 11]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [80, 11]
+hold = 4
+
+[[step]]
+label = "north-west over the bed to the foot of the -905 shelf"
+lstick = [98, 5]
+hold = 3
+
+[[step]]
+checkpoint = "deku-room3-switch-leg-01"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -226
+value_hi = -66
+note = "rehearsed x"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -143
+value_hi = 17
+note = "rehearsed z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "between"
+value = -27416
+value_hi = -21416
+note = "rehearsed camera yaw"
+
+[[step]]
+label = "along the shelf"
+lstick = [204, 26]
+hold = 4
+
+[[step]]
+label = "along the shelf"
+lstick = [204, 26]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -114 }
+timeout = 42
+
+[[step]]
+label = "along the shelf"
+lstick = [194, 20]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -147 }
+timeout = 42
+
+[[step]]
+label = "along the shelf"
+lstick = [194, 20]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -180 }
+timeout = 42
+
+[[step]]
+label = "along the shelf"
+lstick = [153, 4]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -212 }
+timeout = 42
+
+[[step]]
+label = "along the shelf"
+lstick = [153, 4]
+hold = 1
+
+[[step]]
+checkpoint = "deku-room3-switch-leg-02"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -253
+value_hi = -93
+note = "rehearsed x"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -308
+value_hi = -148
+note = "rehearsed z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "between"
+value = -31900
+value_hi = -25900
+note = "rehearsed camera yaw"
+
+[[step]]
+label = "up onto the platform"
+lstick = [234, 58]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [234, 58]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [240, 69]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [240, 69]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [240, 69]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = -853 }
+timeout = 42
+
+[[step]]
+label = "up onto the platform"
+lstick = [240, 69]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [246, 80]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [246, 80]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [246, 80]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [246, 80]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [246, 80]
+hold = 4
+
+[[step]]
+label = "up onto the platform"
+lstick = [246, 80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -147 }
+timeout = 42
+
+[[step]]
+label = "up onto the platform"
+lstick = [165, 7]
+hold = 2
+
+[[step]]
+checkpoint = "deku-room3-switch-leg-03"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -203
+value_hi = -43
+note = "rehearsed x"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -359
+value_hi = -199
+note = "rehearsed z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "between"
+value = 25274
+value_hi = 31274
+note = "rehearsed camera yaw"
+
+[[step]]
+label = "onto the floor switch"
+lstick = [2, 141]
+hold = 4
+
+[[step]]
+label = "onto the floor switch"
+lstick = [2, 141]
+hold = 4
+
+[[step]]
+label = "onto the floor switch"
+lstick = [92, 250]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -150 }
+timeout = 42
+
+[[step]]
+label = "onto the floor switch"
+lstick = [92, 250]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = -301 }
+timeout = 42
+
+[[step]]
+label = "onto the floor switch"
+lstick = [248, 171]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = -271 }
+timeout = 42
+
+[[step]]
+label = "onto the floor switch"
+lstick = [248, 171]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -137 }
+timeout = 42
+
+[[step]]
+label = "onto the floor switch"
+lstick = [34, 43]
+hold = 4
+
+[[step]]
+label = "onto the floor switch"
+lstick = [34, 43]
+hold = 4
+
+[[step]]
+label = "onto the floor switch"
+lstick = [14, 74]
+hold = 1
+
+[[step]]
+checkpoint = "deku-room3-switch-leg-04"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -220
+value_hi = -60
+note = "rehearsed x"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -363
+value_hi = -203
+note = "rehearsed z"
+
+[[step]]
+checkpoint = "switch-pressed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "the floor switch is down"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 1
+note = "switch flag 2 is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 31
+note = "the golden torch burns with the four permanent ones"
+
+[[step]]
+label = "C-down takes the stick out"
+press = ["circle"]
+lstick = [128, 128]
+hold = 1
+[[step]]
+wait = 6
+[[step]]
+checkpoint = "stick-out"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the stick is in the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "unlit"
+
+[[step]]
+label = "wait 41"
+lstick = [128, 128]
+hold = 41
+
+[[step]]
+checkpoint = "web-burnt"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "the wall web in front of the golden torch burnt away with the switch flag (the one at the south shore needs fire)"
+
+[[step]]
+label = "L2: Link at the golden torch (the stick goes away with the press: L2 is also C-right), then C-down takes it out again at the flame"
+press = ["l2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+lstick = [128, 128]
+hold = 30
+
+[[step]]
+label = "C-down takes the stick out"
+press = ["circle"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "idle with the real stick out until the flame lights it"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 4, signed = true, op = "ge", value = 150 }
+timeout = 120
+
+[[step]]
+checkpoint = "golden-torch-lit-real-stick"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the real stick is in the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+signed = true
+op = "between"
+value = 150
+value_hi = 210
+note = "burning"
+
+
+
+[[step]]
+label = "L1: Link on the floor web with the lit stick in hand"
+press = ["l1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+lstick = [128, 128]
+hold = 40
+
+[[step]]
+checkpoint = "standing-on-the-web"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 4
+signed = true
+op = "ge"
+value = 1
+note = "the stick still burns"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WEB_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+note = "standing on the web with the stick up burns nothing"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 52
+signed = true
+op = "ge"
+value = 40
+note = "the standing stick tip is high above the feet (the web reaches only a tip at or just below its own surface)"
+
+
+
+[[step]]
+label = "R: Link kneels over the web, the stick's tip comes down to the floor and the web burns (action 3)"
+press = ["r1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_WEB_STATE", offset = 8, signed = true, op = "eq", value = 3 }
+timeout = 150
+
+[[step]]
+checkpoint = "web-burning"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+offset = 0
+signed = true
+op = "eq"
+value = 3
+note = "still in room 3: the web burns, nothing teleported Link (R is the kneel, not the door tour's crossing)"
+
+[[step]]
+label = "the web is gone and Link falls through the hole into room 9 (En_Holl 3|9)"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 9 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "web-room9"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864

@@ -1,0 +1,92 @@
+# The attention arrow (Attention_Draw, gLockOnArrowDL from the ROM) over the Kokiri boy type 1 at (45,0,-272). Link starts where the
+# retail pilots oot-fix/n64t/ko1b.pilot and ko1z.pilot teleport him, 42 units off axis facing the boy. Retail: after 180 VI frames
+# the blue (NPC, 150,150,255) arrow turns over the boy (n64t/ko1b VI 40180); with Z held he is locked on and the arrow is gone,
+# the reticle closes in (n64t/ko1z VI 40200, 40220). Z-targeting is the
+# default Switch mode, so the lock stays after Z is let go (the journey does not check the release). OOT_ATTENTION_ARROW: word 0 = hover profile << 16 | category << 8 |
+# triangles drawn, word 1 = the lock-on actor's profile.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env.
+
+name = "oot-hover-arrow-kokiri"
+title = "Kokiri Forest: the attention arrow over a Kokiri, then locked on"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the retail pilot's teleport once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "stand, as the pilots' 180 VI frames (59 game frames: the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 59
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "arrow-kokiri"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 2
+size = 2
+op = "eq"
+value = 355
+note = "the arrow hovers over En_Ko (0x0163)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 1
+size = 1
+op = "eq"
+value = 4
+note = "category NPC: the blue arrow"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 0
+size = 1
+op = "between"
+value = 8
+value_hi = 34
+note = "front faces drawn (34 triangles in the list, about half face the camera)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 0
+note = "not locked on"
+
+# gate-lock: vblanks
+[[step]]
+label = "Z (L1) held 13 game frames: Link locks on to the boy"
+press = ["l1"]
+sync = "poll"
+hold = 13
+
+[[step]]
+press = ["l1"]
+sync = "poll"
+hold = 1
+checkpoint = "arrow-locked-on"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 4
+op = "eq"
+value = 355
+note = "locked on to the boy"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ATTENTION_ARROW"
+offset = 0
+op = "eq"
+value = 0
+note = "no arrow: Attention_FindActor skips the lock-on target and nothing else is in range (retail n64t/ko1z VI 40220)"

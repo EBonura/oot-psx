@@ -1,0 +1,86 @@
+# En_Kanban cut (z_en_kanban.c EnKanban_Update, ENKANBAN_SIGN): Link stands 40 units in front of the sign at (871,0,311) and swings the sword. A forward
+# slash takes the left half of the board (sCutTypes: CUT_VERT_L = LEFT_HALF) and throws it as a piece that falls and settles; the sign no longer talks
+# (it reads only while partFlags == 0xFFFF); walking more than 500 units away makes it whole again.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env, holding R1 and R2.
+
+name = "oot-sign-cut-kokiri"
+title = "Kokiri Forest: a slash cuts the sign"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (R1 and R2 held)"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 832 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "draw the sword and slash"
+press = ["square"]
+hold = 2
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "let the swing finish and the piece fall"
+lstick = [128, 128]
+hold = 60
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "cut"
+golden = true
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 8
+size = 4
+op = "eq"
+value = 1
+note = "one cut"
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "A at the cut sign: nothing to read"
+press = ["cross"]
+hold = 4
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "no-talk"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "the cut sign does not talk"

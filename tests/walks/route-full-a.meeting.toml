@@ -1,0 +1,45 @@
+# The Meeting with the Great Deku Tree (Bg_Treemouth, z_bg_treemouth.c): the walk above ends when Link's action word turns to Cutscene. The tree's
+# theme comes in, every page is turned with A once it is fully shown (OOT_MESSAGE_STATE+20, input wait; the tree's own box is published
+# there like any talk) until the Kokiri theme is back, whatever the page count and the choice
+# (A takes the cursor's first answer, as the original's default); the Kokiri theme returns when the talk is over and the Mouth opens.
+[[step]]
+label = "the Meeting's music: the Great Deku Tree's theme (sequence 75)"
+checkpoint = "deku-meeting-theme"
+golden = false
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 75 }
+timeout = 600
+
+[[step]]
+label = "the Meeting: A on every fully shown page until the Kokiri theme (60) returns"
+until = { kind = "expr", expr = "i32(OOT_MUSIC_SEQ) == 60" }
+max_iter = 120
+timeout = 20000
+[[step.body]]
+wait_until = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE + 20) == 1 || i32(OOT_MUSIC_SEQ) == 60" }
+timeout = 3000
+[[step.body]]
+block = "turn-page"
+when = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+
+[[step]]
+label = "walk into the open Mouth (the stick held while the opening ends; the exit polygon starts the scene change)"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+label = "neutral through the load"
+lstick = [128, 128]
+wait = 1
+
+[[step]]
+label = "the first frames inside: Link at the spawn"
+checkpoint = "deku-lobby-spawn"
+golden = false
+wait = 40
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 28
+note = "Inside the Deku Tree (NA_BGM_INSIDE_DEKU_TREE) plays the original's sequence 28"

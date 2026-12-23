@@ -1,0 +1,239 @@
+
+[[step]]
+label = "fresh authored Kokiri return camera yaw0 relatch"
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = true, op = "ge", value = -1000 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = true, op = "le", value = 1000 }
+timeout = 20
+
+[[step]]
+checkpoint = "kokiri-after-shop-return"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "between"
+value = -1000
+value_hi = 1000
+
+# The Mido passage after the Shop return. Link leaves the Shop at (854, 0, -272), camera yaw 0.
+# The south ramp of the bridge (original COL poly 1, rising 0 to 100 toward +X) is an inclined log with a tilted
+# wall over its south edge (poly 13, normal (-.70,-.18,-.69)) and a 46-unit lip at its apex. Walking east at z 650
+# runs into that wall at x 975..982 (the wall poly 14 spans z 627..713); that is the original collision, not a
+# port error (the decomp's BgCheck_SphVsStaticWall and the poly-27 floor probe were checked). Link has to cross the
+# ramp at z 575..600 and drops off its north edge near the apex onto the ground beside the log; from there the route
+# is the mido-denial one (south to the 60-unit platform wall, which is climbed only while Link faces it, so L1 is
+# released for that run; then the river bed and its 36-unit east wall, faced east). Stick vectors are camera
+# relative; L1 relatches the camera behind Link.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri Forest after the shop (NA_BGM_KOKIRI) plays the original's sequence 60"
+
+# The same spot can fire on exit if it did not trigger on entry.
+[[step]]
+block = "kokiri-shop-door-text"
+
+[[step]]
+label = "coast out of the Shop onto the north path (z settles about 540)"
+press = ["l1"]
+lstick = [128,19]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 515 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+
+[[step]]
+label = "turn east onto the south ramp of the bridge"
+press = ["l1"]
+lstick = [19,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 935 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+label = "up the ramp, aimed along its slope"
+press = ["l1"]
+lstick = [44,197]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 985 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+press = ["l1"]
+lstick = [44,197]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 1010 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+label = "off the north edge of the ramp apex onto the ground beside the log"
+press = ["l1"]
+lstick = [44,197]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 1030 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+# Run south without L1 so link faces the platform wall.
+[[step]]
+# gate-lock: fixed-only
+lstick = [112,237]
+# At Z 474 one update reached 470 before the turn completed. Give Link
+# room to turn before pressing L1, keeping the original yaw requirement.
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 430 }
+timeout = 200
+
+# On pad polls the ramp ends around Z 531. Steer against the camera's
+# swing from Z 480 to keep Link on the platform when L1 relatches.
+[[step]]
+# gate-lock: polls-only
+lstick = [112,237]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 480 }
+timeout = 200
+
+[[step]]
+# gate-lock: polls-only
+lstick = [28,200]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 430 }
+timeout = 200
+
+[[step]]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+label = "L1 relatches the camera behind Link, facing south"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = false, op = "ge", value = 31000 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+label = "into the platform wall: the 60-unit ledge is climbed"
+press = ["l1"]
+lstick = [128,19]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 300 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+label = "over the platform to its south side"
+press = ["l1"]
+lstick = [128,19]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 180 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+
+[[step]]
+label = "face east toward the river crossing"
+lstick = [246,85]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 1100 }
+timeout = 200
+
+[[step]]
+lstick = [128,128]
+hold = 1
+
+[[step]]
+label = "L1 relatches the camera behind Link, facing east"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = false, op = "le", value = 26000 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+
+# Run into the river bed, climb its east wall and cross to Mido's ridge.
+[[step]]
+# gate-lock: fixed-only
+press = ["l1"]
+lstick = [128,19]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 1470 }
+timeout = 200
+
+# The pad-poll turn leaves a shallower heading. Angle left across the
+# river so Link can talk to Mido at the foot of the ridge.
+[[step]]
+# gate-lock: polls-only
+press = ["l1"]
+lstick = [73,35]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 1470 }
+timeout = 200
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "Mido walks to his post (x 1503) before he can be talked to"
+wait_until = { kind = "ram", sym = "OOT_MIDO_STATE", offset = 12, signed = true, op = "ge", value = 1500 }
+timeout = 200
+
+[[step]]
+wait = 4
+
+[[step]]
+checkpoint = "earned-mido-approach"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 0

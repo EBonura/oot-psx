@@ -1,0 +1,240 @@
+# Inside the Deku Tree, room 5 (basement 1, the water room): Link dives onto the sunken floor switch. A build
+# `skipfront,skipprologue,diveroom,gatelock,gateseed` (test-only): Kokiri to the Mouth exit, three R1 presses cross the tour's doors
+# until room 5 is resident, then L1 (diveroom) puts Link afloat over the switch (Obj_Switch 0x3e00 at -835, -1020, 1264: 120 under the surface).
+# The swim there from the door is the route walk's job (B3), not this journey's. A starts the dive (func_8083D12C), A held swims him down to the plate (Player_Action_8084DC48):
+# the switch sets flag 0x3e and Bg_Ydan_Hasi lowers the water; he floats back up and leaves the dive near the surface.
+
+name = "oot-deku-room5-dive"
+title = "Inside the Deku Tree: room 5, dive onto the sunken switch"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# Controller holds and movement waits count polls. Gate deadlines count video
+# fields, including the 20-field cadence of each deterministic game update.
+# Start only after the scene owner has replaced the startup RAM pattern.
+# gate-lock: polls-only
+[[step]]
+label = "wait for the guest to publish its initial forest scene before reading cleared telemetry"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 3000
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 2400
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+sync = "poll"
+wait = 30
+
+[[step]]
+sync = "poll"
+label = "R1 (crossing 0): room 0"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 1800
+
+[[step]]
+label = "Navi's spot by door 0 (Elf_Msg 0x103, forced: z_elf_msg.c, forceTalkToNavi): Link talks to her at once"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 259 }
+timeout = 1200
+
+[[step]]
+label = "A turns each page of her text as it finishes printing until the box closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+sync = "poll"
+wait = 20
+
+[[step]]
+sync = "poll"
+label = "R1 (crossing 1): room 1"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 1800
+
+[[step]]
+sync = "poll"
+wait = 20
+
+[[step]]
+sync = "poll"
+label = "R1 (crossing 2): room 5"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 1800
+
+[[step]]
+sync = "poll"
+wait = 20
+
+[[step]]
+sync = "poll"
+wait = 40
+
+[[step]]
+sync = "poll"
+label = "L1: Link afloat over room 5's sunken switch"
+press = ["l1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+sync = "poll"
+label = "the swim bank's clips run and he treads water"
+wait = 80
+
+[[step]]
+label = "Link swims over the switch"
+checkpoint = "over-the-switch"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+signed = true
+op = "eq"
+value = 24
+note = "the Player action is Swim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 0
+note = "no switch of the room is down yet"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -940
+value_hi = -920
+note = "afloat about 30 under the surface (-900)"
+
+[[step]]
+sync = "poll"
+label = "A: the dive starts (swimer_swim_deep_start); A stays held, so he swims down"
+press = ["cross"]
+lstick = [128, 128]
+hold = 8
+
+[[step]]
+sync = "poll"
+label = "he reaches the plate, 99 under the surface"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = -998 }
+timeout = 2400
+
+[[step]]
+checkpoint = "on-the-sunken-switch"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -1004
+value_hi = -998
+note = "on the plate (its base at -1020, its top at -1001)"
+
+[[step]]
+label = "the switch goes down"
+wait_until = { kind = "ram", sym = "OOT_PUZZLE_STATE", offset = 16, signed = true, op = "ne", value = 0 }
+timeout = 1200
+
+[[step]]
+sync = "poll"
+label = "A released: Link floats, turns and swims back up; the dive ends within 48 of the surface, which the switch lowers 47 (Bg_Ydan_Hasi)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = -995 }
+timeout = 6000
+
+[[step]]
+sync = "poll"
+wait = 60
+
+[[step]]
+checkpoint = "surfaced"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+signed = true
+op = "eq"
+value = 24
+note = "swimming at the surface again"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PUZZLE_STATE"
+offset = 16
+signed = true
+op = "ne"
+value = 0
+note = "the switch stays down (a once switch)"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-door.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+sync = "poll"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

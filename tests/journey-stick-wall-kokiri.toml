@@ -1,0 +1,115 @@
+# A Deku Stick that strikes a wall breaks (z_player.c func_80842DF4's wall test: from the swing's frame 2 the blade's own line, from 10 units
+# past its base to its tip, is tested against the walls; a wall that is not floor type 6 or 8 runs func_80842CF0 -> func_80842AC4: the stick
+# breaks while more than half of it is left and one is in the pack: one fewer, out of the hand, NA_SE_IT_WOODSTICK_BROKEN 0x181D = 6173).
+# Link stands 33 units from a wall face of the invisible box at (427..525, 63..161) on the lawn, facing it, the stick on C-left (L1+R1 held
+# when the hook runs: tests/walks/sword.env). Nothing else is in reach of the swing: no enemy, no bush.
+# OOT_ITEMS_STATE word 0 the stick out, word 4 sticks. Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed`
+# with tests/walks/sword.env (add `devram` until the moves fit 2 MB).
+name = "oot-stick-wall-kokiri"
+title = "Kokiri Forest: a Deku Stick strikes a wall and breaks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the wall with the sword on B and five sticks, one on C-left (L1+R1 held)"
+press = ["l1", "r1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 466 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "C-left (TRIANGLE) takes the stick out"
+press = ["triangle"]
+hold = 2
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 20
+[[step]]
+checkpoint = "stick-out"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+op = "eq"
+value = 5
+note = "five sticks in the pack"
+
+[[step]]
+wait = 1
+[[step]]
+label = "C-left: the stick's forward swing, aimed at the wall"
+press = ["triangle"]
+hold = 2
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 4, op = "eq", value = 16843021 }
+timeout = 6
+[[step]]
+label = "the blade reaches the wall: the stick breaks, with no enemy hit"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 30
+[[step]]
+checkpoint = "stick-broke-on-wall"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+op = "eq"
+value = 4
+note = "one of the five sticks is spent"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_LAST_ID"
+offset = 0
+size = 4
+op = "eq"
+value = 6173
+note = "NA_SE_IT_WOODSTICK_BROKEN"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "the sword stayed on his back"
+[[step]]
+label = "let the swing finish"
+lstick = [128, 128]
+hold = 40
+[[step]]
+checkpoint = "stick-wall-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+op = "eq"
+value = 4
+note = "only the one stick went"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "the swing is over: nothing in the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

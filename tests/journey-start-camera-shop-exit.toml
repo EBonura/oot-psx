@@ -1,0 +1,132 @@
+# Cold New Game into the Kokiri Shop and out again: the spawn's start camera (spot04 spawn 4, params 0x0E03: bgcam 3,
+# CAM_SET_START1, Camera_Unique0) holds its shot from the bgcam's position through the walk-in and while Link stands, and the follow
+# camera takes over once he walks 10 units. Route and checks up to the return are journey-kokiri-shop-entry's.
+# Gate (gatelock) build: OOT_TALK_CAMERA carries the follow camera's eye/at/fov (Q8, fov Q12) on every tick.
+
+name = "oot-start-camera-shop-exit"
+title = "Start camera on leaving the Kokiri Shop (CAM_SET_START1)"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-shop.toml
+# gate-lock: include openings/kokiri-enter-shop.toml
+
+[[step]]
+label = "walk to original shop exit floor"
+lstick = [166,230]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 85 }
+timeout = 300
+[[step]]
+wait = 27
+[[step]]
+label = "Wait for the shop return walk to finish before checking the landing"
+wait_until = { kind = "expr", expr = "i32(OOT_PLAYER_POS + 8) >= -256 && i32(OOT_PLAYER_HEALTH + 8) == 0" }
+timeout = 300
+[[step]]
+checkpoint = "start-camera-after-walk-in"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 4
+signed = true
+op = "eq"
+value = 167168
+note = "eye x = bgcam 3's pos x 653 (Q8): the start camera, not the follow camera behind Link"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 8
+signed = true
+op = "eq"
+value = 30720
+note = "eye y = 120 (Q8)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 12
+signed = true
+op = "eq"
+value = -58880
+note = "eye z = -230 (Q8)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 28
+signed = true
+op = "eq"
+value = 245760
+note = "fov = the bgcam's 60 degrees (Q12)"
+
+[[step]]
+label = "Link stands: past the bgcam's 10-tick timer the shot holds (UNIQUE0_FLAG_0: only 10 units of walking end it)"
+lstick = [128, 128]
+hold = 40
+[[step]]
+checkpoint = "start-camera-holds-while-standing"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 4
+signed = true
+op = "eq"
+value = 167168
+note = "the eye has not moved"
+
+[[step]]
+label = "Navi's 0x218 (the forced En_Wonder_Talk2 by the shop door, a plain text box over the shot) holds Link: A turns each page as it finishes printing until it closes"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 10
+timeout = 6000
+[[step.body]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 3000
+[[step.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+label = "walk on, away from the start camera, until the follow camera takes over (the eye leaves the bgcam's position)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 4, signed = true, op = "ne", value = 167168 }
+timeout = 200
+[[step]]
+checkpoint = "start-camera-handed-back"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = 862
+value_hi = 900
+note = "the hand-back comes after about 10 units of walking from x 854 (Camera_Unique0: OLib_Vec3fDistXZ >= 10)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 4
+signed = true
+op = "between"
+value = 153600
+value_hi = 180736
+note = "eye x within 53 units of the shot's: Normal1 starts from the shot, no cut"
+
+# gate-lock: include openings/kokiri-blocks.toml

@@ -1,0 +1,141 @@
+# The first two retreats omit the westward refresh. Preserve their shorter
+# approach and keep each cut threshold above between the strike and the camera checks.
+# The final retry loops test the cut count after a full cycle instead.
+[[block]]
+name = "kokiri-pickup"
+[[block.step]]
+block = "kokiri-refresh-and-cut"
+[[block.step]]
+block = "kokiri-camera-range"
+
+[[block]]
+name = "kokiri-refresh-and-cut"
+[[block.step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[block.step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[block.step]]
+block = "kokiri-north-and-cut"
+
+[[block]]
+name = "kokiri-north-and-cut"
+[[block.step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[block.step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[block.step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[block.step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 110
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+
+[[block]]
+name = "kokiri-camera-range"
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[block.step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+# Only advance ready pages of Navi's shop text (0x0218).
+[[block]]
+name = "kokiri-shop-door-text"
+[[block.step]]
+label = "finish Navi's shop-door text"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 4
+timeout = 600
+[[block.step.body]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 536 }
+timeout = 1
+[[block.step.body]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 200
+[[block.step.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 20

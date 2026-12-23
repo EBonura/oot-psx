@@ -1,0 +1,509 @@
+# The opening of a cold New Game up to the busiest skeleton frame of any route (the Kokiri children in view during the Deku Tree narration),
+# frame by frame, on a build with primpeak. It asserts the skeleton textured primitive pool never fills.
+
+name = "oot-skel-pool"
+title = "Skeleton pool: the opening frames where the skeleton primitive demand peaks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 30
+note = "the title screen (NA_BGM_TITLE) plays the original's sequence 30"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 87
+note = "the file select (NA_BGM_FILE_SELECT) plays the original's sequence 87"
+
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+
+# The dialogue sequence of journey-kokiri-opening (A every 120 VBlanks) up to the frames where the skeleton textured primitive demand peaks
+# (1,110 on this tree, around VBlank 11,950: the Kokiri children in view while the Deku Tree narrates). Build `gatelock,gateseed,primpeak`.
+# Then five more presses with a screenshot every 20 VBlanks (one frame).
+[[step]]
+label = "advance dialogue: A every 120 VBlanks"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "press 44 and five frames"
+press = ["cross"]
+hold = 6
+wait = 14
+[[step]]
+checkpoint = "skel-peak-00"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-01"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-02"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-03"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-04"
+golden = false
+[[step]]
+wait = 20
+
+[[step]]
+label = "press 45 and five frames"
+press = ["cross"]
+hold = 6
+wait = 14
+[[step]]
+checkpoint = "skel-peak-10"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-11"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-12"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-13"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-14"
+golden = false
+[[step]]
+wait = 20
+
+[[step]]
+label = "press 46 and five frames"
+press = ["cross"]
+hold = 6
+wait = 14
+[[step]]
+checkpoint = "skel-peak-20"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-21"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-22"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-23"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-24"
+golden = false
+[[step]]
+wait = 20
+
+[[step]]
+label = "press 47 and five frames"
+press = ["cross"]
+hold = 6
+wait = 14
+[[step]]
+checkpoint = "skel-peak-30"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-31"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-32"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-33"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-34"
+golden = false
+[[step]]
+wait = 20
+
+[[step]]
+label = "press 48 and five frames"
+press = ["cross"]
+hold = 6
+wait = 14
+[[step]]
+checkpoint = "skel-peak-40"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-41"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-42"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-43"
+golden = false
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "skel-peak-44"
+golden = false
+[[step]]
+wait = 20
+
+[[step]]
+label = "the peak was reached and the pool never filled"
+checkpoint = "skel-pool-peak"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PRIM_PEAK"
+offset = 8
+op = "ge"
+value = 1100
+note = "the opening's skeleton demand (1,110 measured on this tree) was drawn"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PRIM_PEAK"
+offset = 8
+op = "le"
+value = 1151
+note = "no frame filled the 1,152-entry skeleton textured pool (a full pool drops the rest of that frame's skeleton triangles)"

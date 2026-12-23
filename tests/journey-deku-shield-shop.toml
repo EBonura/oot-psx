@@ -1,0 +1,908 @@
+# LEGACY (10-31, oot-items): a vblank-denominated journey for the real-time default-feature disc (tools/qualified/run-journey.sh); no gate runs it
+# and it is red on the ship disc (step 3: the PRESS START wait_until times out at 600 ticks, later steps drift). It is the unconverted twin of
+# journey-kokiri-shop-entry.toml (same journey name, `# gate-lock: ticks`), which is the one to run and which passes. Kept for its step list.
+# Cold New Game, native Kokiri Deku Shield shelf, description and buy choice.
+# Ordinary input exercises No, cancel, insufficient funds, quit and reopening.
+# Default-feature disc, normal pad input, no debug spawn.
+
+name = "oot-kokiri-shop-entry"
+title = "Native Deku Shield shelf and insufficient funds"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 40000
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "wait for native PRESS START before sending the fresh title button"
+wait_until = { kind = "pixels", color = [255,30,30], color_tol = 50, region = { x = 119, y = 174, w = 75, h = 10 }, min_count = 20 }
+timeout = 600
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "gameplay starts when the heart strip shows"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 3600
+
+[[step]]
+label = "shared gameplay camera anchor"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, op = "ge", value = 80 }
+timeout = 2400
+
+[[step]]
+label = "published stable gameplay camera"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 4, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 64, signed = true, op = "eq", value = 808 }
+timeout = 600
+
+[[step]]
+checkpoint = "kokiri-start"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 120
+[[step.assert]]
+kind = "pixels"
+color = [200, 30, 30]
+color_tol = 60
+region = { x = 20, y = 18, w = 50, h = 14 }
+min_count = 12
+note = "HUD hearts"
+
+
+[[step]]
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 600
+
+[[step]]
+label = "settle native parallel camera before moving"
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+label = "original lower-floor slope toward the shop"
+press = ["l1"]
+lstick = [105,20]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 550 }
+timeout = 900
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+label = "cross original village floor toward shop doorway"
+press = ["l1"]
+lstick = [140,20]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 845 }
+timeout = 900
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+checkpoint = "original-shop-doorway-approach"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = 823
+value_hi = 883
+[[step]]
+label = "native floor exit enters Kokiri Shop"
+press = ["l1"]
+lstick = [45,30]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 45 }
+timeout = 900
+[[step]]
+wait = 80
+[[step]]
+checkpoint = "original-kokiri-shop-room"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 45
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step]]
+label = "ordinary approach to the original keeper counter"
+lstick = [90,26]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 65 }
+timeout = 300
+[[step]]
+lstick = [128,128]
+hold = 20
+[[step]]
+checkpoint = "native-kokiri-keeper-counter"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step]]
+label = "fresh A accepts the original keeper talk offer"
+press = ["cross"]
+lstick = [128,128]
+hold = 20
+[[step]]
+lstick = [128,128]
+hold = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "eq", value = 10 }
+timeout = 300
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "native-keeper-welcome"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 158
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 8
+op = "eq"
+value = 1
+[[step]]
+press = ["cross"]
+lstick = [128,128]
+hold = 20
+[[step]]
+lstick = [128,128]
+hold = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "native-keeper-talk-quit-menu"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [99,74,49]
+color_tol = 0
+region = { x = 150, y = 206, w = 18, h = 6 }
+min_count = 19
+max_count = 19
+note = "Authored panorama foreground covers the keeper feet; rejected biased frame has only 8 matching pixels"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 131
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KEEPER_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "native right shelf browsing"
+lstick = [230,128]
+hold = 20
+[[step]]
+lstick = [128,128]
+hold = 600
+[[step]]
+checkpoint = "native-deku-shield-description"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 159
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 10
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+checkpoint = "native-deku-shield-buy-choice"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 137
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 20
+op = "eq"
+value = 1
+[[step]]
+label = "native No choice declines the shield"
+lstick = [128,230]
+hold = 20
+[[step]]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+label = "No returns the original description"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 159
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+press = ["square"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+label = "cancel returns original description"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 159
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+checkpoint = "native-deku-shield-insufficient-rupees"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 133
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+lstick = [20,128]
+hold = 20
+[[step]]
+lstick = [128,128]
+hold = 600
+[[step]]
+checkpoint = "native-shop-return-to-keeper-after-rejection"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 131
+[[step]]
+lstick = [128,230]
+hold = 20
+[[step]]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 200
+[[step]]
+label = "quit after rejected purchase"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step]]
+label = "fresh A reopens the native keeper after rejected purchase"
+press = ["cross"]
+hold = 20
+[[step]]
+wait = 600
+[[step]]
+checkpoint = "native-shop-reopen-after-insufficient-funds"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 158
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4352

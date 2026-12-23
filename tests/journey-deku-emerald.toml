@@ -1,0 +1,34 @@
+# The Great Deku Tree's ending, from Gohma's defeat to the end of the Emerald scene (build `skipfront,skipprologue,dekutest,bosstest,bosscleared,
+# bosspilot,gatelock,gateseed`, with `devram` while it does not fit 2 MB): the heart container and the blue warp as tests/journey-gohma-reward.toml has
+# them, then the warp's arrival in Kokiri Forest on cutscene layer 5 (ENTR_KOKIRI_FOREST_0 with CS_INDEX_1) and the three Kokiri parts of the ending:
+# the Deku Tree's speech (gKokiriForestKokiriEmeraldPart1Cs), Farore (Part7Cs) and the Kokiri Emerald with the tree's death (Part9Cs), each line turned
+# with Cross (the choice takes its first answer), then play back at ENTR_KOKIRI_FOREST_11 (the scene stays loaded: Link is set down at its spawn behind its black fade). game/src/ending.rs.
+# OOT_GOHMA_STATE: 17 the heart, 18 the warp. OOT_ENDING_STATE: 0 the part's scene layer (0 none), 1 its clock, 2 parts finished.
+# OOT_MESSAGE_STATE: 0 a box is up, 1 its text id, 5 (offset 20) it waits for a press.
+
+name = "oot-deku-emerald"
+title = "The Deku Tree's ending: the blue warp to Kokiri, the speech, the Kokiri Emerald, play again"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+
+# gate-lock: include prelude-deku-seed.toml
+# gate-lock: include prelude-deku-ending-a.toml
+
+# gate-lock: include prelude-deku-ending-b.toml
+# gate-lock: include prelude-deku-stack.toml
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200
+

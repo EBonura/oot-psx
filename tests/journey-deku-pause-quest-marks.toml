@@ -1,0 +1,283 @@
+# The quest status page with two heart pieces, 12 Gold Skulltula tokens and Zelda's Lullaby (z_kaleido_collect.c
+# KaleidoScope_DrawQuestStatus): the heart piece image for two pieces in its pulsing colour, the token count (shadow, two digits), the
+# cursor white on the Stone of Agony's place (21), the token (23), blue on the owned Lullaby (12), white again on Epona's place
+# (13, not owned) and on the heart piece point (24).
+# OOT_PAUSE_STATE: +0 phase (1 opening, 2 main, 5 closing), +4 page (0 item, 1 map, 2 quest, 3 equipment), +8 cursor (x | y << 8,
+# 0x10000 the left edge, 0x20000 the right). Build: skipfront,skipprologue,nomusic,doortest,gatelock,gateseed,pausegrants (gate-pause-marks);
+# the pause opened with R2 held also grants the Deku Tree's map and compass, Zelda's Lullaby, two heart pieces and the token quest item
+# with 12 tokens (game/Cargo.toml pausegrants).
+name = "oot-deku-pause-quest-marks"
+title = "Deku Tree: the quest status page with heart pieces, tokens and a song"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "psx-rt has started: on the scene core the program's .bss holds the stored .boot and core bytes until _start clears it"
+wait_until = { kind = "ram", sym = "__psx_rt_started", op = "eq", value = 0x5F6E7572 }
+timeout = 6000
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+label = "pause with R2 held: the granted quest items"
+press = ["start", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+label = "R: the map page"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 4, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 300
+
+# the page turn runs its 16 ticks before the next R is read (KaleidoScope_SetupPageSwitch)
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 60
+
+# gate-lock: ticks
+
+[[step]]
+label = "R: the quest status page, the cursor at its left edge"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 4, op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "quest-hearts-and-tokens"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 65536
+
+[[step]]
+label = "stick right: in from the left edge, the Stone of Agony's place (21)"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 21 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "quest-cursor-white"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 21
+
+[[step]]
+label = "stick down: the Gold Skulltula token (23)"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 23 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "quest-cursor-token"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 23
+
+[[step]]
+label = "stick down: Zelda's Lullaby (12), owned"
+press = ["down"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 12 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "quest-cursor-song-owned"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 12
+
+[[step]]
+label = "stick right: Epona's Song (13), not owned"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 13 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "quest-cursor-song-not-owned"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 13
+
+[[step]]
+label = "stick up: the token (23), from Epona's place"
+press = ["up"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 23 }
+timeout = 120
+
+[[step]]
+label = "stick right: the heart piece point (24)"
+press = ["right"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 24 }
+timeout = 120
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "quest-cursor-heart-piece"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 24
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 300

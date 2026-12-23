@@ -1,0 +1,108 @@
+# The walking charge (Player_Action_80844E68 -> func_80840058, Player_Action_80845000 / 80845308): charging, the stick walks Link at a fifth of
+# its linear speed (Math_AsymStepToF up 1.0, down 0.5) without turning him (PLAYER_STATE1_PARALLEL): stick up from the camera behind him is the
+# forward walk (link_fighter_power_kiru_walk, clip 81; walking 1), stick to the side of the camera the side walk (power_kiru_side_walk, 82;
+# walking 2). Letting go of B while walking spins. OOT_SWORD_MOVE word 1: charge | walking << 16; word 4: his speed (Q12); word 5: yaw | shape yaw << 16.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/sword.env (add `devram` until the moves fit 2 MB).
+name = "oot-sword-walk-charge-kokiri"
+title = "Kokiri Forest: Link walks while he charges the spin"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the lawn with the Kokiri Sword on B once Kokiri gameplay is live (R1+R2 held)"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 300 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "swing and hold B: the charge"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 6 }
+timeout = 60
+[[step]]
+label = "the wait loop (charge settled past 0.1)"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 4, size = 2, op = "ge", value = 410 }
+timeout = 60
+[[step]]
+label = "stick up: the forward walk"
+press = ["square"]
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 6, size = 1, op = "eq", value = 1 }
+timeout = 10
+[[step]]
+label = "the walk loop plays"
+press = ["square"]
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 81 }
+timeout = 4
+[[step]]
+label = "he moves (speed above zero)"
+press = ["square"]
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 16, size = 4, op = "gt", value = 0, signed = true }
+timeout = 10
+[[step]]
+label = "walk on"
+press = ["square"]
+lstick = [128, 0]
+hold = 20
+[[step]]
+label = "stick to the side: the side walk"
+press = ["square"]
+lstick = [255, 128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 6, size = 1, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+label = "the side walk loop"
+press = ["square"]
+lstick = [255, 128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 82 }
+timeout = 4
+[[step]]
+label = "let go of B while walking: the spin"
+lstick = [255, 128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 1, size = 1, op = "ge", value = 24 }
+timeout = 4
+[[step]]
+label = "let it finish"
+lstick = [128, 128]
+hold = 60
+[[step]]
+checkpoint = "walk-charge-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 2
+note = "the sword is held"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "every sound the moves asked for is cooked"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

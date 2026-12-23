@@ -1,0 +1,201 @@
+# Saria's talk gestures (z_en_sa.c EnSa_Idle, EnSa_Animate; game/src/villager.rs saria_idle). 0x1002: she holds out her hand on its
+# first box (EnSa_ExtendRightHand) and puts her hands to her face on its third (EnSa_HandsToFace). Its close sets
+# INFTABLE_SARIA_NOTICED_FAIRY: idle, she puts her hands behind her back (EnSa_HandsBehindBack). 0x1003 brings them out on its first box
+# (EnSa_HandsOutFromBehindBack: the side-to-back clip reversed).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk build).
+
+name = "oot-saria-gestures"
+title = "Kokiri Forest: Saria's gestures while she talks and while she waits"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1+L2 for the start hook: Link in front of Saria (tests/walks/talk.env OOT_PLAYER_START_L1R1L2)"
+press = ["l1", "r1", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -11 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+[[step]]
+checkpoint = "sa-standing"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock: ticks
+[[step]]
+label = "A talks (0x1002)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+label = "box 0 finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "hold 30 game frames on box 0"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+[[step]]
+checkpoint = "sa-1002-box0"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock: ticks
+[[step]]
+label = "A turns box 0"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+label = "box 1 finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "hold 30 game frames on box 1"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+[[step]]
+checkpoint = "sa-1002-box1"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock: ticks
+[[step]]
+label = "A turns box 1"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+label = "box 2 finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "hold 30 game frames on box 2"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+[[step]]
+checkpoint = "sa-1002-box2"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock: ticks
+[[step]]
+label = "A turns box 2"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+label = "A turns each remaining box as it finishes printing until the last one closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the box closed and the follow camera is back"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 0 }
+timeout = 60
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 60 game frames: she puts her hands behind her back"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+[[step]]
+checkpoint = "sa-behind-back"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# gate-lock: ticks
+[[step]]
+label = "A talks (0x1003)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+label = "the first box finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "hold 30 game frames: her hands come out from behind her back"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+[[step]]
+checkpoint = "sa-1003-box0"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4099
+note = "0x1003"
+
+# gate-lock: ticks
+[[step]]
+label = "A turns each box as it finishes printing until the last one closes"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

@@ -1,0 +1,59 @@
+# Route A after the Slingshot: down off the chest's platform, up the fallen ladder (Bg_Ydan_Maruta type 1, its foot at -1094, 280, 1094, its face
+# yaw 0x6000) to door 5's ledge, door 5 and room 1 back to door 0, the lobby's 2F ring to the wall below the 3F ring, up it (the walkthrough's
+# "climb the vines on the right to the top"), along the 3F ring and off its inner edge onto the floor web, which gives way under the fall (route B
+# starts at the fall into basement 1). Closed loop legs (seek) as in route-full-a-tree.walk.
+scene ydan
+solid actors/chest.col 333 360 253 8374
+start -1364 480 1364 24576
+# --- room 2
+seek -1250 1310 r 12 timeout 200 until OOT_PLAYER_HEALTH+8 eq 11 label off the chest's platform, clear of the lift (a walk-off ends in a hang)
+hold 128 128 until ram OOT_PLAYER_POS+4 le 469 timeout 200 buttons cross label A lets go of the edge
+seek -1250 1310 r 12 timeout 200 label into the pit
+seek -1060 1200 r 12 timeout 300 label across the pit, east of the lift
+seek -1124 1124 r 8 mode walk timeout 200 label north-west of the ladder's foot
+seek -1094 1094 r 3 mode walk timeout 100 label at the ladder's foot (south-east of here it rises to the ledge)
+seek -1000 1000 r 2 timeout 90 until OOT_PLAYER_POS+4 ge 290 label on along the ladder's line into it: Link grabs it
+press l1 hold 2 wait 10 label Z: the camera behind Link, on the ladder
+hold 128 0 until ram OOT_PLAYER_POS+4 ge 395 timeout 600 label up the ladder to door 5's ledge
+hold 128 128 for 20 label on the ledge
+place -1040 400 1040 24576
+# door 5 from room 2: its room 2 side is the -x/+z side, Link 27 units out on the axis facing it (yaw 24576)
+seek -990 990 r 6 mode walk timeout 200 label on door 5's axis, room 2 side
+seek -955 955 r 4 mode walk timeout 200 label 27 units in front of door 5, facing it
+seek -920 920 r 2 mode walk timeout 60 until OOT_ACTION_LABEL eq 4 label press on against door 5 until it offers Open
+press cross hold 2 wait 10 label the door is accepted and Link walks through it
+wait until ram OOT_TREE_ROOM eq 1 timeout 300 label room 1 is requested and streamed in
+wait until ram OOT_PLAYER_POS+8 le 901 timeout 400 label past door 5 on the room 1 side
+raw full-a/room1-return.raw.toml
+place -880 400 880 24576
+# --- room 1 back to door 0 (-455,400,455, axis (-0.71,+0.71)): room 1 is on its -x/+z side, Link 27 units out facing it (yaw 24576)
+seek -540 540 r 10 timeout 400 label to door 0's axis, room 1 side
+seek -474 474 r 4 mode walk timeout 200 label 27 units in front of door 0, facing it
+seek -440 440 r 2 mode walk timeout 60 until OOT_ACTION_LABEL eq 4 label press on against door 0 until it offers Open
+press cross hold 2 wait 10 label the door is accepted and Link walks through it
+wait until ram OOT_TREE_ROOM eq 0 timeout 300 label the lobby is requested and streamed in
+wait until ram OOT_PLAYER_POS+8 le 420 timeout 400 label past door 0 on the lobby side
+wait 16 label let the walk and shutter close finish
+place -400 400 400 24576
+# --- the lobby: the 2F ring back past the Map chest to the wall below the 3F ring (wall polys 581..593, x 240..416, z 240..416, y 360..1000)
+seek -288 436 r 30 timeout 300 label along the 2F ring
+seek -77 445 r 30 timeout 300
+seek 117 434 r 30 timeout 300
+seek 160 380 r 15 timeout 200
+seek 218 311 r 8 mode walk timeout 200 label beside the Map chest
+seek 225 275 r 6 mode walk timeout 200 label in front of the wall
+raw route-full-a.wall.toml
+seek 330 380 r 2 timeout 100 until OOT_PLAYER_POS+4 ge 368 label into the wall (north-east): Link grabs it
+press l1 hold 2 wait 10 label Z: the camera behind Link, on the wall
+hold 128 0 until ram OOT_PLAYER_POS+4 ge 840 timeout 400 label up the wall to the 3F ring's height
+hold 255 128 until ram OOT_PLAYER_HEALTH+8 le 2 timeout 160 label right along the wall's top until Link steps off onto the 3F ring (action Idle or Run)
+wait 20 label on the 3F ring
+wait until ram OOT_PLAYER_POS+4 ge 790 timeout 5 label Link stands at 3F height
+place 20 800 316 0
+# the 3F ring is fenced on its inner side except at its south-west platform (host: Link walks off only from about (-210,-210)): round the ring
+# by the north and west to that platform, then off its edge toward the centre: Link falls onto the floor web, which gives way under him
+seek 0 300 r 25 timeout 300 label 3F ring, north
+seek -220 220 r 25 timeout 300 label 3F ring, north-west
+seek -300 0 r 25 timeout 300 label 3F ring, west
+seek -240 -240 r 15 timeout 300 label the south-west platform over the web
+seek 0 0 r 10 timeout 150 until OOT_PLAYER_POS+4 lt 700 label off the platform's edge toward the centre: the fall onto the floor web

@@ -1,0 +1,13 @@
+# The camera can still face away from the block when the push finishes.
+# Recenter behind Link only for that half of the yaw range.
+[[step]]
+when = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = -16384, value_hi = 16384 }
+[[step.body]]
+press = ["l1"]
+lstick = [128,128]
+hold = 12
+
+[[step]]
+label = "R5 run against the block until climbing is available"
+lstick = [128,0]
+hold = 16

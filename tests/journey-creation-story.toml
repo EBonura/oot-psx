@@ -1,0 +1,866 @@
+# The Deku Tree's ending with the creation story between its Kokiri parts (build `skipfront,skipprologue,dekutest,bosstest,bosscleared,
+# bosspilot,gatelock,gateseed,devram`): the lair's route to the blue warp's arrival as tests/prelude-deku-ending-a.toml has it, then
+# every part of gKokiriForestKokiriEmeraldPart1Cs to Part9Cs in the scene its destination loads (game/src/ending.rs HOPS): Part1 in
+# Kokiri Forest (layer 5), Part2 and Part3 in the cutscene map (layers 5, 4), Part4 and Part5 in Gerudo Valley (5, 4), Part6 on Death
+# Mountain Trail (4), Part7 in Kokiri Forest (4), Part8 in the cutscene map (6), Part9 in Kokiri Forest (6), then play again by
+# ENTR_KOKIRI_FOREST_11. Each line is turned with Cross once its page is fully shown. A checkpoint at each listed clock of each part
+# (OOT_ENDING_STATE: 0 the part's layer, 0 between parts; 1 its clock; 2 parts finished) for the side-by-side with the N64.
+
+name = "oot-creation-story"
+title = "The Deku Tree's ending through the creation story: nine parts in four scenes"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+
+[[step]]
+label = "Wait for Kokiri to initialize before reading exit contacts"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 3000
+
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 4500
+
+[[step]]
+label = "the heart container floats where Gohma fell"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "Link accepts the heart and the world actor disappears"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+label = "The fourth heart applies after the item presentation starts"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 0, signed = true, op = "ge", value = 64 }
+timeout = 3000
+
+[[step]]
+checkpoint = "heart-taken"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "ge"
+value = 64
+note = "a fourth heart"
+
+[[step]]
+label = "the blue warp waits for Link"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+checkpoint = "warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Link steps in and the white fade takes him to Kokiri Forest"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 4000
+
+[[step]]
+label = "p1: scene 85, layer 5, clock 20"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 20" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 20) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p1-0020"
+golden = false
+
+[[step]]
+label = "p1: scene 85, layer 5, clock 140"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 140" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 140) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p1-0140"
+golden = false
+
+[[step]]
+label = "p1: scene 85, layer 5, clock 400"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 400" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 400) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p1-0400"
+golden = false
+
+[[step]]
+label = "p1: scene 85, layer 5, clock 452"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 452" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 452) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p1-0452"
+golden = false
+
+[[step]]
+label = "p1: scene 85, layer 5, clock 540"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 540" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 0 && i32(OOT_ENDING_STATE + 4) >= 540) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p1-0540"
+golden = false
+
+[[step]]
+label = "p2: scene 71, layer 5, clock 30"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 30" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 30) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p2-0030"
+golden = false
+
+[[step]]
+label = "p2: scene 71, layer 5, clock 120"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 120" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 120) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p2-0120"
+golden = false
+
+[[step]]
+label = "p2: scene 71, layer 5, clock 220"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 220" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 220) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p2-0220"
+golden = false
+
+[[step]]
+label = "p2: scene 71, layer 5, clock 300"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 300" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 300) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p2-0300"
+golden = false
+
+[[step]]
+label = "p2: scene 71, layer 5, clock 350"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 350" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 1 && i32(OOT_ENDING_STATE + 4) >= 350) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p2-0350"
+golden = false
+
+[[step]]
+label = "p3: scene 71, layer 4, clock 60"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 60" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 60) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p3-0060"
+golden = false
+
+[[step]]
+label = "p3: scene 71, layer 4, clock 200"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 200" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 200) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p3-0200"
+golden = false
+
+[[step]]
+label = "p3: scene 71, layer 4, clock 350"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 350" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 350) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p3-0350"
+golden = false
+
+[[step]]
+label = "p3: scene 71, layer 4, clock 500"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 500" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 500) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p3-0500"
+golden = false
+
+[[step]]
+label = "p3: scene 71, layer 4, clock 650"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 650" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 650) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p3-0650"
+golden = false
+
+[[step]]
+label = "p3: scene 71, layer 4, clock 790"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 790" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 2 && i32(OOT_ENDING_STATE + 4) >= 790) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p3-0790"
+golden = false
+
+[[step]]
+label = "p4: scene 90, layer 5, clock 30"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 3 && i32(OOT_ENDING_STATE + 4) >= 30" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 3 && i32(OOT_ENDING_STATE + 4) >= 30) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p4-0030"
+golden = false
+
+[[step]]
+label = "p4: scene 90, layer 5, clock 100"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 3 && i32(OOT_ENDING_STATE + 4) >= 100" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 5 && i32(OOT_ENDING_STATE + 8) == 3 && i32(OOT_ENDING_STATE + 4) >= 100) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p4-0100"
+golden = false
+
+[[step]]
+label = "p5: scene 90, layer 4, clock 30"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 4 && i32(OOT_ENDING_STATE + 4) >= 30" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 4 && i32(OOT_ENDING_STATE + 4) >= 30) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p5-0030"
+golden = false
+
+[[step]]
+label = "p5: scene 90, layer 4, clock 100"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 4 && i32(OOT_ENDING_STATE + 4) >= 100" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 90 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 4 && i32(OOT_ENDING_STATE + 4) >= 100) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p5-0100"
+golden = false
+
+[[step]]
+label = "p6: scene 96, layer 4, clock 40"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 96 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 5 && i32(OOT_ENDING_STATE + 4) >= 40" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 96 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 5 && i32(OOT_ENDING_STATE + 4) >= 40) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p6-0040"
+golden = false
+
+[[step]]
+label = "p6: scene 96, layer 4, clock 120"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 96 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 5 && i32(OOT_ENDING_STATE + 4) >= 120" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 96 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 5 && i32(OOT_ENDING_STATE + 4) >= 120) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p6-0120"
+golden = false
+
+[[step]]
+label = "p6: scene 96, layer 4, clock 200"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 96 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 5 && i32(OOT_ENDING_STATE + 4) >= 200" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 96 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 5 && i32(OOT_ENDING_STATE + 4) >= 200) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p6-0200"
+golden = false
+
+[[step]]
+label = "p7: scene 85, layer 4, clock 30"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 6 && i32(OOT_ENDING_STATE + 4) >= 30" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 6 && i32(OOT_ENDING_STATE + 4) >= 30) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p7-0030"
+golden = false
+
+[[step]]
+label = "p7: scene 85, layer 4, clock 100"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 6 && i32(OOT_ENDING_STATE + 4) >= 100" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 6 && i32(OOT_ENDING_STATE + 4) >= 100) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p7-0100"
+golden = false
+
+[[step]]
+label = "p7: scene 85, layer 4, clock 180"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 6 && i32(OOT_ENDING_STATE + 4) >= 180" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 4 && i32(OOT_ENDING_STATE + 8) == 6 && i32(OOT_ENDING_STATE + 4) >= 180) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p7-0180"
+golden = false
+
+[[step]]
+label = "p8: scene 71, layer 6, clock 60"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 60" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 60) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p8-0060"
+golden = false
+
+[[step]]
+label = "p8: scene 71, layer 6, clock 150"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 150" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 150) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p8-0150"
+golden = false
+
+[[step]]
+label = "p8: scene 71, layer 6, clock 300"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 300" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 300) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p8-0300"
+golden = false
+
+[[step]]
+label = "p8: scene 71, layer 6, clock 450"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 450" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 450) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p8-0450"
+golden = false
+
+[[step]]
+label = "p8: scene 71, layer 6, clock 600"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 600" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 600) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p8-0600"
+golden = false
+
+[[step]]
+label = "p8: scene 71, layer 6, clock 680"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 680" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 71 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 7 && i32(OOT_ENDING_STATE + 4) >= 680) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p8-0680"
+golden = false
+
+[[step]]
+label = "p9: scene 85, layer 6, clock 20"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 20" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 20) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p9-0020"
+golden = false
+
+[[step]]
+label = "p9: scene 85, layer 6, clock 150"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 150" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 150) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p9-0150"
+golden = false
+
+[[step]]
+label = "p9: scene 85, layer 6, clock 300"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 300" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 300) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p9-0300"
+golden = false
+
+[[step]]
+label = "p9: scene 85, layer 6, clock 700"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 700" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 700) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p9-0700"
+golden = false
+
+[[step]]
+label = "p9: scene 85, layer 6, clock 1000"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 1000" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 1000) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p9-1000"
+golden = false
+
+[[step]]
+label = "p9: scene 85, layer 6, clock 1150"
+until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 1150" }
+max_iter = 60
+timeout = 60000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_SCENE_ID) == 85 && i32(OOT_ENDING_STATE) == 6 && i32(OOT_ENDING_STATE + 8) == 8 && i32(OOT_ENDING_STATE + 4) >= 1150) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+checkpoint = "p9-1150"
+golden = false
+
+[[step]]
+label = "Part9's destination: the nine parts are over"
+until = { kind = "expr", expr = "i32(OOT_ENDING_STATE + 8) == 9" }
+max_iter = 60
+timeout = 20000
+[[step.body]]
+wait_until = { kind = "expr", expr = "(i32(OOT_ENDING_STATE + 8) == 9) || (i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1)" }
+timeout = 20000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_MESSAGE_STATE) != 0 && i32(OOT_MESSAGE_STATE + 20) == 1" }
+[[step.body.body]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 0 }
+timeout = 100
+
+[[step]]
+label = "ENTR_KOKIRI_FOREST_11 loads Kokiri Forest again at black: Link stands at its spawn (spot04 spawn 11, (1790, 0, 135))"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 1790 }
+timeout = 3000
+
+[[step]]
+label = "Let the arrival fade lift before checking for a visible scene"
+wait = 1000
+
+[[step]]
+checkpoint = "play-after-ending"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+offset = 0
+signed = true
+op = "eq"
+value = 85
+note = "Kokiri Forest"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+offset = 0
+op = "eq"
+value = 12
+note = "the Deku Tree, the lair, the warp's Kokiri, the story's eight scene loads and ENTR_KOKIRI_FOREST_11"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no part plays any more"
+
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

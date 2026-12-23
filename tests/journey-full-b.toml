@@ -1,0 +1,23 @@
+# Cold controller journey. The routecheck guest lacks the developer stack watermark.
+name = "oot-full-b"
+title = "Cold boot through Gohma and the Kokiri Emerald"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: include openings/kokiri-equipped-to-drawn-sword.toml
+# gate-lock: include openings/kokiri-drawn-sword-to-shop-return.toml
+# gate-lock: include openings/kokiri-shop-return-to-mido.toml
+# gate-lock: include openings/mido-passage.toml
+# gate-lock: include openings/retail-collision.toml
+# gate-lock: include openings/kokiri-blocks.toml
+# gate-lock: include route-full-a.toml
+# gate-lock: ticks nested
+# gate-lock: include route-full-b.toml
+# gate-lock: include prelude-deku-ending-a.toml
+# gate-lock: include prelude-deku-ending-b.toml

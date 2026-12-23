@@ -1,0 +1,210 @@
+# Inside the Deku Tree, room 2: the Slingshot chest (En_Box 00a1 at -1391, 480, 1391, get-item 0x05) through the room kit. A build with
+# `skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed`: R1 sets Link before door 5 on the room 2 side and requests room 2 (R1 again: the
+# room 1 side, then room 2 again); R2 sets him 38 units in front of the chest, facing it. The room kit (chest, collision, light, Slingshot model and text)
+# is admitted for room 2 and released with it: OOT_ROOM_KIT = [live, base mark, end mark, mark after the last retire], the base and the mark after a
+# retire are equal after a round trip. OOT_CHEST_STATE words: 0 room, 1 chest (1 closed, 2 opening, 3 open), 2 treasure flag, 3 item phase + 1,
+# 4 owned equipment, 5 equipped, 6 sword awards, 7 Slingshot (item 6) | seeds << 8. OOT_TREE_ROOM_VBLANKS: vblanks the last room change took.
+
+name = "oot-chest-slingshot-dbg"
+title = "Inside the Deku Tree: the Slingshot chest of room 2 opens through the room kit"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-no-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "room 0 (the lobby) has no chest kit yet: no kit is resident"
+
+[[step]]
+label = "R1: Link is set before door 5 on the room 2 side and room 2 is requested"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 2 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room2-kit-admitted"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the room kit is live"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 2
+note = "room 2"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Slingshot chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 255
+note = "no Slingshot yet (item 0xff)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM_VBLANKS"
+offset = 0
+signed = true
+op = "le"
+value = 400
+note = "the room 2 change (black frame, room kit from the disc, mesh, actors) took at most 400 vblanks (246 measured)"
+
+[[step]]
+label = "L1: Link on room 2's lower floor (y 280), 64 units south of the climbable wall that leads up to the chest's platform"
+press = ["l1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait = 30
+
+[[step]]
+lstick = [128, 0]
+hold = 200
+
+[[step]]
+checkpoint = "dbg"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE x"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE y"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE z"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE flags"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE cam"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE mark"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE slot_end"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KIT_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE ledge_end"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 4
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE base"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 8
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE end"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 123456789
+note = "PROBE loaderr"

@@ -1,0 +1,77 @@
+# Cold file 1. Hold L1 across Talk closure so a lost target cannot hide input leakage.
+# A valid Speak prompt must survive a fresh Cross within the ten-update cooldown.
+name = "oot-kokiri-talk-cooldown"
+title = "Ignore an immediate second press after Talk, allow a later fresh press"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-shop.toml
+# gate-lock: include openings/awning-first.toml
+[[step]]
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, op = "eq", value = 0 }
+timeout = 40
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 3
+checkpoint = "early-offer"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 14
+[[step]]
+sync = "poll"
+press = ["l1","cross"]
+hold = 3
+checkpoint = "ignore-mash"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 9
+[[step]]
+when = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 0 }
+[[step.body]]
+sync = "poll"
+label = "New press after ten ticks"
+press = ["l1","cross"]
+hold = 3
+# gate-lock: ticks
+# gate-lock: include openings/awning-repeat.toml
+[[block]]
+name = "awning-next"
+[[block.step]]
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 150
+[[block.step]]
+press = ["l1","cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 20
+# gate-lock: include openings/kokiri-blocks.toml

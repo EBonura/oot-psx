@@ -1,0 +1,11 @@
+# Deku Tree room 1 and back: the lobby walk, door 0 into room 1, the hint scrub, then the same door 0 in the other direction (room 1 to the lobby), with the pad alone.
+# Walking back through door 0 into the lobby after the hint: change_tree_room asked the lobby (a chest room by its actor list) for a room kit, Box Init refused the lobby chest (not a native actor yet) and the room change panicked (82aa914). Walks never backtracked, so none saw it.
+include deku-room1.walk
+# the hint is over and the bars are up: back to door 0 (-455,400,455), which faces yaw -8192; its axis runs (-0.71,+0.71), room 1 is on the +z side
+hold 225 47 until ram OOT_PLAYER_POS+0 ge -650 timeout 200 label back toward door 0: the stick bytes are written for the guest camera (h = camera yaw - atan2(sx, up); 32010 after the hint)
+hold 150 3 until ram OOT_PLAYER_POS+0 ge -540 timeout 200 label toward the door
+hold 93 6 until ram OOT_PLAYER_POS+8 le 500 timeout 200 label on the door axis
+hold 91 6 until ram OOT_PLAYER_POS+8 le 478 timeout 100 label onto the axis, 27 units from the door
+press cross hold 2 wait 10 sx 91 sy 6 label the door is accepted and Link walks through it
+wait until ram OOT_TREE_ROOM eq 0 timeout 400 label room 0 (the lobby) is requested and streamed in
+wait 60

@@ -1,0 +1,115 @@
+# En_Wonder_Talk2, talkMode 1 (forced): the spot at (861,34,-340) (params 0x461F: text 0x218, switch 0x1F, rot.z 3 = range 120) starts Navi's text
+# when Link comes within 40 + 120 = 160 units (func_80B3A4F8) without A, once: closing it sets switch 0x1F (kept in the save) and the spot stops.
+# Link walks in, the text opens, A closes it; walking out and in again opens nothing. The other three spots of the room are lock-only (talkMode 3).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env, holding R2 and L2.
+
+name = "oot-talk2-navi-kokiri"
+title = "Kokiri Forest: Navi's text spot opens its text once"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (R2 and L2 held)"
+press = ["r2", "l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 861 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+[[step]]
+label = "walk in until the text opens by itself"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 80
+
+[[step]]
+checkpoint = "text-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+size = 4
+op = "eq"
+value = 536
+note = "0x218: Navi's first line"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 4
+size = 4
+op = "eq"
+value = 1
+note = "the forced text started once"
+
+[[step]]
+label = "the page prints"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 10
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "walk back out of the volume"
+lstick = [128, 255]
+hold = 60
+
+# gate-lock: ticks
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "and in again"
+lstick = [128, 0]
+hold = 60
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "no-repeat"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WORLD"
+offset = 4
+size = 4
+op = "eq"
+value = 1
+note = "still one start: the switch is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "no box"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "next"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

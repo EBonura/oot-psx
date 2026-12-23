@@ -1,0 +1,19 @@
+[package]
+name = "n64ref"
+version = "0.1.0"
+edition = "2021"
+description = "N64 RDRAM ground-truth readers and the title parity capture loop for oot-psx."
+
+[[bin]]
+name = "retail-capture"
+path = "src/retail_capture.rs"
+
+[[bin]]
+name = "retail-pair"
+path = "src/retail_pair.rs"
+
+# Standalone host workspace, like tools/oot-extract and tools/warpcheck.
+[workspace]
+
+[profile.release]
+opt-level = 3

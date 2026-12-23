@@ -1,0 +1,687 @@
+[[step]]
+press = ["cross"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+# Actual msg_0x1033.omsg contains nine pages. Preserve all native Next/Linked
+# boundaries and reveal completion; only the final End closes Mido/event04.
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4147 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+checkpoint = "native-mido-text-4147-page-0"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+wait = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4306 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+checkpoint = "native-mido-text-4306-page-1"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+wait = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4306 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+wait = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4306 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 3 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+wait = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4306 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+wait = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4306 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+wait = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4307 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 6 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+checkpoint = "native-mido-text-4307-page-6"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 6
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4148 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+checkpoint = "native-mido-text-4148-page-7"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, signed = true, op = "eq", value = 4148 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, signed = true, op = "eq", value = 8 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, signed = true, op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+press = ["l1"]
+checkpoint = "native-mido-text-4148-page-8"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 8
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+press = ["l1","cross"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_MIDO_FLAGS", offset = 8, signed = true, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+hold = 200
+
+[[step]]
+press = ["l1"]
+checkpoint = "native-mido-earned-equipment-aside"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 2
+
+
+# Mido steps aside while the camera still faces him. Turn at low stick
+# magnitude before latching L1 to keep the approach inside the corridor.
+# On the scene-clock build the poll turn reaches yaw 15164 at the hold.
+# Keep the corridor and camera checks independent of the stick calibration.
+[[step]]
+# gate-lock: fixed-only
+lstick = [80,108]
+hold = 2
+[[step]]
+# gate-lock: polls-only
+lstick = [85,108]
+hold = 2
+[[step]]
+lstick = [128,128]
+hold = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+checkpoint = "native-mido-sustained-parallel-camera-readback"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_STATE"
+offset = 8
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 12
+op = "eq"
+value = 4369
+
+# Hold L1 through the approach and the crossing to preserve the measured yaw.
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 14900, value_hi = 15500 }
+timeout = 20
+
+# Cross to the Z 100..120 corridor without overshooting its eastern edge.
+[[step]]
+# gate-lock: fixed-only
+press = ["l1"]
+lstick = [188,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 105 }
+timeout = 200
+# On the free-running disc, coast from Z 99 to 102 during the neutral hold.
+[[step]]
+# gate-lock: polls-only
+press = ["l1"]
+lstick = [188,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 98 }
+timeout = 200
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+checkpoint = "native-mido-original-south-corridor"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = 1467
+value_hi = 1495
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 100
+value_hi = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = 14900
+value_hi = 15500
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 100 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 120 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = true, op = "ge", value = 14900 }
+timeout = 1
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, signed = true, op = "le", value = 15500 }
+timeout = 1
+[[step]]
+# gate-lock: fixed-only
+press = ["l1"]
+lstick = [117,19]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 1720 }
+timeout = 200
+# Establish the heading before steering left. Starting on a diagonal
+# rotates the camera and sends Link north of the passage on the free-running disc.
+[[step]]
+# gate-lock: polls-only
+press = ["l1"]
+lstick = [128,19]
+hold = 12
+[[step]]
+# gate-lock: polls-only
+press = ["l1"]
+lstick = [116,29]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 1720 }
+timeout = 200
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 1
+checkpoint = "native-mido-original-passage-earned-equipped"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "ge"
+value = 1720
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 100
+value_hi = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = 14900
+value_hi = 15500
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 4369

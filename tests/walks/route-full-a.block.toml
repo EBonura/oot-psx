@@ -1,0 +1,25 @@
+
+# The final seek also stops when X/Z reach the target. Require actual descent
+# below the 3F rim before handing the controller route to the basement leg.
+[[step]]
+checkpoint = "deku-web-descent"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "lt"
+value = 700
+
+# Navi's forced texts and the Meeting's pages (timings in ticks: the route says `ticks nested`).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 20

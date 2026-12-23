@@ -1,0 +1,688 @@
+# New Game journey for oot-psx: title, file select, the whole prologue (Link's
+# House sleep, the Hyrule Field nightmare, Navi's flythrough, the wake-up),
+# then Kokiri Forest gameplay and a walk. Real front end, pad presses only: no
+# debug jumps and no skip features.
+#
+# Why this route: an arena one chunk too small for the nightmare beat once
+# froze New Game on a black screen after the first beat, while every gate that
+# jumped straight to Kokiri stayed green. Only this route sees it.
+#
+#   psoxide-gate run tests/journey.toml --disc dist/oot-psx.cue --strict
+#
+# The prologue is anchored on what is on screen, not on tick counts: each beat
+# waits for the cut to black and for the next scene to fade in, so a build that
+# loads slower or faster still lines up. A freeze shows up as a wait that times
+# out, with the frozen frame in the report. Goldens are CPU frames at 1x for the
+# still moments only (file select, gameplay); the title and the cutscenes are
+# animated, so they get liveness and render-matrix checks instead. Re-bless with
+# `psoxide-gate bless tests/journey.toml` after a deliberate visual change.
+
+name = "oot"
+title = "Ocarina of Time (oot-psx): stable camera and semantic walking"
+disc = ["dist/oot-psx.cue"]
+max_ticks = 32000
+symbols = ["dist/oot-psx.map"]
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "wait for native PRESS START before sending the fresh title button"
+wait_until = { kind = "pixels", color = [255,30,30], color_tol = 50, region = { x = 119, y = 174, w = 75, h = 10 }, min_count = 20 }
+timeout = 600
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+checkpoint = "file-select"
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "gameplay starts when the heart strip shows"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 3600
+
+# The observer describes the frame being built. Reach its semantic frame,
+# then allow the preceding completed display flip before comparison.
+# Keep the accepted WP02 settled golden and its exact tolerance unchanged.
+# The golden below is gameplay frame 80 exactly. The shipping build runs catch-up ticks after a slow
+# frame, so the published frame counter advances in bursts and which frame this capture lands on
+# depends on the render speed. Run this checkpoint on a disc built with OOT_FEATURES=lockstep
+# (one tick per frame, see game/src/frametime.rs); every other check holds on either build.
+[[step]]
+label = "accepted settled gameplay frame"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, op = "ge", value = 80 }
+timeout = 2400
+
+# The tick counter is written before the flip that shows that tick, which follows after a few
+# vblanks that move with the frame's CPU cost: wait past it so the capture is the same frame on
+# builds that differ by a few thousand cycles per tick.
+[[step]]
+wait = 4
+
+[[step]]
+checkpoint = "kokiri-start-settled-semantic"
+# Only this animated villager differs in simulation phase between releases.
+# Full-frame renderer coverage is the following unmasked checkpoint.
+mask = [{ x = 44, y = 27, w = 13, h = 43 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 120
+[[step.assert]]
+kind = "pixels"
+color = [200, 30, 30]
+color_tol = 60
+region = { x = 20, y = 18, w = 50, h = 14 }
+min_count = 12
+note = "HUD hearts"
+
+[[step]]
+checkpoint = "kokiri-start-settled-renderer"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 12
+size = 4
+op = "eq"
+value = 2
+note = "two visible villagers"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 16
+size = 1
+op = "eq"
+value = 12
+note = "first visible villager ID"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 17
+size = 1
+op = "eq"
+value = 16
+note = "second visible villager ID"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 18
+size = 2
+op = "gt"
+value = 0
+note = "first villager emitted primitives"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 20
+size = 2
+op = "gt"
+value = 0
+note = "second villager emitted primitives"
+
+# The shared ordinary-pad fragment includes walking and a neutral segment.
+# Persistent camera state can differ across builds, so this destination has
+# semantic and full renderer coverage; immutable visual coverage is above.
+[[step]]
+label = "shared normal-pad walking destination"
+tape = "tests/tapes/stable-camera-walk.pxtape"
+tape_rebase = true
+
+[[step]]
+# The unchanged 161-sample tape now ends at (164,0,713): its forward push meets the 48-unit wall at
+# x=146, which the native ledge owner jumps, catches and climbs (before it, the wall stopped the
+# child at (146,-56,681) on the lower floor). Layout polling phase can shift a unit; the tape stays exact.
+checkpoint = "kokiri-walk-stable-semantic"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 10
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 120
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+offset = 0
+op = "between"
+value = 85
+value_hi = 85
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 24
+op = "between"
+value = 163
+value_hi = 165
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 28
+signed = true
+op = "between"
+value = 0
+value_hi = 0
+note = "on top of the platform the child climbed"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 32
+op = "between"
+value = 712
+value_hi = 714
+
+[[step.assert]]
+kind = "presenting"
+window = 480
+min_changes = 78
+note = "at least the installed font baseline's 78 actual rendered display flips over last eight seconds"

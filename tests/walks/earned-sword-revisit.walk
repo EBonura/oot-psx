@@ -1,0 +1,22 @@
+# Kokiri Forest (spot04), journey-earned-sword-equipment after the sword chest: from the chest front back across the training ground to the training-area
+# mouth of the tunnel, so the journey can crawl out and back and revisit the chest. The walk back from the tunnel exit to the chest (the L1-held legs of the
+# recorded revisit, earned-sword-revisit.tail.toml) still passes as recorded: its camera is the latched Parallel camera, which does not move.
+# Link stands at x -232, z 2211 facing -z (shape yaw -32768, the turn after the item pose); the item camera hands the view back and Camera_Normal1 swings it
+# round behind him (input yaw -32768 after about 130 ticks). A planned walk starts from that settled camera: from the mid-swing camera the stick legs drift,
+# and L1 must not be used here, the chest is a Z target (the guest's L1 near the chest is the friendly focus camera, which the host does not model). From the
+# settled camera the host FollowCam agrees with the guest (probed: after 30, 60 and 120 ticks of stick up the guest stands at -208,1989 / -200,1754 /
+# -200,1493, the host at -215,1988 / -200,1749 / -200,1493). The chest's Dyna collision is solid for Link and ignored by the camera (COLPOLY_IGNORE_CAMERA).
+scene spot04
+solid actors/chest.col -232 178 2245
+start -232 178 2211 -32768 cam -32768
+wait 100
+autocheck 40 80
+goto -238 1500 r 30 label back down the path from the chest
+goto -787 1500 r 8 stair 140 label across the training ground to the mouth of the tunnel
+zhold on
+wait 40 label L1 latches the camera (no Z target out here: the sign at -273 2173 is far behind)
+goto -785 1445 r 6 label to the mouth
+goto -785 1405 r 4 label up to the wall
+push -785 1370 until prompt cap 60 label into the wall until the crawlspace offer shows
+zhold off
+raw earned-sword-revisit.crawl.toml

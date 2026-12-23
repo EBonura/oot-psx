@@ -1,0 +1,158 @@
+# Kokiri text with the Kokiri Emerald (EnKo_GetTextIdChild; game/src/ko_text.rs): SELECT held while the test hook runs gives Link the
+# Emerald (quest bit 18, as the Gohma blue warp sets it). The type 1 Kokiri then opens 0x1043 instead of 0x1005, and again on the next
+# talk: the Emerald line comes before the INFTABLE_1E check and does not set the flag.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk build).
+
+name = "oot-talk-ko-emerald"
+title = "Kokiri Forest: a Kokiri's line once Link has the Kokiri Emerald"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the type 1 Kokiri (tests/walks/talk.env default) once Kokiri gameplay is live"
+press = ["select"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle 60 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+
+[[step]]
+label = "A talks (1)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "talk-1-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4163
+note = "0x1043: the Emerald line, not 0x1005"
+
+[[step]]
+label = "the first page finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "talk-1-printed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4163
+note = "the same line, its first page printed (the picture to set beside the retail one)"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the box closed and the follow camera is back"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 0 }
+timeout = 60
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+
+[[step]]
+label = "A talks (2)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "talk-2-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4163
+note = "0x1043 again: no first-talk flag path"
+
+[[step]]
+label = "the first page finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "talk-2-printed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4163
+note = "the same line, its first page printed (the picture to set beside the retail one)"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the box closed and the follow camera is back"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 0 }
+timeout = 60
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

@@ -1,0 +1,156 @@
+# The Know-It-All Brothers' House (kokiri_home, scene 0x26): Link walks in and talks to the brother at (64,0,-108), an En_Ko of type 7
+# (z_en_ko.c EnKo_CanSpawn keeps types 7, 8 and 11 here for the child; the five brothers are the house's actor list, run by the Forest
+# owner; outside Kokiri Forest a Kokiri's modelAlpha is 255, func_80A98DB4). His line is 0x1035 (EnKo_GetTextIdChild), a two-choice
+# text: A on its first choice continues the talk with 0x1036 in the same box (EnKo_UpdateTalkState, TEXT_STATE_CHOICE,
+# Message_ContinueTextbox).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build):
+# L1 held at the start hook stands Link 28 units in front of the house's Kokiri spawn, facing the door.
+# Of the house's three type 7 rows only the one at (64,0,-108) (rot.z 0) lives for the child: func_80A99048 kills those whose shape.rot.z
+# is not 0 ((14,9,-36) z 1, (85,0,-84) z 2), as retail RAM in the house shows.
+# The walk to the brother: the house's spawn is (-1,0,-134) facing +z, its fixed camera's yaw 0xAC17 (kokiri_home_scene.bgcam); the stick
+# that heads Link along yaw h degrees is (242 - h) degrees clockwise from straight up. From about (-1,-124), where he stops walking in,
+# the brother lies along yaw 76: stick (150, 215), until x 24. If he stops short or wide of the brother, change the stick or the stop x here.
+
+name = "oot-house-know-it-all-talk"
+title = "The Know-It-All Brothers' House: talk to a brother, his choice continues the talk"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1)"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -1060 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 38 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -134)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -124, value_hi = -74 }
+timeout = 900
+
+[[step]]
+label = "walk toward the type 7 brother at (64,0,-108) until about 40 units short of him"
+lstick = [150, 215]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = 24 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 10 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "house-know-it-all-brothers"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 38
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+note = "the house kit (Kokiri bodies, heart, forest text pack) and the Forest, Lift and Villager owners loaded"
+
+[[step]]
+label = "A talks"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+checkpoint = "house-know-it-all-talk-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 0x1035
+note = "the type 7 brother's line (EnKo_GetTextIdChild)"
+
+[[step]]
+label = "the line's one page (its question and the two answers) finishes printing"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+checkpoint = "house-know-it-all-choice"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 28
+op = "eq"
+value = 16
+note = "the page ends in the two-choice control (Terminal::Choice)"
+
+[[step]]
+label = "A takes the first choice: the talk continues with 0x1036 in the same box"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 0x1036 }
+timeout = 40
+
+[[step]]
+checkpoint = "house-know-it-all-continued"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "the box stayed open (Message_ContinueTextbox)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEXT_LAST_ID"
+op = "eq"
+value = 0x1036
+note = "the continuation came from the house kit's text pack"
+
+[[step]]
+label = "A turns each page until the last one closes the box"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

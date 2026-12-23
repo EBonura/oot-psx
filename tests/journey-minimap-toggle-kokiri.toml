@@ -1,0 +1,76 @@
+# The minimap turned off and on (Minimap_Draw: the N64's L outside Play_InCsMode plays NA_SE_SY_CAMERA_ZOOM_UP 0x4813 and sets
+# R_MINIMAP_DISABLED, a second press plays NA_SE_SY_CAMERA_ZOOM_DOWN 0x4814 and clears it). SELECT stands in for the N64's L.
+# OOT_MINIMAP: word 0 = 1 map drawn | 2 arrows drawn | minimapAlpha << 8 (tests/journey-minimap-kokiri.toml).
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env.
+
+name = "oot-minimap-toggle-kokiri"
+title = "Kokiri Forest: the minimap turned off and back on"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the retail pilot's teleport once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 59 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 59
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "minimap-on"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "eq"
+value = 43523
+note = "map and arrows drawn at minimapAlpha 170"
+
+[[step]]
+label = "SELECT: NA_SE_SY_CAMERA_ZOOM_UP, the map goes off"
+press = ["select"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18451 }
+timeout = 60
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "minimap-off"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "eq"
+value = 0
+note = "R_MINIMAP_DISABLED: nothing drawn"
+
+[[step]]
+label = "SELECT again: NA_SE_SY_CAMERA_ZOOM_DOWN, the map comes back"
+press = ["select"]
+hold_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 18452 }
+timeout = 60
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "minimap-back"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MINIMAP"
+offset = 0
+op = "eq"
+value = 43523
+note = "map and arrows drawn again"

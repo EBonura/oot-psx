@@ -1,0 +1,90 @@
+# Cold file 1. Equip the sword, then charge facing away from the chest.
+name = "oot-kokiri-sword-stride"
+title = "First forward charge stride near the sword chest"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 6000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: include openings/kokiri-spawn-to-equipped-sword.toml
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "Draw the earned Kokiri Sword facing away from the chest"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 1 }
+timeout = 400
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 2 }
+timeout = 800
+[[step]]
+sync = "poll"
+wait = 7
+[[step]]
+sync = "poll"
+label = "Charge the spin after the ordinary slash"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 6 }
+timeout = 600
+[[step]]
+sync = "poll"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 4, size = 2, op = "ge", value = 410 }
+timeout = 180
+[[step]]
+sync = "poll"
+label = "Forward stride while charging"
+press = ["square"]
+lstick = [128,0]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", size = 1, op = "eq", value = 81 }
+timeout = 100
+[[step]]
+checkpoint = "forward-stride"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 8
+op = "eq"
+value = 77824
+note = "z_player.c:9936 negative 2.25 in a 29 phase cycle samples frame 19 of 21"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 6
+size = 1
+op = "eq"
+value = 1
+[[step]]
+sync = "poll"
+label = "Release into a spin"
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 1, size = 1, op = "ge", value = 24 }
+timeout = 100
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 2 }
+timeout = 400
+[[step]]
+checkpoint = "walking-spin-finished"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+op = "eq"
+value = 0

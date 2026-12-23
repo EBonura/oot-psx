@@ -1,0 +1,57 @@
+# gate-lock: ticks nested
+[[step]]
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 200
+
+[[step]]
+label = "settle native parallel camera before moving"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "original lower-floor slope toward the shop"
+press = ["l1"]
+lstick = [105,20]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 550 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "cross original village floor toward shop doorway"
+press = ["l1"]
+lstick = [140,20]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "ge", value = 845 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "original-shop-doorway-approach"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = 823
+value_hi = 883
+[[step]]
+label = "Approach until the door or Navi stops Link"
+press = ["l1"]
+lstick = [46,31]
+hold_until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 45 || i32(OOT_MESSAGE_STATE) != 0" }
+timeout = 45
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+block = "kokiri-shop-door-text"

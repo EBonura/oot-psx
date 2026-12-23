@@ -1,0 +1,79 @@
+# The title's ride over Hyrule Field plays on the field's layer 7, whose actor list stands its own props: fifteen En_Wood02
+# (six large conical trees, three more single trees, the conical and the five small-bush spawners with their five offspring each,
+# EnWood02_SpawnOffspring) and nine Obj_Mure2 (a rock ring and eight bush groups, ObjMure2_SpawnActors). The cook bakes them into
+# the field as layer instances; the title switches them on. OOT_LAYER_CAST counts the switched-on layer actors by kind (rock, bush,
+# direction sign, bean soil, boulder, tree, large tree): 1 rock ring, 6 bush groups (two of the eight have no floor under them and
+# are removed, as EnKusa_SnapToFloor does), 9 trees and 6 large trees. OOT_CS_FRAME beat 5 is the title's cutscene frame.
+# Gate build, no presses: the title runs on its own until its loop frame (1600).
+
+name = "oot-title-cast"
+title = "The title: Hyrule Field's own trees, bushes and rocks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's ride reaches frame 300"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 300" }
+timeout = 3000
+
+[[step]]
+checkpoint = "title-cast-cs0300"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LAYER_CAST"
+offset = 0
+size = 4
+op = "eq"
+value = 1537
+note = "layer 7's rock ring (1) and bush groups (6), no direction sign or soil: bytes 1, 6, 0, 0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LAYER_CAST"
+offset = 4
+size = 4
+op = "eq"
+value = 395520
+note = "no boulder, 9 trees and 6 large trees: bytes 0, 9, 6, 0"
+
+[[step]]
+label = "frame 700"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 700" }
+timeout = 3000
+
+[[step]]
+checkpoint = "title-cast-cs0700"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 1100"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 1100" }
+timeout = 3000
+
+[[step]]
+checkpoint = "title-cast-cs1100"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "frame 1500"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 5 && u32(OOT_CS_FRAME[1]) >= 1500" }
+timeout = 3000
+
+[[step]]
+checkpoint = "title-cast-cs1500"
+golden = false
+[[step.assert]]
+kind = "not_flat"

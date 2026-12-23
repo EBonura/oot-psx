@@ -1,0 +1,168 @@
+# The Deku Tree's ending run by its scripts' own commands (build `skipfront,skipprologue,dekutest,bosstest,bosscleared,bosspilot,gatelock,
+# gateseed,devram`): the route of tests/journey-deku-emerald.toml (prelude-deku-ending-a/-b) with the receipts of the shared reader
+# (OOT_CS_EVENT, beat 5 = the ending) and the ending's light:
+# (1) Part9's gray flash (CS_TRANS_GRAY_FILL_IN 212..216, _OUT 217..228) drew over the frame (word 0: 5 << 16 | gray << 8 | alpha);
+# (2) Part9's START_SEQ at 303 went through cutscene::events (word 1: 5 << 24 | start << 16 | 50, NA_BGM_SPIRITUAL_STONE);
+# (3) Part9's CS_CMD_LIGHT_SETTING at 225 put the scene on layer 6's setting 2 (ambient 100, 90, 90: OOT_ENDING_LIGHT);
+# (3b) Farore (Part7) was drawn with her aura, goddess and light showers (OOT_ENDING_FARORE);
+# (3c) the arrival layer's Door_Warp1 WARP_DESTINATION was killed by its init (Link set down 1415 units from it, DoorWarp1_SetupWarp),
+#      and Part9's green Demo_Effect light (DEMO_EFFECT_LIGHT 0x2112, channel-7 cue id 2, frames 196..216) was drawn growing (OOT_ENDING_FX);
+# (3d) Link arrived 800 up and floated down in okarina_warp_goal before Part1's cue 5 took him on the ground (OOT_ENDING_DESCENT);
+# (4) after the ending, the last music command was Part9's FADE_OUT_SEQ at 710 (100 frames) and its rumble at 782 was asked for.
+
+name = "oot-deku-ending-script"
+title = "The Deku Tree's ending: fills, music, light and rumble from its scripts, and Farore"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+
+# gate-lock: include prelude-deku-seed.toml
+# gate-lock: include prelude-deku-ending-a.toml
+
+[[step]]
+label = "Part9's clock reaches frame 310, past its START_SEQ at 303"
+wait_until = { kind = "ram", sym = "OOT_ENDING_STATE", offset = 4, signed = true, op = "ge", value = 310 }
+timeout = 3000
+
+[[step]]
+checkpoint = "p9-script-receipts"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_EVENT"
+offset = 0
+op = "ge"
+value = 327936
+note = "0x050100: the last fill drawn was the ending's (beat 5) and gray"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_EVENT"
+offset = 0
+op = "le"
+value = 328191
+note = "0x0501FF"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_EVENT"
+offset = 4
+op = "eq"
+value = 83951666
+note = "0x05010032: beat 5 started sequence 50 (NA_BGM_SPIRITUAL_STONE)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_LIGHT"
+offset = 0
+op = "eq"
+value = 6576730
+note = "0x645A5A: spot04 layer 6's light setting 2 (ambient 100, 90, 90), CS_CMD_LIGHT_SETTING at 225, blended by 257"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_FARORE"
+offset = 0
+op = "ge"
+value = 40
+note = "Farore's aura and goddess drawn over Part7 (shown frames 0 to 78, her cue not id 2)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_FARORE"
+offset = 4
+op = "ge"
+value = 20
+note = "her two light showers (spawned at frames 23 and 24, alive 85 updates each) drawn"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_FX"
+offset = 0
+op = "eq"
+value = 1
+note = "Door_Warp1 WARP_DESTINATION on layer 5 placed and killed by DoorWarp1_SetupWarp (Link more than 100 units away), as on the N64"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_FX"
+offset = 4
+op = "ge"
+value = 5
+note = "Part9's green light (Demo_Effect DEMO_EFFECT_LIGHT) drawn under its cue id 2 (frames 196 to 216)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_FX"
+offset = 8
+op = "ge"
+value = 3277
+note = "its last drawn scale (Q12) at least 0.8: grown by 0.05 an update (DemoEffect_UpdateLightEffect, large) to 1.05 by frame 216 (1.10 with its odd-update pulse)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_DESCENT"
+offset = 0
+signed = true
+op = "eq"
+value = 625
+note = "the arrival started Link 800 over layer 5's spawn (y -175): Player_StartMode_BlueWarp"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_DESCENT"
+offset = 4
+signed = true
+op = "ge"
+value = -2
+note = "when his cue took him he stood on the floor under cue 5's point (y 0 on the host replay)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_DESCENT"
+offset = 4
+signed = true
+op = "le"
+value = 2
+note = "on the floor, not still in the air"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_DESCENT"
+offset = 8
+signed = true
+op = "eq"
+value = 78
+note = "Part1's clock when cue 5 took him: frame 78, as the host replay (a fresh Player 800 up, never grounded: fall at up to 30 a tick, the float at 2 a tick under 150, the clip's landing half)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENDING_DESCENT"
+offset = 12
+signed = true
+op = "eq"
+value = 44
+note = "gPlayerAnim_link_okarina_warp_goal played to its last frame (held on 24 until he stood)"
+
+# gate-lock: include prelude-deku-ending-b.toml
+# gate-lock: include prelude-deku-stack.toml
+
+[[step]]
+label = "after the ending: the script's last music command and its rumble"
+checkpoint = "after-script"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_EVENT"
+offset = 4
+op = "eq"
+value = 84082788
+note = "0x05030064: beat 5 faded the music over 100 frames (FADE_OUT_SEQ 710..810)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CS_EVENT"
+offset = 12
+op = "ge"
+value = 1
+note = "CS_CMD_RUMBLE_CONTROLLER at 782 acted on (strength 90, 24 frames, falling by 1)"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

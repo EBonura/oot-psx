@@ -1,0 +1,155 @@
+# Navi's flight over Kokiri Forest: the villagers' cutscene fade (z_en_ko.c func_80A98DB4). While a cutscene runs each En_Ko
+# shows only while a quarter of its distance from the camera's eye is within its appearDist (180, type 5 240), its modelAlpha
+# easing each tick (Math_SmoothStepToF 0.3, step 40; EnKo_Init starts it at 0); the port draws it from half way, as in play.
+# The girl on the ledge (entry 6, type 5, at (853,102,-311)) is hidden while the eye flies the passage from the Deku Tree (frame 306,
+# 1747 away), fades in once the eye comes within 960 (near frame 376), stands drawn as it passes over her (frame 490, 94 away) and fades
+# out beyond 960 again (frame 640, 1499 away): the eye path is the cooked spot04_navi_opening.otcm stepped on the host;
+# the exit blocker (entry 4, type 3, at (-1472,-80,-294)) stands at the far west exit, well beyond 720 units of the flight's eye.
+# OOT_FLIGHT_ALPHA: one byte per FLIGHT_ACTORS entry. The route copies journey-flight-cast. Gate build, no debug spawn.
+
+name = "oot-flight-fade"
+title = "Navi's flight: the villagers fade in by distance from the eye"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# ---- title and file select ------------------------------------------------
+# Closed loop throughout: each step waits on the game's own receipts (OOT_MUSIC_SEQ: 30 the title, 87 the file select).
+
+[[step]]
+label = "boot to the title (its music starts)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 30 }
+timeout = 3000
+
+[[step]]
+label = "the title's picture is up"
+wait_until = { kind = "not_flat" }
+timeout = 1000
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title: cross until the file select's music starts"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 600
+
+# ---- New Game: through the nightmare to the flight's speech ----------------
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c); the prelude runs in VBlank mode.
+# gate-lock: vblanks
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the flight starts under the gray the nightmare left (frame 30); its first text box opens at 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 15000
+
+[[step]]
+label = "the Deku Tree's call is up: its box opened after frame 50 and holds the clock at its end frame, 60 (CutsceneCmd_Text)"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 60" }
+timeout = 600
+
+[[step]]
+label = "A until the call closes and the clock moves on (a press while it prints only finishes the printing)"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 61" }
+max_iter = 20
+timeout = 1800
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the speech is up: 0x109A opened after frame 120 and holds the clock at its end frame, 150"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 150" }
+timeout = 1200
+
+[[step]]
+label = "A turns the speech's pages until its last one closes and the clock moves on"
+until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 151" }
+max_iter = 60
+timeout = 9000
+[[step.body]]
+press = ["cross"]
+hold = 6
+wait = 54
+sync = "poll"
+
+[[step]]
+label = "the flight reaches frame 306: the eye is still in the passage from the Deku Tree, (2592,123,-485), 1747 from the girl on the ledge"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 306" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-fade-cs0306"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FLIGHT_ALPHA"
+offset = 6
+size = 1
+op = "eq"
+value = 0
+note = "the girl on the ledge (entry 6) is hidden: a quarter of 1747 is beyond her appearDist 240 (she comes inside 960 of the eye near frame 376)"
+
+[[step]]
+label = "the flight reaches frame 490: the eye passes over the girl on the ledge, (846,160,-237), 94 from her"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 490" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-fade-cs0490"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FLIGHT_ALPHA"
+offset = 6
+size = 1
+op = "ge"
+value = 128
+note = "the girl on the ledge (entry 6) has faded in: within 4 x appearDist (960) of the eye since near frame 376"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FLIGHT_ALPHA"
+offset = 4
+size = 1
+op = "eq"
+value = 0
+note = "the exit blocker (entry 4) is hidden: beyond 4 x appearDist (720) of the eye (the eye's path never comes nearer than 838)"
+
+[[step]]
+label = "the flight reaches frame 640: the eye is at the village's west end, (-644,38,-356), 1499 from the girl"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 640" }
+timeout = 3000
+
+[[step]]
+checkpoint = "flight-fade-cs0640"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_FLIGHT_ALPHA"
+offset = 6
+size = 1
+op = "eq"
+value = 0
+note = "the girl on the ledge (entry 6) has faded out again: beyond 960 of the eye since near frame 570"

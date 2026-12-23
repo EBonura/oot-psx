@@ -1,0 +1,6 @@
+# This program's exceptions to the SDK's architecture gate (`psx-gate`, the SDK's
+# sdk/docs/GATE.md). A ratchet: nothing is added, an entry that no longer matches the tree
+# fails (delete it), a count only goes down. `remove` is a short tag: a workstream (W3),
+# `unscheduled` or `decision`.
+#
+# Empty: the register literals in diag.rs and telemetry.rs are gone (psx_hw constants, psx_telemetry::emit).

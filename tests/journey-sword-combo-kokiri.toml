@@ -1,0 +1,121 @@
+# Sword combos (z_player.c func_80837948 with Player_ActionHandler_7): three right slashes, each pressed on the first tick of the one before's
+# recovery (inside the 8-tick timer of func_8083C50C), make the third the combo finisher (PLAYER_MWA_RIGHT_COMBO_1H, clip
+# link_fighter_Lside_kiru_finsh, 9 frames, the blade live from frame 2 to 8) with the hard swing and Link's big voice (func_80833A20:
+# NA_SE_IT_SWORD_SWING_HARD 0x1818, NA_SE_VO_LI_SWORD_L + 0x20 = 0x6821); a fourth swing starts the count over. Forward stick swings lunge.
+# OOT_SWORD_STATE: phase (3 slash, 4 recovery, 2 held); OOT_SWORD_MOVE: clip | mwa << 8 | unk_845 << 16, moves begun.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/sword.env (add `devram` until the moves fit 2 MB).
+name = "oot-sword-combo-kokiri"
+title = "Kokiri Forest: three chained slashes make the combo finisher"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the lawn with the Kokiri Sword on B once Kokiri gameplay is live (R1+R2 held)"
+press = ["r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 300 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+label = "draw the sword: the first right slash"
+press = ["square"]
+hold = 2
+[[step]]
+label = "its recovery"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 4 }
+timeout = 60
+[[step]]
+label = "B in the recovery: the second right slash, the same kind"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the second swing runs (counter 2)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 2, size = 1, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+label = "its recovery"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 4 }
+timeout = 60
+[[step]]
+label = "B again: the third of a kind is the finisher"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the finisher clip (bank clip 50) plays as PLAYER_MWA_RIGHT_COMBO_1H (6)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 2, op = "eq", value = 1586 }
+timeout = 20
+[[step]]
+wait = 3
+[[step]]
+checkpoint = "finisher"
+golden = false
+
+[[step]]
+label = "the blade turns on: the hard swing and the big voice"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 26657 }
+timeout = 20
+[[step]]
+label = "the finisher's recovery (its plain end clip, 51: no hostile lock-on)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 1, op = "eq", value = 51 }
+timeout = 40
+[[step]]
+label = "held again"
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, size = 4, op = "eq", value = 2 }
+timeout = 60
+[[step]]
+label = "a fourth press: the count starts over at a first strike"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the first strike again (clip 1, counter 1)"
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 4, op = "eq", value = 66561 }
+timeout = 20
+[[step]]
+label = "let it finish"
+lstick = [128, 128]
+hold = 40
+[[step]]
+checkpoint = "combo-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 8
+size = 2
+op = "eq"
+value = 4
+note = "four swings begun"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+size = 4
+op = "eq"
+value = 2
+note = "the sword is held"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "every sound the moves asked for is cooked"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

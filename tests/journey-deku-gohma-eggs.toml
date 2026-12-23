@@ -1,0 +1,200 @@
+# Inside the Deku Tree, room 7: its three placed Gohma eggs (En_Goma 002B params 8 at (-1869, -320, 14), (-2039, -320, 15) and
+# (-1951, -320, 140), hanging from the ceiling) are built with the room (main.rs `construct_eggs`: the Gohma owner installs before the
+# room's Karebaba owner; the larva skeleton, the egg and the fragment ride in room 7's list bundle, chunk 183). An egg waits until Link
+# stands within 100 units on x and z for ten ticks, drops and hatches where it lands (z_en_goma.c, EnGoma_Egg, EnGoma_EggFallToGround,
+# EnGoma_Hatch); the larva comes at Link (EnGoma_PrepareJump, EnGoma_Jump, its attack cylinder), and seeds' hits through the item hit pass
+# kill it (EnGoma_UpdateHit, EnGoma_Hurt, EnGoma_Die, EnGoma_Dead: Item_DropCollectibleRandom of TABLE_3).
+# Build `skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed,devram` (gate-deku-chest). The chest room hooks: UP released takes Link
+# through door 7 (rooms 6 and 7) onto its room 7 side, R2 in room 7 sets him on the floor 38 units south of the first egg facing it, RIGHT
+# released in room 7 lands a seed's hit on the first larva out of its shell.
+# OOT_EGG_STATE words: 0 eggs, 1 larvae out of their shells, 2 eggs and larvae gone, 3 hits taken, 4 drops, 5 blade strikes, 6 contact
+# passes in which a larva touched Link, 7 height of the first egg or larva.
+
+name = "oot-deku-gohma-eggs"
+title = "Inside the Deku Tree: room 7's Gohma eggs drop as Link comes under them, hatch, and their larvae fight and die"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+# The door set is built while the entrance fade still runs; the door tour hook reads the pad only once the scene test's phase 2 starts
+# (exit transition done), and it acts on a press edge, so a button already held when the hook goes live is never seen.
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+[[step]]
+label = "UP, held until the hook has read it (OOT_TEST_HOOK word 1 is 3: a real-time frame can fall over a short press whole)"
+press = ["up"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 3 }
+timeout = 60
+
+[[step]]
+label = "UP released: the hook sets Link 40 units from door 7 on its room 7 side"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "room 7 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+label = "the room's three eggs are built (the Gohma owner ran EggsInit)"
+wait_until = { kind = "ram", sym = "OOT_EGG_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 120
+
+[[step]]
+checkpoint = "room7-eggs-built"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 7's list bundle (chunk 183: the list, the larva skeleton, the egg, the fragment) is the resident room kit"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+note = "no larva is out of its shell"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = -320
+note = "the first egg hangs at its placement's height"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+[[step]]
+label = "R2: Link stands on the floor 38 units south of the first egg, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 12, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "ten ticks under it: the egg drops, lands and hatches"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_EGG_STATE", offset = 4, signed = true, op = "ge", value = 1 }
+timeout = 600
+
+[[step]]
+checkpoint = "room7-larva-hatched"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 0
+signed = true
+op = "le"
+value = 2
+note = "at most two eggs are left on the ceiling"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+note = "nothing is gone yet"
+
+[[step]]
+label = "the larva comes at Link: its attack cylinder touches him (or his shield)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_EGG_STATE", offset = 24, signed = true, op = "ge", value = 1 }
+timeout = 900
+
+[[step]]
+checkpoint = "room7-larva-attacks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "RIGHT, pressed and released, lands a seed's hit on the larva each time until it dies, drops and is gone"
+block = "seed"
+until = { kind = "ram", sym = "OOT_EGG_STATE", offset = 8, signed = true, op = "ge", value = 1 }
+max_iter = 150
+timeout = 3000
+
+[[step]]
+checkpoint = "room7-larva-gone"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 12
+signed = true
+op = "ge"
+value = 2
+note = "the item hit pass gave the larva at least two hits (health 2, a seed takes one point)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EGG_STATE"
+offset = 16
+signed = true
+op = "ge"
+value = 1
+note = "EnGoma_Dead dropped from TABLE_3 as it went"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-door.toml).
+[[block]]
+name = "seed"
+
+[[block.step]]
+press = ["right"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 4 }
+timeout = 60
+[[block.step]]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60

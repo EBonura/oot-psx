@@ -1,0 +1,954 @@
+# After route-full-field.toml at field-walk. Include with gate-lock expand-polls.
+# File 1 was earned from New Game. Exercise all three slots, play in the Field,
+# decline then accept a manual save and play again on the same button after restart.
+# gate-lock: vblanks
+[[step]]
+label = "Start opens the pause in the Field"
+sync = "poll"
+press = ["start"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "turn to the item page"
+until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 4, op = "eq", value = 0 }
+max_iter = 4
+timeout = 2400
+[[step.body]]
+sync = "poll"
+press = ["r1"]
+hold = 2
+[[step.body]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+checkpoint = "o3-items-page"
+golden = false
+
+[[step]]
+label = "cursor to the Fairy Ocarina (slot 7, column 1 row 1)"
+until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 257 }
+max_iter = 40
+timeout = 4000
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_PAUSE_STATE + 8) == 65536 || (i32(OOT_PAUSE_STATE + 8) < 65536 && (i32(OOT_PAUSE_STATE + 8) & 255) < 1)" }
+[[step.body.body]]
+sync = "poll"
+lstick = [255, 128]
+hold = 2
+[[step.body.body]]
+sync = "poll"
+lstick = [128, 128]
+hold = 4
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_PAUSE_STATE + 8) == 131072 || (i32(OOT_PAUSE_STATE + 8) < 65536 && (i32(OOT_PAUSE_STATE + 8) & 255) > 1)" }
+[[step.body.body]]
+sync = "poll"
+lstick = [0, 128]
+hold = 2
+[[step.body.body]]
+sync = "poll"
+lstick = [128, 128]
+hold = 4
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_PAUSE_STATE + 8) < 65536 && (i32(OOT_PAUSE_STATE + 8) & 255) == 1 && (i32(OOT_PAUSE_STATE + 8) >> 8) < 1" }
+[[step.body.body]]
+sync = "poll"
+lstick = [128, 255]
+hold = 2
+[[step.body.body]]
+sync = "poll"
+lstick = [128, 128]
+hold = 4
+[[step.body]]
+when = { kind = "expr", expr = "i32(OOT_PAUSE_STATE + 8) < 65536 && (i32(OOT_PAUSE_STATE + 8) & 255) == 1 && (i32(OOT_PAUSE_STATE + 8) >> 8) > 1" }
+[[step.body.body]]
+sync = "poll"
+lstick = [128, 0]
+hold = 2
+[[step.body.body]]
+sync = "poll"
+lstick = [128, 128]
+hold = 4
+
+[[step]]
+sync = "poll"
+wait = 10
+
+[[step]]
+checkpoint = "o3-cursor-on-ocarina"
+golden = false
+
+[[step]]
+label = "C-left takes the ocarina"
+sync = "poll"
+press = ["triangle"]
+hold = 2
+wait = 10
+
+[[step]]
+checkpoint = "o3-ocarina-c-left"
+golden = false
+
+[[step]]
+label = "C-down takes the ocarina (swap with C-left)"
+sync = "poll"
+press = ["circle"]
+hold = 2
+wait = 10
+
+[[step]]
+checkpoint = "o3-ocarina-c-down"
+golden = false
+
+[[step]]
+label = "C-right takes the ocarina"
+sync = "poll"
+press = ["l2"]
+hold = 2
+wait = 10
+
+[[step]]
+checkpoint = "o3-ocarina-c-right"
+golden = false
+
+[[step]]
+label = "Start closes the pause"
+sync = "poll"
+press = ["start"]
+hold = 2
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+sync = "poll"
+wait = 30
+
+[[step]]
+checkpoint = "o3-field-hud"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+
+[[step]]
+label = "walk after the pause (control returns)"
+sync = "poll"
+lstick = [128, 0]
+hold = 40
+
+[[step]]
+checkpoint = "o3-field-walk-after"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 81
+
+# Play (repr(C)): phase 0, note 3, held 6, start 8, spu 48, voice 52, swap 56, restored 57, voiced 58, sounding 60 (u16).
+
+
+[[step]]
+label = "C-right held through okarina_start"
+sync = "poll"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+label = "the raising button plays nothing while still held (sOcarinaInputButtonStart)"
+sync = "poll"
+press = ["l2"]
+hold = 12
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "no note from the button that raised it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "nothing sounding"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 0
+size = 1
+op = "eq"
+value = 3
+
+[[step]]
+checkpoint = "oca-field-play"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 48
+op = "ne"
+value = 0
+note = "voice in SPU RAM after the Field's sounds"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 56
+size = 1
+op = "eq"
+value = 0
+note = "no swap in the Field"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 58
+size = 1
+op = "eq"
+value = 7
+note = "the voice's 7 ADPCM sectors are in SPU RAM"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+
+[[step]]
+sync = "poll"
+wait = 6
+
+[[step]]
+label = "A D4"
+sync = "poll"
+press = ["cross"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 2896
+note = "A D4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "released: no note"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "released: voice let go"
+
+[[step]]
+label = "C-down F4"
+sync = "poll"
+press = ["circle"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 3444
+note = "C-down F4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "released: no note"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "released: voice let go"
+
+[[step]]
+label = "C-right A4"
+sync = "poll"
+press = ["l2"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 4339
+note = "C-right A4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "released: no note"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "released: voice let go"
+
+[[step]]
+label = "C-left B4"
+sync = "poll"
+press = ["triangle"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 4870
+note = "C-left B4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "released: no note"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "released: voice let go"
+
+[[step]]
+label = "C-up D5"
+sync = "poll"
+press = ["r2"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 5791
+note = "C-up D5 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "released: no note"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "released: voice let go"
+
+[[step]]
+label = "R raises A a semitone"
+sync = "poll"
+press = ["cross","r1"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 3068
+note = "D#4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+
+[[step]]
+label = "Z lowers A a semitone"
+sync = "poll"
+press = ["cross","l1"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 2733
+note = "C#4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+
+[[step]]
+label = "A then R mid-note re-pitches"
+sync = "poll"
+press = ["cross"]
+hold = 10
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 2896
+note = "D4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+press = ["cross","r1"]
+hold = 10
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 3068
+note = "D#4 after R (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+wait = 4
+
+[[step]]
+label = "A held, C-up added: A keeps sounding"
+sync = "poll"
+press = ["cross"]
+hold = 10
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 2896
+note = "D4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+press = ["cross","r2"]
+hold = 10
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 2896
+note = "D4 still: a later button does not take over (SPU pitch of the keyed voice)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 0
+
+[[step]]
+label = "A let go with C-up held: C-up sounds"
+sync = "poll"
+press = ["r2"]
+hold = 10
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 5791
+note = "D5 (SPU pitch of the keyed voice)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 4
+
+[[step]]
+sync = "poll"
+wait = 4
+
+[[step]]
+label = "stick up bends A two semitones up"
+sync = "poll"
+press = ["cross"]
+lstick = [128, 0]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 3250
+note = "D4 + 2 semitones (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+wait = 4
+
+[[step]]
+label = "stick down bends A two semitones down"
+sync = "poll"
+press = ["cross"]
+lstick = [128, 255]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 2580
+note = "D4 - 2 semitones = C4 (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+wait = 4
+
+[[step]]
+label = "stick X adds vibrato"
+sync = "poll"
+press = ["cross"]
+lstick = [255, 128]
+hold = 17
+[[step.assert]]
+kind = "expr"
+expr = "(i32(OOT_OCARINA + 60) & 65535) >= 2756 && (i32(OOT_OCARINA + 60) & 65535) <= 3036"
+note = "D4 within the vibrato depth"
+
+[[step]]
+checkpoint = "oca-vibrato"
+golden = false
+
+[[step]]
+sync = "poll"
+lstick = [128, 128]
+wait = 4
+
+[[step]]
+label = "Start does not open the pause while playing"
+sync = "poll"
+press = ["start"]
+hold = 8
+
+[[step]]
+sync = "poll"
+wait = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 0
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 0
+size = 1
+op = "eq"
+value = 3
+
+[[step]]
+checkpoint = "oca-stop-hud"
+golden = false
+
+[[step]]
+label = "B puts it away"
+sync = "poll"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 4 }
+timeout = 60
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "no note once B is down"
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+checkpoint = "oca-field-put-away"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+
+[[step]]
+label = "raised again at once"
+sync = "poll"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+sync = "poll"
+wait = 6
+
+[[step]]
+sync = "poll"
+press = ["circle"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 3444
+note = "F4 on the second raise (SPU pitch of the keyed voice)"
+
+[[step]]
+sync = "poll"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 4 }
+timeout = 60
+
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+label = "walk after free play"
+sync = "poll"
+lstick = [128, 255]
+hold = 40
+
+[[step]]
+checkpoint = "oca-walk-after"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 81
+# ---- after the farewell: pause and save in Hyrule Field, then power on again (child overworld saves reopen in Link's House, Sram_OpenSave)
+[[step]]
+label = "settle in the field"
+lstick = [128,128]
+hold = 60
+[[step]]
+label = "preserve the Field card before opening pause"
+card = { action = "snapshot" }
+[[step]]
+label = "pause"
+sync = "poll"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 6000
+[[step]]
+wait = 90
+[[step]]
+label = "B: the page turns over to the save prompt"
+sync = "poll"
+press = ["square"]
+hold = 7
+wait = 60
+[[step]]
+checkpoint = "save-prompt-up"
+golden = false
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+[[step]]
+label = "stick right to No, A: the menu closes without a write"
+sync = "poll"
+lstick = [220,128]
+hold = 6
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 2000
+[[step]]
+wait = 300
+[[step]]
+checkpoint = "save-no-writes-nothing"
+golden = false
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 0
+[[step]]
+label = "card image after No (compared with the one before the prompt)"
+card = { action = "snapshot" }
+[[step]]
+label = "pause again"
+sync = "poll"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 6000
+[[step]]
+wait = 90
+[[step]]
+label = "B: the save prompt (the cursor starts on Yes)"
+sync = "poll"
+press = ["square"]
+hold = 7
+wait = 60
+[[step]]
+label = "A on Yes: the file is written"
+sync = "poll"
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 60
+[[step]]
+checkpoint = "save-yes-wrote"
+golden = false
+[[step.assert]]
+kind = "card_writes"
+min_count = 1
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 2000
+[[step]]
+wait = 600
+[[step]]
+checkpoint = "save-yes-after-close"
+golden = false
+[[step.assert]]
+kind = "card_writes"
+min_count = 1
+[[step]]
+card = { action = "snapshot" }
+[[step]]
+card = { action = "reboot" }
+[[step]]
+label = "power on again, wait for the title"
+wait = 1000
+[[step]]
+label = "first press: the logo shows"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+[[step]]
+label = "the logo's delay runs out"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+[[step]]
+label = "File 1 (the save) chosen"
+press = ["cross"]
+hold = 7
+wait = 90
+[[step]]
+label = "Yes: the file loads"
+press = ["cross"]
+hold = 7
+[[step]]
+label = "the save comes up in a scene"
+wait_until = { kind = "expr", expr = "i32(OOT_SCENE_ID) == 52 && i32(OOT_PLAYER_POS) != 0" }
+timeout = 9000
+[[step]]
+wait = 300
+[[step]]
+checkpoint = "cold-reload"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 52
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+signed = true
+op = "ge"
+value = 48
+
+# Use the same button after loading the saved game in the House.
+
+
+[[step]]
+label = "C-right held through okarina_start"
+sync = "poll"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+label = "the raising button plays nothing while still held (sOcarinaInputButtonStart)"
+sync = "poll"
+press = ["l2"]
+hold = 12
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 3
+size = 1
+op = "eq"
+value = 255
+note = "no note from the button that raised it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 0
+note = "nothing sounding"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 0
+size = 1
+op = "eq"
+value = 3
+
+[[step]]
+checkpoint = "oca-house-play"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 52
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+wait = 10
+[[step]]
+label = "Play the same F4 after power cycle"
+sync = "poll"
+press = ["circle"]
+hold = 16
+[[step.assert]]
+kind = "ram"
+sym = "OOT_OCARINA"
+offset = 60
+size = 2
+op = "eq"
+value = 3444
+[[step]]
+sync = "poll"
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 4 }
+timeout = 90
+[[step]]
+sync = "poll"
+wait_until = { kind = "ram", sym = "OOT_OCARINA", offset = 0, size = 1, op = "eq", value = 0 }
+timeout = 400
+[[step]]
+checkpoint = "oca-house-put-away"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"

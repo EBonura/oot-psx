@@ -1,0 +1,204 @@
+# Gohma's fight, start to finish, with the `bosspilot` test bot (build `skipfront,skipprologue,dekutest,bosstest,bosspilot`): the bot puts
+# Link where a player stands (a throw away from Gohma, in front of its stunned eye, at a larva) and presses the real buttons: Triangle
+# throws a Deku Nut, Square swings the sword. The route is the lair journey's: Mouth exit, the Deku Tree, the lair, the walk to the meeting.
+# OOT_GOHMA_STATE: 0 alive, 1 action (Encounter 0, Defeated 1, FloorStunned 8), 2 health, 9 Link's cutscene state, 11 children.
+
+name = "oot-gohma-fight"
+title = "Gohma: the whole fight"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+[[step]]
+wait = 60
+
+[[step]]
+label = "walk forward until the encounter takes Link over (cutscene state 1)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "ge", value = 1 }
+timeout = 400
+
+[[step]]
+lstick = [128, 128]
+wait = 30
+
+[[step]]
+label = "the meeting plays and gives Link back (cutscene state 0)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+checkpoint = "fight-begins"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "Gohma is alive when Link is his own again"
+
+[[step]]
+label = "Gohma walks the floor (FloorMain)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 15 }
+timeout = 80000
+
+[[step]]
+wait = 30
+
+[[step]]
+# Her whole body on screen a little way off, for the comparison with the retail fight.
+checkpoint = "floor-walk"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Gohma falls to the floor and the nut stuns it (FloorStunned)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 8 }
+timeout = 4000
+
+[[step]]
+checkpoint = "stunned"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "stunned-later"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the sword takes its health down"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 8, signed = true, op = "le", value = 5 }
+timeout = 4000
+
+[[step]]
+checkpoint = "half-health"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Gohma is defeated (the death sequence, action Defeated)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "defeated"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# The death effects (game/src/death_fx.rs: OOT_DEATH_FX bytes 0..3 = flames, puffs, leaves spawned (u8, wrapping), live effects): the floor
+# dust rings of its landings and the debris off the ceiling came before; once the body lies still (framesUntilNextAction under 1080) it
+# burns with blue-white flames among falling debris (BossGoma_Defeated: func_8002836C, an EffectSsDust, four a tick, and EffectSsHahen_Spawn,
+# fifteen a tick): they fill the effect pools.
+[[step]]
+label = "the burning body fills the effect pools"
+wait_until = { kind = "ram", sym = "OOT_DEATH_FX", offset = 3, size = 1, op = "ge", value = 30 }
+timeout = 2000
+[[step]]
+wait = 20
+[[step]]
+checkpoint = "defeat-flames"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 3
+size = 1
+op = "ge"
+value = 30
+note = "flames and debris alive on the body"
+
+[[step]]
+label = "the heart container floats where Gohma fell"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "heart"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the item get plays out (Cross turns its text) and the heart is gone"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+# The pickup removes the actor before Link finishes presenting the item.
+# Wait for the actual award. Thirty fields can end before its first note.
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 0, signed = true, op = "ge", value = 64 }
+timeout = 3000
+
+[[step]]
+checkpoint = "heart-taken"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "ge"
+value = 64
+note = "a fourth heart"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 36
+note = "HEART_GET plays when the fourth heart arrives"
+
+[[step]]
+label = "the blue warp waits for Link"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+checkpoint = "warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Link steps in and the white fade takes him to Kokiri Forest"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 4000
+
+[[step]]
+wait = 120
+
+[[step]]
+checkpoint = "kokiri-after-warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"

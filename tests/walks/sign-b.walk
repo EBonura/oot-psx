@@ -1,0 +1,8 @@
+# Kokiri Forest (spot04): directional signpost 0x33D (En_A_Obj A_OBJ_SIGNPOST_ARROW). The signpost walk build (forestwalk) stands Link
+# about 90 units in front of the board facing it; he walks to 28 units in front of it, inside the talk reach (50) and Navi's range (70).
+scene spot04
+start -939 120 421 -9102
+wait 20
+autocheck 30 40
+goto -987 461 r 8 cap 200 label walk up to the signpost
+wait 10

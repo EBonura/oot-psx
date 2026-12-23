@@ -1,0 +1,142 @@
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 36
+[[step]]
+label = "Square unguarded positive control"
+sync = "poll"
+press = ["square"]
+hold = 2
+[[step]]
+sync = "poll"
+wait = 45
+[[step]]
+checkpoint = "drawn"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+value = 1
+op = "eq"
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 15
+checkpoint = "crouched"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+value = 20
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+value = 0
+op = "eq"
+[[step]]
+label = "Crouch stab with blade already drawn"
+sync = "poll"
+press = ["r1", "square"]
+hold = 2
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 1
+checkpoint = "crouch-stab"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+size = 4
+value = 20
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+size = 4
+value = 0
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 1
+size = 1
+value = 12
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_MOVE"
+offset = 3
+size = 1
+value = 0
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+value = 1
+op = "eq"
+[[step]]
+sync = "poll"
+press = ["r1"]
+hold = 18
+checkpoint = "crouch-recovered"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+size = 4
+value = 20
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+size = 4
+value = 0
+op = "eq"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+size = 4
+value = 0
+op = "eq"
+[[step]]
+sync = "poll"
+wait = 22
+[[step]]
+label = "Normal swing after release"
+sync = "poll"
+press = ["square"]
+hold = 2
+[[step]]
+sync = "poll"
+wait = 1
+[[step]]
+checkpoint = "normal"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+value = 3
+op = "eq"
+[[step]]
+sync = "poll"
+wait = 40
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold = 9
+[[step]]
+sync = "poll"
+press = ["l1", "r1"]
+lstick = [203, 128]
+hold = 15

@@ -1,0 +1,11 @@
+# Appended to the last step of a journey that runs on a build with the `vramcheck` feature
+# (tools/qualified/run-lock-journey.sh does it): the VRAM ownership ledger of game/src/vram_map.rs
+# counted no upload to a region the writer does not own.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_VRAM_LEDGER"
+offset = 8
+size = 2
+op = "eq"
+value = 0
+note = "no upload went to a VRAM region the writer does not own (game/src/vram_map.rs)"

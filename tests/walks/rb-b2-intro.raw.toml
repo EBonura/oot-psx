@@ -1,0 +1,99 @@
+[[step]]
+label = "Door 4 offers to open"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 24, op = "eq", value = 1 }
+timeout = 40
+[[step]]
+label = "Walk through the unbarred door"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+[[step]]
+label = "Room 11 streams across the doorway"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, op = "eq", value = 11 }
+timeout = 320
+[[step]]
+label = "The exit floor leads into the boss scene"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, op = "eq", value = 17 }
+timeout = 420
+[[step]]
+wait = 60
+[[step]]
+checkpoint = "gohma-lair"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 17
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step]]
+label = "Cross the chamber threshold to trigger the door cutscene"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "ge", value = 1 }
+timeout = 110
+[[step]]
+label = "Link turns back to the closed door and regains control"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "eq", value = 0 }
+timeout = 240
+[[step]]
+wait = 8
+[[step]]
+label = "Enter first person"
+press = ["r2"]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "eq", value = 4 }
+timeout = 30
+[[step]]
+label = "Look up toward the ceiling"
+lstick = [128, 6]
+hold = 2
+[[step]]
+label = "Gohma notices the player"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "eq", value = 1 }
+timeout = 90
+[[step]]
+label = "The title and music introduce the fight"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, op = "eq", value = 0 }
+timeout = 360
+[[step]]
+checkpoint = "gohma-fight-begins"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 44
+op = "eq"
+value = 15
+[[step.assert]]
+kind = "ram"
+sym = "OOT_BBOX_N"
+op = "eq"
+value = 152
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

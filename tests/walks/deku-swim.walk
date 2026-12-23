@@ -1,0 +1,10 @@
+# Deku Tree room 3 (B1): from the pool bed (the water is 35 deep there, so Link swims at once) to the north shore: the ring at -880 starts at z 80, and the swimmer
+# climbs out onto it (swim_15step_up). The N64 does the same from (0,-924,0): n64/swim1.pilot, out at about (68,-880,85).
+scene ydan
+start 0 -930 0 -32768
+room 3
+wait 60
+wait until ram OOT_PLAYER_HEALTH+8 eq 24 timeout 60
+wait until ram OOT_PLAYER_POS+4 le -915 timeout 60
+goto 68 120 r 20 label swim to the north shore and climb out
+wait 40

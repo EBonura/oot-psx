@@ -1,0 +1,244 @@
+# The text box's control codes (z_message.c Message_Decode, Message_DrawText; tools/oot-extract/src/msg.rs line tokens) on the
+# Kokiri Shop route: Navi's forced text 0x218 by the shop door says the file's name (MESSAGE_NAME, from the save: the build names
+# the file "Epona", tests/walks/talk.env OOT_PLAYER_NAME), plays its MESSAGE_SFX (0x686D) as its first
+# character comes out and shows the Z and A button glyphs (NES 0xA4, 0x9F) on its second box; the keeper's "Welcome!" (0x9E) sits
+# where its MESSAGE_SHIFT puts it (10 line bytes: the shift and its count, then the word), the Talk / Quit menu (0x83) shows the
+# stick glyph (0xAA), and the Deku Nuts' get-item text (0x34) opens with the nut's icon beside its text (MESSAGE_ITEM_ICON 0x01,
+# Message_DrawItemIcon) and the C button glyphs.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (the gate-talk
+# build): L1+R1+R2+L2 held at the start hook stands Link at the shop door with a full wallet.
+
+name = "oot-text-codes-kokiri"
+title = "Kokiri Forest and Shop: the save's name, Navi's voice, button glyphs, a shifted line and an item icon in the text box"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1+R1+R2+L2 for the start hook: Link at the shop door (tests/walks/talk.env OOT_PLAYER_START_L1R1R2L2) with 99 rupees"
+press = ["l1", "r1", "r2", "l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 854 }
+timeout = 6000
+
+[[step]]
+label = "the wallet is full"
+wait_until = { kind = "ram", sym = "OOT_SHOP_STATE", offset = 0, op = "eq", value = 99 }
+timeout = 200
+
+[[step]]
+label = "Navi's text spot by the shop (En_Wonder_Talk2 params 0x461F) opens 0x218 by itself where Link stands"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the text's MESSAGE_SFX (0x686D) plays as the first character comes out"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, op = "eq", value = 26733 }
+timeout = 120
+
+[[step]]
+label = "the first box prints and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "navi-name"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 536
+note = "0x218 \"Hi, Epona! Look this way!\": the name comes from the save, not the cook"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 16
+op = "eq"
+value = 27
+note = "\"Hi, \" + eight name slots + \"!\" and \"Look this way!\": the slots are line bytes whatever the name"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "A turns to the second box"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 200
+
+[[step]]
+label = "the second box prints and waits"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "navi-glyphs"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "A closes Navi's text"
+block = "next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 4
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the shop"
+# Straight ahead: the start hook faces Link at the door (yaw -32768) and the camera stays behind him once Navi's text 0x218
+# closes (EnWonderTalk2 opens it the frame Link enters its volume, so the camera never swings away first); a diagonal stick
+# walks him into the wall left of the door.
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 45 }
+timeout = 900
+
+[[step]]
+label = "the shop room is loaded"
+wait_until = { kind = "ram", sym = "OOT_KEEPER_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+label = "walk up to the counter (as journey-kokiri-shopkeeper)"
+lstick = [90, 26]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 65 }
+timeout = 300
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 20 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 20
+
+# gate-lock: ticks
+[[step]]
+label = "A talks to the keeper"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 158 }
+timeout = 60
+
+[[step]]
+label = "let A go while \"Welcome!\" prints whole (the shift's two bytes and the eight letters)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "eq", value = 10 }
+timeout = 100
+
+[[step]]
+checkpoint = "welcome-shifted"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 16
+op = "eq"
+value = 10
+note = "0x9E: MESSAGE_SHIFT 0x47 then \"Welcome!\""
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "a fresh A on the greeting opens the Talk / Quit menu (0x83)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 131 }
+timeout = 200
+
+[[step]]
+label = "the menu waits"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "menu-stick-glyph"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "stick right turns to the right shelf: the Deku Shield (0x9F)"
+lstick = [230, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 159 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 92 }
+timeout = 6000
+
+[[step]]
+label = "stick up takes the upper board: Deku Nuts 5 for 15 (0xB2)"
+lstick = [128, 26]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 178 }
+timeout = 300
+
+[[step]]
+label = "the description prints"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 12, op = "ge", value = 110 }
+timeout = 6000
+
+[[step]]
+label = "A asks to buy (0x7F)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 127 }
+timeout = 60
+
+[[step]]
+label = "the item comes off the shelf and the choice waits"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "A on Buy: the fanfare, then the nut get-item text (0x34)"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "Link takes the nuts and their text opens"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 52 }
+timeout = 1200
+
+[[step]]
+label = "the first box prints and waits"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "nut-icon"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+op = "eq"
+value = 0
+note = "0x34's first box: the Deku Nut's icon left of the text, the lines 32 px in, the C-left, C-down and C-right glyphs"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "A through the get-item text to the continue prompt (0x6B)"
+block = "next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 107 }
+max_iter = 6
+timeout = 12000
+
+[[block]]
+name = "next"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

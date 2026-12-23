@@ -1,0 +1,227 @@
+# Cold file 1 on Switch targeting. Step up the west ledge and climb its vine.
+# Move beyond the slope before turning west to the upper Kokiri Forest Gossip Stone.
+name = "oot-kokiri-gossip-stone"
+title = "Reach the Kokiri Gossip Stone, target it, release and read up close"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+# gate-lock: include openings/boot-to-file-select.toml
+# gate-lock: include prelude-new-game-file1.toml
+# gate-lock: include openings/new-game-narration.toml
+# gate-lock: include openings/new-game-to-kokiri-spawn.toml
+# gate-lock: ticks nested
+
+[[step]]
+label = "Stone approach at -181 356"
+until = { kind = "expr", expr = "(let dx = -181 - i32(OOT_PLAYER_POS) in let dz = 356 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-181 356 run"
+
+[[step]]
+label = "Stone approach at -292 37"
+until = { kind = "expr", expr = "(let dx = -292 - i32(OOT_PLAYER_POS) in let dz = 37 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-292 37 run"
+
+[[step]]
+label = "Stone approach at -427 -209"
+until = { kind = "expr", expr = "(let dx = -427 - i32(OOT_PLAYER_POS) in let dz = -209 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-427 -209 run"
+
+[[step]]
+label = "Stone approach at -750 -351"
+until = { kind = "expr", expr = "(let dx = -750 - i32(OOT_PLAYER_POS) in let dz = -351 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-750 -351 run"
+
+[[step]]
+label = "Stone approach at -939 -515"
+until = { kind = "expr", expr = "(let dx = -939 - i32(OOT_PLAYER_POS) in let dz = -515 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-939 -515 run"
+
+[[step]]
+label = "Stone approach at -915 -967"
+until = { kind = "expr", expr = "(let dx = -915 - i32(OOT_PLAYER_POS) in let dz = -967 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-915 -967 run"
+
+[[step]]
+label = "Stone approach at -652 -1033"
+until = { kind = "expr", expr = "(let dx = -652 - i32(OOT_PLAYER_POS) in let dz = -1033 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-652 -1033 run"
+
+[[step]]
+label = "Stone approach at -440 -1045"
+until = { kind = "expr", expr = "(let dx = -440 - i32(OOT_PLAYER_POS) in let dz = -1045 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-440 -1045 run"
+
+[[step]]
+label = "Stone approach at -230 -909"
+until = { kind = "expr", expr = "(let dx = -230 - i32(OOT_PLAYER_POS) in let dz = -909 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-230 -909 run"
+
+[[step]]
+label = "Stone approach at -75 -879"
+until = { kind = "expr", expr = "(let dx = -75 - i32(OOT_PLAYER_POS) in let dz = -879 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-75 -879 run"
+
+[[step]]
+label = "Stone approach at 245 -848"
+until = { kind = "expr", expr = "(let dx = 245 - i32(OOT_PLAYER_POS) in let dz = -848 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "245 -848 run"
+
+[[step]]
+label = "Stone approach at 205 -1035"
+until = { kind = "expr", expr = "(let dx = 205 - i32(OOT_PLAYER_POS) in let dz = -1035 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "205 -1035 run"
+
+[[step]]
+label = "Stone approach at -40 -1160"
+until = { kind = "expr", expr = "(let dx = -40 - i32(OOT_PLAYER_POS) in let dz = -1160 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-40 -1160 run"
+
+[[step]]
+label = "Stone approach at -390 -1233"
+until = { kind = "expr", expr = "(let dx = -390 - i32(OOT_PLAYER_POS) in let dz = -1233 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 400)" }
+max_iter = 190
+timeout = 580
+seek_body = "-390 -1233 run"
+
+[[step]]
+label = "Stone approach at -567 -1224"
+until = { kind = "expr", expr = "(let dx = -567 - i32(OOT_PLAYER_POS) in let dz = -1224 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 64)" }
+max_iter = 190
+timeout = 580
+seek_body = "-567 -1224 run"
+# gate-lock: vblanks
+
+[[step]]
+sync = "poll"
+wait = 25
+
+[[step]]
+checkpoint = "stone-far"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "ne"
+value = 1
+[[step.assert]]
+kind = "expr"
+expr = "let dx = -622 - i32(OOT_PLAYER_POS) in let dz = -1223 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz >= 2500 && dx * dx + dz * dz < 4900"
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 12, op = "eq", value = 16 }
+timeout = 250
+
+[[step]]
+sync = "poll"
+wait = 25
+
+[[step]]
+checkpoint = "stone-focused"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 16
+
+[[step]]
+sync = "poll"
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 12, op = "eq", value = 0 }
+timeout = 250
+
+[[step]]
+sync = "poll"
+wait = 25
+
+[[step]]
+checkpoint = "stone-unfocused"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "ne"
+value = 1
+# gate-lock: ticks nested
+
+[[step]]
+label = "Stone approach at -622 -1223"
+until = { kind = "expr", expr = "(let dx = -622 - i32(OOT_PLAYER_POS) in let dz = -1223 - i32(OOT_PLAYER_POS + 8) in dx * dx + dz * dz <= 1296)" }
+max_iter = 190
+timeout = 580
+seek_body = "-622 -1223 run"
+# gate-lock: vblanks
+
+[[step]]
+sync = "poll"
+wait = 25
+
+[[step]]
+checkpoint = "stone-near"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 1
+
+[[step]]
+sync = "poll"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "ne", value = 0 }
+timeout = 240
+
+[[step]]
+sync = "poll"
+wait = 36
+
+[[step]]
+checkpoint = "stone-read"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 8275

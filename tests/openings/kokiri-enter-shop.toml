@@ -1,0 +1,35 @@
+[[step]]
+label = "Cross the shop exit floor after the conversation"
+press = ["l1"]
+lstick = [46,31]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 45 }
+timeout = 300
+[[step]]
+wait = 27
+[[step]]
+checkpoint = "original-kokiri-shop-room"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 45
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 3
+note = "the House and the balcony (Kokiri Forest) loads of the New Game, then the shop"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 85
+note = "the shop (NA_BGM_SHOP) plays the original's sequence 85"

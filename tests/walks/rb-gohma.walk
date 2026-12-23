@@ -1,0 +1,39 @@
+scene ydan_boss
+# Start the authored approach once her fall has finished. Stuns, blades
+# and enemy movement come from the guest. The host plans walking only.
+start -12 -640 -191 -23489 cam -26048
+room 1
+raw rb-gohma-aim.raw.toml
+# In the two observed falls the boss centre was at (-161,-269) or (-232,-335).
+seek -121 -267 r 9 timeout 120 until OOT_GOHMA_STATE+12 lt -200 label Close in on the nearer fallen eye
+seek -180 -301 r 4 timeout 120 until OOT_GOHMA_STATE+12 ge -200 label Close in on the farther fallen eye
+raw rb-gohma-defeat.raw.toml
+start -151 -640 -279 -21602 cam -21606
+room 1
+seek -161 -269 r 16 timeout 150 until OOT_GOHMA_STATE+68 eq 0 label Collect the heart at the nearer landing
+seek -232 -335 r 16 timeout 150 until OOT_GOHMA_STATE+68 eq 0 label Collect the heart at the farther landing
+raw rb-gohma-heart.raw.toml
+start -211 -640 -316 -21618 cam -20234
+room 1
+# The warp has a random location in the central 400-unit square, away
+# from Link and the corpse. Stop walking as soon as it takes control.
+seek 20 -170 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Look for the warp in the east
+seek 20 -520 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Check the east edge
+seek -330 -520 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Cross the north edge
+seek -330 -170 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Check the west edge
+seek -185 -170 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Cross back toward the middle
+seek -185 -425 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Check the middle
+seek -20 -425 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Cross toward the east
+seek -20 -160 r 12 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Check the inner east edge
+# If the warp is still waiting, search the gaps. Adjacent passes are 80 units apart. Entry radius is 60.
+seek 10 -150 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column 10 to -150
+seek 10 -550 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column 10 to -550
+seek -70 -550 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -70 to -550
+seek -70 -150 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -70 to -150
+seek -150 -150 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -150 to -150
+seek -150 -550 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -150 to -550
+seek -230 -550 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -230 to -550
+seek -230 -150 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -230 to -150
+seek -310 -150 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -310 to -150
+seek -310 -550 r 8 timeout 120 until OOT_GOHMA_STATE+72 ge 3 label Sweep the blue warp column -310 to -550
+raw rb-gohma-return.raw.toml

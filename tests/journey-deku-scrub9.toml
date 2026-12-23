@@ -1,0 +1,230 @@
+# Inside the Deku Tree, room 9: the three scrubs (En_Hintnuts params 1, 2, 3) and the barred door to the boss (door 4, rooms 11 / 9). A build with
+# `skipfront,skipprologue,nomusic,scrubroom9,gatelock,gateseed`: R2 puts Link before door 4 on the room 9 side and requests room 9. The pad then
+# throws, with the D-pad, the nut the shield would have thrown back at the scrub with params 1 (up), 2 (right) or 3 (down) (the geometry of a
+# reflected nut is journey-deku-scrub's). The original's puzzle: hit them in the order 1, 2, 3; a wrong order (counter 0, -1, -2, -3 then -4) freezes the
+# scrubs, plays the error and starts over; the third scrub hit in order turns friendly, tells the hint (0x109C) and leaves, and the room is clear.
+# OOT_SCRUB_STATE words 8: sPuzzleCounter, 9, 10: action of the scrub with params 1, 2, 11: category of the scrub with params 3 (5 enemy, 1 BG, -1 gone).
+name = "oot-deku-scrub9"
+title = "Inside the Deku Tree: room 9, the three scrubs in the original order, the barred door to the boss"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+
+[[step]]
+label = "R2: Link is set 40 units before door 4 on the room 9 side and room 9 is requested"
+press = ["r2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 9 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 9 }
+timeout = 600
+
+[[step]]
+label = "three scrubs alive, the counter at 0"
+wait_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 60
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room9-1-entered"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 32
+signed = true
+op = "eq"
+value = 0
+note = "sPuzzleCounter 0"
+
+[[step]]
+label = "wrong order: scrub 2 first, the counter goes to -1"
+press = ["right"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 32, signed = true, op = "eq", value = -1 }
+timeout = 1500
+
+[[step]]
+label = "scrub 3 next: -2"
+press = ["down"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 32, signed = true, op = "eq", value = -2 }
+timeout = 1500
+
+[[step]]
+label = "scrub 1 last of the three wrong hits: -3, then the error resets it to -4"
+press = ["up"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 32, signed = true, op = "eq", value = -4 }
+timeout = 1500
+
+[[step]]
+checkpoint = "room9-2-wrong-order"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEATH_FX"
+offset = 2
+size = 1
+op = "ge"
+value = 15
+note = "each nut that struck a scrub broke in fifteen pieces (EnNutsball_Update: EffectSsHahen_SpawnBurst, 15; OOT_DEATH_FX byte 2 = leaves spawned, game/src/death_fx.rs)"
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the scrubs rise again after the reset (all three alive)"
+wait = 200
+
+[[step]]
+label = "right order: scrub 1 first (the counter restarts from -4 at 0, then 1)"
+press = ["up"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 32, signed = true, op = "eq", value = 1 }
+timeout = 1500
+
+[[step]]
+label = "scrub 2: the counter is 2"
+press = ["right"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 32, signed = true, op = "eq", value = 2 }
+timeout = 1500
+
+[[step]]
+label = "scrub 3, the last: it turns friendly (BG), the counter stays 2 until it leaves"
+press = ["down"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 44, signed = true, op = "eq", value = 1 }
+timeout = 1500
+
+[[step]]
+label = "L2 held: Link is kept against the running scrub, its body contact auto-accepts the talk and the text opens"
+press = ["l2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+checkpoint = "room9-3-hint-text"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4252
+note = "the room 9 hint, text 0x109C"
+
+[[step]]
+label = "page 0 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "page 1 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "page 2 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "page 3 is fully shown and waits for A"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 600
+
+[[step]]
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the last page waits for the actor (Terminal::Event)"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 28, op = "eq", value = 11 }
+timeout = 600
+
+[[step]]
+label = "the scrub leaves: the puzzle counter is 3 and room 9 is clear"
+wait_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 32, signed = true, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+label = "the box is closed"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "the scrubs sink out of sight"
+wait_until = { kind = "ram", sym = "OOT_SCRUB_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the room is clear: no bars on the door nearest to Link (door 4)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "room9-4-clear"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864

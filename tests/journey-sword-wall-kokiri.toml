@@ -1,0 +1,125 @@
+# A sword swing that strikes a wall throws Link back with the wall's sound (z_player.c func_80842DF4: from the swing's frame 2 the
+# blade's own line, from 10 units past its base to its tip, is tested against the walls; a wall that is not floor type 6 or 8, with
+# Link not already sliding back (speedXZ >= 0), plays NA_SE_IT_WALL_HIT_HARD 0x181A = 6170 (NA_SE_IT_WALL_HIT_SOFT 0x181B = 6171 on
+# soft dirt, NA_SE_IT_REFLECTION_WOOD 0x1837 = 6199 on wood: this box is SURFACE_MATERIAL_WOOD) and sets speedXZ = -14;
+# Player_Action_808502D0 steps it to 0 by 5 in the same call before he moves, so he moves at speed 9 then 4, times R_UPDATE_RATE * 0.5
+# = 1.5 (Actor_UpdatePos at 20 fps): 13.5 + 6 = 19.5 units back. Measured 12-01 against the same journey on combined 9308ab1c (no
+# rebound): +13 then +7 over the base run's own root motion, then the same as the base to the end (z 216 vs 197).
+# From the start z 194 (12-04, with the wood sparks and rumble merged): z 192..198 before the blade lands, 207..210 after the rebound, 209..210 at the end.
+# Link stands at (466,0,194) facing -z, 33 units from the 120-high face at z 161 of the invisible box (427..525, 63..161), the sword on
+# B (L1+R1 held when the hook runs: tests/walks/sword.env). Nothing else is in reach of the swing.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/sword.env.
+name = "oot-sword-wall-kokiri"
+title = "Kokiri Forest: a sword swing strikes a wall and Link bounces back"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the wall with the sword on B (L1+R1 held)"
+press = ["l1", "r1"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 466 }
+timeout = 6000
+
+[[step]]
+label = "settle"
+lstick = [128, 128]
+hold = 20
+[[step]]
+checkpoint = "sword-wall-start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "le"
+value = 195
+note = "Link stands at z 194, 33 units from the wall face at z 161"
+
+[[step]]
+label = "B: the sword's forward swing, aimed at the wall"
+press = ["square"]
+hold = 2
+[[step]]
+label = "the blade reaches the wall: the wall's sound"
+wait_until = { kind = "ram", sym = "OOT_SFX_LAST_ID", offset = 0, size = 4, op = "eq", value = 6199 }
+timeout = 30
+[[step]]
+label = "the rebound runs out (three ticks)"
+lstick = [128, 128]
+hold = 6
+[[step]]
+checkpoint = "sword-wall-rebound"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_LAST_ID"
+offset = 0
+size = 4
+op = "eq"
+value = 6199
+note = "NA_SE_IT_REFLECTION_WOOD: the box is wood"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = 204
+note = "thrown back: before the rebound he stands at z 192..198 (the swing's own root motion, start z 194), with it 207..210 (measured 12-04, ticks 1901..2001 of the journey)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "le"
+value = 214
+note = "and only once: a rebound each tick of the blade threw him to z 271 (12-01 l1202)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 20
+size = 1
+op = "ge"
+value = 1
+note = "the wood sparks are live (CollisionCheck_SpawnShieldParticlesWood: 8 ticks)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 22
+size = 1
+op = "eq"
+value = 180
+note = "the pad rumbles at full strength (Player_RequestRumble 180 for 20 frames)"
+[[step]]
+label = "let the swing finish"
+lstick = [128, 128]
+hold = 40
+[[step]]
+checkpoint = "sword-wall-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 20
+size = 2
+op = "eq"
+value = 0
+note = "the sparks are gone"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_WALL_PROBE"
+offset = 22
+size = 1
+op = "eq"
+value = 0
+note = "the rumble ran out (20 frames full, then 80, then 0)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"

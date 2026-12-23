@@ -1,0 +1,132 @@
+# Obj_Hana (z_obj_hana.c ObjHana_Init / ObjHana_Update): the rock at (-584,120,963) (params 1, gFieldKakeraDL) is baked into room 0's mesh and
+# registers a 10 x 18 immovable OC cylinder (CollisionCheck_SetOC while Link is within 400 units), so Link, running at it, is held 12 + 10 = 22
+# units from its centre instead of walking through. The hook stands him 60 units west of it facing east; he runs at it until he touches it,
+# pushes 4 game frames and lets go, the same procedure as journey-oc-signpost.toml (the En_A_Obj signpost, 25 x 60).
+# Why not a long hold: the first version held the stick 90 frames and found Link at x -886. A cylinder pushes radially, and the port's
+# fixed stick runs a unit or so off the centre line (journey-oc-signpost.toml says the same of the signpost), so after a few frames of
+# pushing Link slides round a 22-unit cylinder and runs on west; retail does the same with a fixed stick. That run measured the slide,
+# not the collider.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed,devram` with tests/walks/world.env, holding L1, R1
+# and R2 (L1+R1 is the slope slide start).
+# The camera wait: the run of 12-01 timed out with OOT_CAMERA_YAW -21044 (12000 ticks, Link standing). L1 is held from boot, so its press
+# at the Kokiri spawn (yaw 0x638E) had latched the Z-parallel facing (attention.rs parallel_yaw); the hook's jump kept it, and Link's
+# shape turned from -16384 toward it while L1 was still down (player_focus.rs), so the camera settled behind a turned Link. The start
+# hook now re-latches the facing it gives Link and drops any lock (main.rs), so the wait is a precondition again, not a race.
+# Why from the west: the rock stands on the low ground (floor 120 from x -540 westward); 60 units east of it, at x -524, is the top
+# of a ledge (floor 160), so a run from there jumps off the ledge (Link's y 152 up to 189) and clears the 18-unit rock in the air.
+# The first versions started there and measured the jump, not the collider.
+# Video route: this journey alone, about 6 s of real time (Link runs at the rock, stops against it and stands there).
+
+name = "oot-hana-push-kokiri"
+title = "Kokiri Forest: an Obj_Hana rock holds Link back"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the start once Kokiri gameplay is live (L1, R1 and R2 held)"
+press = ["l1", "r1", "r2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -644 }
+timeout = 120000
+
+[[step]]
+label = "the camera looks east along Link's heading (stick up runs him at the rock's centre; a camera turned away sends him past it)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 16284, value_hi = 16484 }
+timeout = 600
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "settle 10 game frames, as journey-oc-signpost.toml"
+lstick = [128, 128]
+hold = 10
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "before"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+size = 4
+signed = true
+op = "eq"
+value = -644
+note = "Link stands 60 units west of the rock"
+
+[[step]]
+label = "run straight at it until he touches it (x -602: 18 units out, inside the 22 the cylinders' radii add up to)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -602 }
+timeout = 30
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "keep pushing 4 game frames"
+lstick = [128, 0]
+hold = 4
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "hana-pushing"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+size = 4
+signed = true
+op = "between"
+value = -606
+value_hi = -597
+note = "pushing: within one run step (8.25 units a frame) inside the touching distance 22 (x -606), truncated toward zero; without the collider he is past the rock's centre (-584) by now"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+size = 4
+signed = true
+op = "between"
+value = 959
+value_hi = 967
+note = "z near the approach line 963 (a few units round the cylinder at most)"
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "let go 20 game frames: the push-out moves Link back out to the touching distance"
+lstick = [128, 128]
+hold = 20
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "hana-rest"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+size = 4
+signed = true
+op = "between"
+value = -607
+value_hi = -604
+note = "let go: x within a unit of the touching distance 22 (x -606; the signpost settles 36.5 out of 37 in whole units)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+size = 4
+signed = true
+op = "between"
+value = 955
+value_hi = 971
+note = "z near the approach line 963 (the push-out is radial: from the west run Link settles 6 units round the cylinder, at z 969)"

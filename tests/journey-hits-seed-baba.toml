@@ -1,0 +1,128 @@
+# A Slingshot seed through the item hit table (game/src/item_hits.rs) on a Deku Baba. A build with `babatest` and `itemtest` (test-only,
+# on top of `dekutest`, with `skipfront,skipprologue` so the route starts in Kokiri): Link goes through the Mouth exit as soon as Kokiri is
+# live and is set down south of the third Baba (194, 0, 105) with the Slingshot and 30 seeds on C-down. Holding C-down raises it; L1
+# while aiming (an `itemtest` hook) points the aim at the nearest shape the actors registered this tick, the grown Baba's head; letting go
+# shoots. The seed's strike goes through the hit table into the Baba's next update, where its damage table reads DMG_SLINGSHOT: one
+# point, no reaction, so the head is hit (health 2 to 1, action 8).
+# Words: OOT_DEKU_BABA_STATE 3 action of the third Baba (1 grow, 4 prepare, 8 hit), 6 its health, 24 hits of the item hit table taken;
+# OOT_ITEMS_STATE 8 aiming, 9 seeds in the pack, 10 seeds in the air.
+
+name = "oot-hits-seed-baba"
+title = "The item hit table: a Slingshot seed hits a Deku Baba"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "eq", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first ticks inside: the third Baba is live and waits"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 24, signed = true, op = "eq", value = 2 }
+timeout = 30
+[[step]]
+checkpoint = "seed-baba-start"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 2
+note = "the third Baba's health"
+
+[[step]]
+label = "Link is near: the Baba grows, then readies its lunge"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 4 }
+timeout = 400
+[[step]]
+checkpoint = "seed-baba-ready"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 36
+signed = true
+op = "eq"
+value = 30
+note = "thirty seeds"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 12
+op = "eq"
+value = 16713471
+note = "the Slingshot (item 6) on C-down"
+
+[[step]]
+label = "hold C-down (the Slingshot is raised) with L1 (the aim turns to the Baba's head), through the raise and the draw (9 + 6 updates: held_items.rs READY, NEXT)"
+press = ["circle", "l1"]
+hold = 20
+[[step]]
+label = "the C button is let go: a seed leaves"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 36, signed = true, op = "eq", value = 29 }
+timeout = 30
+
+[[step]]
+label = "the seed's hit reaches the Baba through the hit table"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 96, signed = true, op = "ge", value = 1 }
+timeout = 60
+[[step]]
+label = "its update reads the damage table: one point"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 24, signed = true, op = "eq", value = 1 }
+timeout = 10
+[[step]]
+checkpoint = "seed-baba-hit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 8
+note = "the Baba's hit action"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 0
+note = "no blade took part"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 40
+signed = true
+op = "eq"
+value = 0
+note = "the seed ended on the head"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "seed-baba-stack"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

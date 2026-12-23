@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/EBonura/PSoXide-emulator.git",
+  "revision": "3209eaa84ff38563bed91601623a200d2f5858e6",
+  "purpose": "The emulator whose psoxide-gate and frontend replay this game's journeys and perf routes (tools/qualified/pinned-emulator.sh builds them once per revision, profile-guided, with the native tier).",
+  "license": "GPL-2.0-or-later"
+}

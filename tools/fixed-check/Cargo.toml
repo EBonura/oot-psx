@@ -1,0 +1,17 @@
+[package]
+name = "oot-fixed-check"
+version = "0.1.0"
+edition = "2021"
+description = "Host differential tests: the fixed-point replacements for OoT's f32 and 64-bit code against the original wide forms."
+
+# Standalone host workspace, like tools/player-check.
+[workspace]
+
+[dependencies]
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }
+
+[profile.test]
+opt-level = 3

@@ -1,0 +1,58 @@
+# Diagnostic only: build with skipfront, skipprologue and npctest, supply its
+# disc and copy that build's map to dist/oot-psx.map. npctest performs the
+# retained forward movement at frames20..34. This is not a player pad route.
+# The source-bound SAVE_CONTEXT rupee offset3664 is verified by its accessor
+# layout and emitted MIPS lhu/sh instructions; recheck after layout changes.
+name = "oot-actor-pickup-diagnostic"
+title = "Rupee actor once-only pickup, retained npctest diagnostic"
+max_ticks = 2000
+symbols = ["dist/oot-psx.map"]
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, op = "ge", value = 5 }
+timeout = 1200
+[[step]]
+checkpoint = "before-pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "SAVE_CONTEXT"
+offset = 3664
+size = 2
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, op = "ge", value = 45 }
+timeout = 800
+[[step]]
+checkpoint = "after-pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "SAVE_CONTEXT"
+offset = 3664
+size = 2
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+wait = 200
+[[step]]
+checkpoint = "award-stays-one"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "SAVE_CONTEXT"
+offset = 3664
+size = 2
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5

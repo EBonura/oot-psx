@@ -1,0 +1,53 @@
+[[step]]
+label = "Maintain aim on the exposed eye and strike until Gohma falls"
+until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, op = "eq", value = 1 }
+max_iter = 25
+timeout = 75
+[[step.body]]
+press = ["l1", "square"]
+hold = 1
+[[step.body]]
+press = ["l1"]
+hold = 5
+
+[[step]]
+checkpoint = "gohma-defeated"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 8
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 52
+op = "ge"
+value = 10
+
+[[step]]
+sync = "poll"
+label = "Wait for the death scene, floating heart and blue warp"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, op = "eq", value = 2 }
+timeout = 135
+checkpoint = "gohma-warp-ready"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 68
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 44
+op = "eq"
+value = 63

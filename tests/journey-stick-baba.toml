@@ -1,0 +1,181 @@
+# The Deku Stick on C-down (z_player.c func_80837AE0, func_80837948 with D_80854488's stick row; func_80842DF4 -> func_80842AC4): with the stick
+# in the hand a fresh C-down swings it, always forward (PLAYER_MWA_FORWARD_SLASH_2H), the sword staying on his back; its quads carry DMG_DEKU_STICK,
+# which the Deku Baba's table (sDekuBabaDamageTable) counts 2; a head that pulls back and takes a blow that would kill it is left at health 1 and
+# stunned (EnDekubaba_UpdateDamage), as it is for the sword. A stick that strikes breaks while more than half of it is left: one fewer in
+# the pack, out of the hand, NA_SE_IT_WOODSTICK_BROKEN.
+# Build `skipfront,skipprologue,dekutest,babatest,itemtest,gatelock,gateseed` (add `devram` until the moves fit 2 MB): the item test build puts
+# the Slingshot (on C-down) and five sticks in the pack and sets Link down 62 units south of the third Baba. The pause cursor is walked to the
+# stick by the cursor word, CIRCLE puts it on C-down and takes it out. OOT_DEKU_BABA_STATE word 3: the third Baba's action (5 lunge, 6 pull
+# back, 9 stunned), word 6 its health; OOT_PAUSE_STATE word 2 the pause cursor (x | y << 8); OOT_ITEMS_STATE word 0 the stick out, word 4 sticks.
+
+name = "oot-stick-baba"
+title = "Inside the Deku Tree: the Deku Stick on B stuns a Deku Baba and breaks"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the first frames inside, Link on his own feet"
+wait = 60
+[[step]]
+checkpoint = "tree-start"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 12
+op = "eq"
+value = 16713471
+note = "the Slingshot on C-down (the Baba build's pack), nothing on the other C buttons"
+
+[[step]]
+label = "START opens the pause menu on the item page"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 300
+[[step]]
+wait = 10
+[[step]]
+checkpoint = "item-page"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "the item page"
+
+[[step]]
+label = "the cursor starts on the Slingshot (the Baba build): hold up until the pause cursor word (x | y << 8) reads the stick's slot (0, 0)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 0 }
+timeout = 120
+[[step]]
+lstick = [128, 128]
+wait = 12
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 0
+note = "the cursor rests on the Deku Stick"
+[[step]]
+label = "C-down (CIRCLE) puts the stick there, in the Slingshot's place"
+press = ["circle"]
+[[step]]
+wait = 4
+[[step]]
+label = "START closes the menu"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 300
+[[step]]
+wait = 20
+
+[[step]]
+label = "the Baba grows and lunges"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 5 }
+timeout = 1200
+[[step]]
+label = "and pulls back"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 6 }
+timeout = 300
+[[step]]
+label = "C-down (CIRCLE) takes the stick out, Link where the route left him"
+press = ["circle"]
+hold = 2
+[[step]]
+label = "the stick is in the hand"
+wait_until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 4
+[[step]]
+wait = 1
+[[step]]
+label = "C-down: the stick's forward swing (clip 13, mwa 1, the stick flag), the sword not drawn"
+press = ["circle"]
+hold = 2
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 0, size = 4, op = "eq", value = 16843021 }
+timeout = 4
+[[step]]
+label = "the head is struck while it pulls back: stunned (EnDekubaba_UpdateDamage: a blow that would kill a pulling-back head leaves it health 1)"
+wait_until = { kind = "ram", sym = "OOT_DEKU_BABA_STATE", offset = 12, signed = true, op = "eq", value = 9 }
+timeout = 400
+[[step]]
+checkpoint = "stick-stunned"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DEKU_BABA_STATE"
+offset = 24
+op = "eq"
+value = 1
+note = "the head is stunned at health 1"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "the stick broke: out of the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ITEMS_STATE"
+offset = 16
+op = "eq"
+value = 4
+note = "one of the five sticks is spent"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 0
+note = "the sword stayed on his back"
+[[step]]
+label = "let the swing finish"
+wait = 40
+[[step]]
+checkpoint = "stick-done"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "the swing is over: nothing in the hand"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

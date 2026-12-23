@@ -1,0 +1,110 @@
+# Cross-emulator smoke (psoxide-test [cross]): the doortest gate build (skipfront, skipprologue,
+# nomusic, doortest, gatelock, gateseed) goes straight into Kokiri Forest gameplay and a test hook
+# walks Link onto the Deku Tree mouth exit: a scene load. In the Deku Tree a press of Start opens
+# the pause menu and another closes it, each held until the game's own state says it took.
+# The gate state's frame counter is the stall counter: it keeps counting while the game runs.
+# Closed loop: every wait ends on game state, every press is held until it took. Buttons only.
+# Time units are video frames (the gatelock build holds a fixed number of VBlanks per tick).
+name = "oot-smoke"
+title = "Ocarina smoke: Kokiri gameplay, a scene load, pause menu, resume, frames count"
+disc = ["build/gate-pause/oot-psx.cue"]
+symbols = ["build/gate-pause/publication.map"]
+pad = "dualshock"
+max_ticks = 200000
+
+[[step]]
+label = "psx-rt has started: on the scene core the program's .bss holds the stored .boot and core bytes until _start clears it"
+wait_until = { kind = "ram", sym = "__psx_rt_started", op = "eq", value = 0x5F6E7572 }
+timeout = 6000
+
+[[step]]
+label = "Kokiri gameplay is live and the test hook started the scene exit"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 6000
+
+[[step]]
+checkpoint = "in-play"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EXIT_CONTACTS"
+offset = 0
+signed = true
+op = "ge"
+value = 1
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 2400
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 3600
+
+[[step]]
+checkpoint = "loaded"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+
+[[step]]
+label = "the HUD has settled (the gate state's frame counter, 50 at the load, passes 120)"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, size = 4, op = "ge", value = 120 }
+timeout = 3600
+
+[[step]]
+label = "pause"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 3600
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 1200
+
+[[step]]
+checkpoint = "paused"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 2
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 1200
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 1200
+
+[[step]]
+label = "the gate state's frame counter keeps counting"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, size = 4, op = "ge", value = 400 }
+timeout = 6000
+
+[[step]]
+checkpoint = "resumed"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GATE_STATE"
+offset = 8
+size = 4
+op = "ge"
+value = 400

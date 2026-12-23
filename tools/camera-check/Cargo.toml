@@ -1,0 +1,26 @@
+[package]
+name = "oot-camera-check"
+version = "0.1.0"
+edition = "2021"
+description = "Host differential test of the fixed-point camera collision against the f32 version, on the real Kokiri scene collision."
+
+# Standalone host workspace. A separate package from fixed-check because the real collision module and its
+# dependencies are compiled here as an ordinary library, so their own #[cfg(test)] modules are not built.
+[workspace]
+
+[lib]
+# The included game modules carry unit tests that need the whole game; fixed-check runs the ones that compile.
+test = false
+doctest = false
+
+[dependencies]
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-pad = { path = "../../.psoxide/sdk/crates/psx-pad" }
+psx-mc = { path = "../../.psoxide/sdk/crates/psx-mc" }
+psx-pack = { path = "../../.psoxide/sdk/crates/psx-pack" }
+
+[profile.test]
+opt-level = 3

@@ -1,0 +1,225 @@
+# The talk camera (Camera_KeepOn3, sSetNormal0ModeTalkData from the ROM): directional signpost 0x33D. KeepOn3 picks the eye's side from the
+# camera at the moment A is pressed, so the journey recreates the retail pilot's (oot-fix/n64t/signb.pilot): Link walks up to the
+# pilot's talk spot (-981, 454) along the retail camera's heading there (tests/walks/talk.env says why). The eye and at asserted at the
+# hold are the retail trace's (n64t/signb.csv, VI 40300) within 3 units.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env.
+
+name = "oot-talk-signb"
+title = "Kokiri Forest: the talk camera, directional signpost 0x33D"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link on the walk-up line once Kokiri gameplay is live"
+press = ["l2"]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -882 }
+timeout = 6000
+
+# gate-lock: vblanks
+[[step]]
+label = "settle, as the pilot's 30 VI frames (10 game frames: the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 10
+
+# gate-lock: ticks
+[[step]]
+label = "walk straight up to the talk spot (the follow camera trails Link)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -945 }
+timeout = 400
+
+[[step]]
+label = "the last units at a walk, so Link stops where the pilot's goto does (-981, 454) to a unit or two"
+lstick = [128, 90]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -979 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+label = "stand, as the pilot's 60 VI frames (20 game frames)"
+lstick = [128, 128]
+sync = "poll"
+hold = 20
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "signb-before"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 0
+op = "eq"
+value = 0
+note = "the follow camera, no letterbox"
+
+[[step]]
+label = "A talks"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 1 }
+timeout = 40
+[[step]]
+label = "the talk camera takes over (its mode word is set)"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "ge", value = 1 }
+timeout = 10
+
+[[step]]
+checkpoint = "signb-box-open"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 0
+op = "ge"
+value = 1
+note = "the talk camera runs: its mode word is set"
+
+[[step]]
+label = "the talk camera's timer runs out and the letterbox reaches 32 lines: the hold"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 2097153 }
+timeout = 40
+
+[[step]]
+checkpoint = "signb-hold"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 0
+op = "eq"
+value = 2097153
+note = "talk camera on, its timer run out, the letterbox at 32 lines (1 | 0 << 8 | 32 << 16)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 829
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 4
+signed = true
+op = "between"
+value = -230656
+value_hi = -229120
+note = "eye (Q8): the retail camera's -898 within 3 units"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 8
+signed = true
+op = "between"
+value = 33280
+value_hi = 34816
+note = "eye (Q8): the retail camera's 133 within 3 units"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 12
+signed = true
+op = "between"
+value = 114944
+value_hi = 116480
+note = "eye (Q8): the retail camera's 452 within 3 units"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 16
+signed = true
+op = "between"
+value = -254976
+value_hi = -253440
+note = "at (Q8): the retail camera's -993 within 3 units"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 20
+signed = true
+op = "between"
+value = 39424
+value_hi = 40960
+note = "at (Q8): the retail camera's 157 within 3 units"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 24
+signed = true
+op = "between"
+value = 118272
+value_hi = 119808
+note = "at (Q8): the retail camera's 465 within 3 units"
+
+[[step]]
+label = "the sign's one page has all its text out: the A button reads Return (MESSAGE_END sets DO_ACTION_RETURN)"
+wait_until = { kind = "ram", sym = "OOT_A_LABEL", op = "eq", value = 6 }
+timeout = 400
+
+[[step]]
+checkpoint = "signb-return"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_A_LABEL"
+op = "eq"
+value = 6
+note = "Return, as the retail signpost frame (VI 40300)"
+
+[[step]]
+label = "A turns each page as it finishes printing until the last one closes the box (Mido's talk links several messages)"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+label = "the box closed: the letterbox shrinks away and the follow camera is back (mode word 0)"
+wait_until = { kind = "ram", sym = "OOT_TALK_CAMERA", offset = 0, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+checkpoint = "signb-after"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 0
+op = "eq"
+value = 0
+note = "the box closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TALK_CAMERA"
+offset = 0
+op = "eq"
+value = 0
+note = "the follow camera again: no talk camera, the letterbox gone"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (20 per tick at the gatelock
+# period): wait up to 6000 ticks for the page to finish printing, then hold A until the game takes it (the page stops
+# waiting for input; at most 10 ticks).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

@@ -1,0 +1,30 @@
+scene ydan
+start -1168 -880 1044 -15356
+room 5
+raw rb-r5-floor.raw.toml
+wait 5
+seek -1250 1079 r 12 timeout 70 label R5 approach from the east
+seek -1310 1079 r 7 mode walk timeout 60 label R5 stand east of the Skulltula
+raw rb-r5-skull.raw.toml
+wait 12
+seek -1290 1255 r 10 timeout 90 label R5 around east face
+seek -1365 1260 r 8 timeout 60 label R5 south of block
+seek -1365 1060 r 8 timeout 200 buttons cross until OOT_PLAYER_POS+8 le 1129 label R5 push north
+wait 22
+raw rb-r5-push.raw.toml
+place -1372 -880 1125 -32768
+raw rb-r5-face.raw.toml
+press cross hold 1 wait 0 sx 128 sy 0 label R5 climb the stopped block
+hold 128 0 until ram OOT_PLAYER_POS+4 ge -820 timeout 60 host 20 label R5 catch the top
+hold 128 0 until ram OOT_PLAYER_HEALTH+8 eq 2 timeout 55 host 20 label R5 stand and run on top
+raw rb-r5-blocktop.raw.toml
+hold 128 0 for 4
+seek -1490 1070 r 15 timeout 70 until OOT_PLAYER_POS+4 ge -760 label R5 climb to the exit
+hold 128 0 until ram OOT_PLAYER_HEALTH+8 eq 12 timeout 60 host 2 label R5 pull up
+wait until ram OOT_PLAYER_HEALTH+8 eq 0 timeout 90 label R5 stand on ledge
+seek -1535 1070 r 6 mode walk timeout 60 until OOT_DOOR_STATE+24 eq 1 label R5 approach the west shutter
+raw rb-r5-nextdoor.raw.toml
+press cross hold 1 wait 0 label R5 A opens the west shutter
+wait until ram OOT_TREE_ROOM eq 6 timeout 300 label R6 wait for entry
+wait until ram OOT_DOOR_STATE+0 eq 1 timeout 120 label R6 regain control behind the barred shutter
+raw rb-r5-nextroom.raw.toml

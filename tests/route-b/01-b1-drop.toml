@@ -1,0 +1,15 @@
+# Route B leg 1: the fall through the lobby web lands Link in room 3's pool (basement 1).
+# The 3F descent has enough forward momentum to overshoot the web's
+# central 80-unit break radius. Pull back briefly, then release the stick.
+[[step]]
+label = "Brake above the centre of the web"
+lstick = [128, 255]
+hold = 6
+[[step]]
+label = "B1: the fall ends in room 3 (the 3|0 En_Holl under the web hole)"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 600
+[[step]]
+label = "B1: Link swims in the pool (Player action Swim)"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 8, signed = true, op = "eq", value = 24 }
+timeout = 600

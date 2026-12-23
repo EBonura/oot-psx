@@ -1,0 +1,11 @@
+[package]
+name = "oot-pause-check"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[dependencies]
+psx-display = { path = "../../.psoxide/sdk/crates/psx-display" }
+psx-settings = { path = "../../.psoxide/sdk/crates/psx-settings" }
+psx-mc = { path = "../../.psoxide/sdk/crates/psx-mc" }
+psx-pad = { path = "../../.psoxide/sdk/crates/psx-pad" }
+psx-hw = { path = "../../.psoxide/crates/psx-hw" }

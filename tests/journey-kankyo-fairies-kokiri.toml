@@ -1,0 +1,132 @@
+# Object_Kankyo type 0 (z_object_kankyo.c) in Kokiri Forest gameplay: room 0's default list places it at (355,1,-150) with params 0, so
+# ObjectKankyo_Init runs ObjectKankyo_Fairies. Effects 32..63 are the dust motes that blink and drift round the point 80 units in front
+# of the camera (ObjectKankyo_DrawFairies); effects 0..31 stay invisible until Link has stood still (on the ground, not moving) for 256
+# frames, then fly to him as trailing fairies, and scatter when he moves (game/src/kankyo.rs). OOT_KANKYO's words: spawned, motes drawn
+# in the last frame, fairies trailing, fairies drawn in the last frame, effects on screen the room's packet pool refused.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` (+ devram on the combined branch) with
+# tests/walks/talk.env (the gate-talk build): Link at the default start (65,0,-235), facing -z.
+
+name = "oot-kankyo-fairies-kokiri"
+title = "Kokiri Forest: Object_Kankyo's dust motes, and the fairies that gather round Link once he stands still"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook stands Link at the default start once Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+[[step]]
+label = "Object_Kankyo spawns from room 0's list (ObjectKankyo_Init case 0)"
+wait_until = { kind = "ram", sym = "OOT_KANKYO", offset = 0, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "the motes are drawn"
+wait_until = { kind = "ram", sym = "OOT_KANKYO", offset = 4, op = "ge", value = 1 }
+timeout = 60
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 30 game frames"
+lstick = [128, 128]
+sync = "poll"
+hold = 30
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "kankyo-motes"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 4
+op = "ge"
+value = 4
+note = "several of the 32 motes in the box round the view centre are on screen"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 8
+op = "eq"
+value = 0
+note = "no fairy trails Link before 256 still frames"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 16
+op = "eq"
+value = 0
+note = "the room's packet pool took every mote on screen"
+
+[[step]]
+label = "stand still until the 32 fairies set off (256 still frames)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_KANKYO", offset = 8, op = "eq", value = 32 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+label = "stand 60 more game frames: the fairies fade in and fly toward Link"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "kankyo-fairies-gather"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 8
+op = "eq"
+value = 32
+note = "all 32 trail while Link stands still (they leave after 1280 frames)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 12
+op = "ge"
+value = 1
+note = "the fairies are drawn"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 16
+op = "eq"
+value = 0
+note = "the room's packet pool took every mote and fairy on screen"
+
+[[step]]
+label = "walk (stick up): the fairies scatter"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_KANKYO", offset = 8, op = "eq", value = 0 }
+timeout = 20
+
+[[step]]
+label = "stop"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_KANKYO", offset = 0, op = "eq", value = 1 }
+timeout = 20
+
+[[step]]
+checkpoint = "kankyo-fairies-scatter"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 8
+op = "eq"
+value = 0
+note = "none trails once Link moves"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_KANKYO"
+offset = 12
+op = "ge"
+value = 1
+note = "the scattered fairies fade out (alpha down 1 a frame), still drawn a few frames later"

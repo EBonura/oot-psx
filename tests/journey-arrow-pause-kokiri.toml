@@ -1,0 +1,68 @@
+# Kokiri Forest with the Arrow owner image installed: pause, unpause, and walk on. Every unpause rebuilds the owner set through
+# admit_treasure_materials (Mode admitted beside the HUD, then every gameplay owner reinstalled); when its list missed the Arrow
+# owner, Mode's admission was refused and the unpause stopped on the load-failure screen. No other journey pauses in Kokiri.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/talk.env (Link at
+# the default start, the Kokiri boy type 1 in range, so the arrow is drawn before the pause). Timings are VBlanks.
+
+name = "oot-arrow-pause-kokiri"
+title = "Kokiri Forest: pause and unpause with the attention arrow's owner installed"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "Kokiri gameplay live (the test hook's teleport)"
+wait_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = 65 }
+timeout = 6000
+
+[[step]]
+label = "stand 2 game frames (the game's own pad reads)"
+lstick = [128, 128]
+sync = "poll"
+hold = 2
+
+[[step]]
+label = "pause"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 900
+
+[[step]]
+label = "pause open"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+label = "the menu stays up 2 of its pad reads"
+lstick = [128, 128]
+sync = "poll"
+hold = 2
+
+[[step]]
+label = "resume"
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 900
+
+[[step]]
+label = "closing: the pause state returns to gameplay"
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+label = "gameplay runs again: Link walks 10 units ahead (he faces -z; a refused owner install leaves him on the failure screen)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -245 }
+timeout = 6000
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

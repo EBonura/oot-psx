@@ -1,0 +1,396 @@
+# The scene manifest: one [[scene]] row per scene the port can enter, and the entrances that lead into them.
+# `oot-extract --scene-table` turns this file and the decomp's entrance table into game/src/scene_table.rs
+# (checked in; `make scenes-check` fails when it is stale). docs/adding-a-scene.md says how to add a row.
+#
+# A restricted TOML: [[scene]] / [[entrance]] tables, `key = value` lines, values are integers (decimal or
+# 0x hex), "strings", booleans or flat arrays of those. Comments start with #.
+#
+# Scene keys
+#   const       Rust name: SceneId::<const>
+#   name        the ROM's scene name; data/scenes/<name>_scene.* and data/rooms/<name>_room_N.* are its files
+#   id          the original scene-table index (scene_table.h)
+#   rooms       number of ROM rooms
+#   class       workspace class: overworld | tree | nightmare
+#   kit         object kit: forest | interior | house | shop | dungeon | boss (house: an interior whose actor list runs on the Forest owner;
+#               shop: the Kokiri Shop, the interior kit plus the Kokiri girl, the forest text pack and the blue rupee, its list on the Forest owner too)
+#   bundle      how the scene's data is loaded: resident (rooms stay in memory) | slot (rooms stream through one
+#               slot) | interior (background, collision and mesh, loaded by the interior owner)
+#   follow      true: gameplay follow camera; false: a fixed pre-rendered view
+#   env_fixed   true: the scene holds light setting 0 until an actor switches it; false: the clock picks one
+#   music       [area, song chunk, sequence]
+#   navi_hints  Navi's quest hint file, the scene header's SCENE_CMD_SPECIAL_FILES naviQuestHintFileId: none (0) | overworld (1) | dungeon (2)
+#   restrictions [flags1, flags2, flags3], the scene's sRestrictionFlags row (z_parameter.c); left out: the scene has none
+#   map_area    the scene header's SCENE_CMD_MISC_SETTINGS world map area (WORLD_MAP_AREA_*; `oot-extract --scene-music` prints it)
+#   spawn_rooms ["spawn:room", ...] spawns that start in a room other than 0
+#   chunks      WORLD chunk ids by role: room chunks, "col", "trn", and for an interior bg/col/prm
+#   slot_sectors / slab   the streaming slot (sectors) and the world slab the bundle reserves (none | hintnuts | gohma)
+#   stream_textures       slot scenes: the rooms' textures go from the disc straight into VRAM (game/src/room_stream.rs), so the slot
+#               holds each room's mesh, texture table and trailers only (`make arena-check` sizes it)
+#   vram_rooms            resident scenes: every room's textures stay in VRAM at once (game/src/vram.rs room_set_*), so a room change
+#               reads and uploads nothing and the rooms keep only their mesh, texture table and trailers in RAM
+#   spawns / env / bgcam  file names under data/scenes; `oot-extract --scene-scn` packs them into the scene's chunk
+#   actor_chunk the WORLD chunk of room 0's actor list, for a scene with its own legacy chunks (no chunk_base) that runs its actors on the Forest owner (kit house or shop)
+#   scn         the WORLD chunk of the scene's blobs (spawns, light settings, fixed camera: one sector at most, read when the scene is entered).
+#               Chunks sit on the disc in id order, so pick an unused id next to the scene's own chunks: a read from the far end of the pack
+#               costs a long seek (the first try, ids 310..314, lengthened the New Game route by 149 vblanks);
+#               a scene with chunk_base takes the id after its last chunk, chunk_base + 2 * rooms + 2 (an interior's background follows it)
+# Entrance keys
+#   index, scene (a const name), spawn, fade (black | white | fast_black), name (a Rust constant, optional),
+#   table (false: a named route that is not a table row, like the blue warp)
+# Every other entrance of a manifest scene is taken from the decomp table with the fade its transition type names.
+
+[[scene]]
+const = "Kokiri"
+restrictions = [0x00, 0x00, 0x10]
+map_area = 4
+navi_hints = "overworld"
+scn = 25
+name = "spot04"
+id = 0x55
+rooms = 3
+class = "overworld"
+kit = "forest"
+bundle = "resident"
+follow = true
+env_fixed = false
+music = ["Forest", 195, 60]
+spawn_rooms = ["1:1"]
+room_chunks = [3, 4, 5]
+col_chunk = 6
+vram_rooms = true
+spawns = "spot04_scene.spawns"
+env = "spot04_scene.oenv"
+
+[[scene]]
+const = "LinkHome"
+restrictions = [0x10, 0x10, 0x15]
+map_area = 4
+navi_hints = "none"
+scn = 26
+name = "link_home"
+id = 0x34
+rooms = 1
+class = "overworld"
+kit = "house"
+bundle = "interior"
+follow = false
+env_fixed = false
+music = ["Forest", 196, 31]
+interior_chunks = [17, 18, 19]
+actor_chunk = 30
+spawns = "link_home_scene.spawns"
+env = "link_home_scene.oenv"
+bgcam = "link_home_scene.bgcam"
+
+[[scene]]
+const = "KokiriShop"
+restrictions = [0x10, 0x10, 0x15]
+map_area = 4
+navi_hints = "overworld"
+scn = 27
+name = "kokiri_shop"
+id = 0x2d
+rooms = 1
+class = "overworld"
+kit = "shop"
+bundle = "interior"
+follow = false
+env_fixed = false
+music = ["Shop", 197, 85]
+interior_chunks = [20, 21, 22]
+actor_chunk = 14
+spawns = "kokiri_shop_scene.spawns"
+env = "kokiri_shop_scene.oenv"
+bgcam = "kokiri_shop_scene.bgcam"
+
+[[scene]]
+const = "DekuTree"
+restrictions = [0x00, 0x00, 0x00]
+map_area = 0
+navi_hints = "dungeon"
+scn = 45
+name = "ydan"
+id = 0x00
+rooms = 12
+class = "tree"
+kit = "dungeon"
+bundle = "slot"
+follow = true
+env_fixed = true
+music = ["Deku", 198, 28]
+spawn_rooms = ["1:9"]
+room_chunks = [48]
+col_chunk = 49
+trn_chunk = 188
+slot_sectors = 14
+stream_textures = true
+slab = "hintnuts"
+spawns = "ydan_scene.spawns"
+env = "ydan_scene.oenv"
+
+[[scene]]
+const = "DekuBoss"
+restrictions = [0x00, 0x45, 0x50]
+map_area = 0
+navi_hints = "dungeon"
+scn = 229
+name = "ydan_boss"
+id = 0x11
+rooms = 2
+class = "tree"
+kit = "boss"
+bundle = "resident"
+follow = true
+env_fixed = true
+# Gohma's lair has a bank of its own (the boss themes and the lair's sounds). It is silent until Boss_Goma starts the boss theme
+# (sequence 0: the boss song, chunk 246, is read with the scene and waits; music.rs boss). The cartridge's header names the tree's
+# theme (28), which carries on into the antechamber until her encounter stops it; the lair bank has no room for its samples.
+music = ["Lair", 246, 0]
+spawn_rooms = ["0:1"]
+room_chunks = [211, 212]
+col_chunk = 213
+trn_chunk = 214
+slab = "gohma"
+slab_sectors = 5
+spawns = "ydan_boss_scene.spawns"
+env = "ydan_boss_scene.oenv"
+
+
+# Hyrule Field: the first scene added through the manifest alone (rows, cook and pack all come from this row).
+# The title's Field room (chunk 0, no baked actors) keeps its own files; the gameplay scene has the `spot00_play` stem.
+[[scene]]
+const = "HyruleField"
+restrictions = [0x00, 0x00, 0x10]
+map_area = 0
+navi_hints = "overworld"
+name = "spot00"
+stem = "spot00_play"
+id = 0x51
+rooms = 1
+class = "overworld"
+kit = "forest"
+bundle = "resident"
+follow = true
+env_fixed = false
+# NA_BGM_FIELD_LOGIC (2): the day loop's bank (chunk 329) and its first part, FIELD_INIT (330); the day parts follow from the
+# Field's own bundle (game/src/music.rs field_next).
+music = ["Field", 330, 2]
+chunk_base = 300
+
+
+# Lost Woods: the bridge out of Kokiri Forest (room 5), where Saria says farewell (game/src/farewell.rs). Its collision (2,210 polygons)
+# needs the Tree-sized table (2,336); its rooms stream through one slot (the biggest, room 1, is 35,160 B: 18 sectors).
+[[scene]]
+const = "LostWoods"
+restrictions = [0x00, 0x00, 0x10]
+map_area = 10
+navi_hints = "overworld"
+name = "spot10"
+id = 0x5B
+rooms = 10
+class = "tree"
+kit = "forest"
+bundle = "slot"
+slot_sectors = 18
+slab = "none"
+follow = true
+env_fixed = false
+music = ["Forest", 195, 60]
+spawn_rooms = ["1:8", "5:7", "6:2", "7:3", "8:5", "9:5"]
+chunk_base = 340
+
+# The Kokiri houses (OoT type-1 rooms: a pre-rendered background, an untextured depth proxy and one fixed camera, like Link's House),
+# cooked from their rows alone. An interior with chunk_base takes 2 * rooms + 4 ids: the room mesh, collision, transition actors,
+# actor list, scene chunk, then the background. Every header plays sequence 31 (NA_BGM_LINK_HOUSE, the one Link's House plays) and names
+# no quest hint file. The doors back out are the decomp's rows (exit lists: 0x26A, 0x33C, 0x443, 0x447 to Kokiri spawns 5, 8, 9, 10).
+# Their kit is "house": the interior kit plus the Kokiri bodies, the recovery heart and the forest text pack, so the Forest owner
+# (installed for them as in Kokiri Forest) runs their actor lists: En_Ko, En_Sa and En_Item00 as Kokiri Forest runs them.
+[[scene]]
+const = "KnowItAllHouse"
+restrictions = [0x10, 0x10, 0x15]
+map_area = 4
+navi_hints = "none"
+name = "kokiri_home"
+id = 0x26
+rooms = 1
+class = "overworld"
+kit = "house"
+bundle = "interior"
+follow = false
+env_fixed = false
+music = ["Forest", 196, 31]
+bake_actors = false
+chunk_base = 305
+
+[[scene]]
+const = "TwinsHouse"
+restrictions = [0x10, 0x10, 0x15]
+map_area = 4
+navi_hints = "none"
+name = "kokiri_home3"
+id = 0x27
+rooms = 1
+class = "overworld"
+kit = "house"
+bundle = "interior"
+follow = false
+env_fixed = false
+music = ["Forest", 196, 31]
+bake_actors = false
+chunk_base = 311
+
+[[scene]]
+const = "MidoHouse"
+restrictions = [0x10, 0x10, 0x15]
+map_area = 4
+navi_hints = "none"
+name = "kokiri_home4"
+id = 0x28
+rooms = 1
+class = "overworld"
+kit = "house"
+bundle = "interior"
+follow = false
+env_fixed = false
+music = ["Forest", 196, 31]
+bake_actors = false
+chunk_base = 317
+
+[[scene]]
+const = "SariaHouse"
+restrictions = [0x10, 0x10, 0x15]
+map_area = 4
+navi_hints = "none"
+name = "kokiri_home5"
+id = 0x29
+rooms = 1
+class = "overworld"
+kit = "house"
+bundle = "interior"
+follow = false
+env_fixed = false
+music = ["Forest", 196, 31]
+bake_actors = false
+chunk_base = 323
+
+# The creation story inside the Deku Tree's ending (game/src/ending.rs): each script's CS_CMD_DESTINATION enters the next scene on a
+# cutscene layer (CutsceneCmd_Destination, z_demo.c). The cutscene map (SCENE_CUTSCENE_MAP) holds Ganondorf's vision (layer 5), the
+# goddesses' descent (layer 4) and the Triforce's creation (layer 6); Gerudo Valley Din's red earth (layers 5 and 4); Death Mountain
+# Trail Nayru (layer 4). Nothing plays them but the ending, so they take the forest kit the ending's bundle loads with, and the
+# Kokiri music bank (the scripts' own music commands, none in these layers, steer it). Their rooms hold the actors of the layer the
+# story enters them on (actors_layer), with no props baked from the base layer's list.
+[[scene]]
+const = "CutsceneMap"
+map_area = 0
+navi_hints = "none"
+name = "hiral_demo"
+bake_actors = false
+actors_layer = 6
+id = 0x47
+rooms = 1
+class = "overworld"
+kit = "forest"
+bundle = "resident"
+follow = true
+env_fixed = true
+music = ["Forest", 195, 60]
+chunk_base = 365
+[[scene]]
+const = "GerudoValley"
+restrictions = [0x00, 0x00, 0x10]
+map_area = 9
+navi_hints = "overworld"
+name = "spot09"
+bake_actors = false
+actors_layer = 5
+id = 0x5A
+rooms = 1
+class = "overworld"
+kit = "forest"
+bundle = "resident"
+follow = true
+env_fixed = false
+music = ["Forest", 195, 60]
+chunk_base = 370
+[[scene]]
+const = "DeathMountainTrail"
+restrictions = [0x00, 0x00, 0x10]
+map_area = 16
+navi_hints = "overworld"
+name = "spot16"
+bake_actors = false
+actors_layer = 4
+id = 0x60
+rooms = 1
+class = "overworld"
+kit = "forest"
+bundle = "resident"
+follow = true
+env_fixed = false
+music = ["Forest", 195, 60]
+chunk_base = 375
+# Entrances the port routes differently from the decomp table, or names for code that starts a transition itself.
+[[entrance]]
+name = "HOUSE_FROM_KOKIRI"
+index = 626
+scene = "LinkHome"
+spawn = 1
+fade = "fast_black"
+
+[[entrance]]
+name = "KOKIRI_FROM_HOUSE"
+index = 529
+scene = "Kokiri"
+spawn = 3
+fade = "fast_black"
+
+[[entrance]]
+name = "SHOP_FROM_KOKIRI"
+index = 0x0c1
+scene = "KokiriShop"
+spawn = 0
+fade = "fast_black"
+
+[[entrance]]
+name = "KOKIRI_FROM_SHOP"
+index = 0x266
+scene = "Kokiri"
+spawn = 4
+fade = "fast_black"
+
+[[entrance]]
+name = "DEKU_FROM_KOKIRI"
+index = 0x000
+scene = "DekuTree"
+spawn = 0
+fade = "black"
+
+[[entrance]]
+name = "KOKIRI_FROM_DEKU"
+index = 0x209
+scene = "Kokiri"
+spawn = 1
+fade = "white"
+
+[[entrance]]
+name = "DEKU_BOSS_FROM_TREE"
+index = 0x40f
+scene = "DekuBoss"
+spawn = 0
+fade = "black"
+
+[[entrance]]
+name = "TREE_FROM_BOSS"
+index = 0x252
+scene = "DekuTree"
+spawn = 1
+fade = "black"
+
+# The blue warp's exit: the table row 0x0EE means spawn 0 for Continue; the warp starts at the Mouth's clearing.
+[[entrance]]
+name = "KOKIRI_FROM_WARP"
+index = 0x0ee
+scene = "Kokiri"
+spawn = 1
+fade = "white"
+table = false

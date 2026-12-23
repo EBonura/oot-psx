@@ -1,0 +1,45 @@
+# The HUD in the Know-It-All Brothers' House: its sRestrictionFlags row (0x10, 0x10, 0x15) has `all` = 1, so func_80083108 dims the empty C
+# buttons (they hold no exempt item); B stays bright (bButton = 1 dims only a B item outside the exempt set, and B is empty).
+# Kokiri Forest's row has `all` = 0 and keeps them bright (tests/journey-talk-ko1b.toml). Walks in as tests/journey-house-know-it-all.toml.
+# Build `skipfront,skipprologue,dekutest,walktest,forestwalk,scenecheck,gatelock,gateseed` with tests/walks/world.env (the gate-world build).
+
+name = "oot-house-hud-know-it-all"
+title = "The Know-It-All Brothers' House: the HUD's buttons under the scene's restrictions"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "hold L1 for the start hook: Link at the door (tests/walks/world.env OOT_PLAYER_START_L1)"
+press = ["l1"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "eq", value = -1060 }
+timeout = 6000
+
+[[step]]
+label = "walk through the door into the house"
+lstick = [128, 20]
+hold_until = { kind = "ram", sym = "OOT_SCENE_ID", op = "eq", value = 38 }
+timeout = 900
+
+[[step]]
+label = "the house is built and Link walks in from its spawn (z -134)"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "between", value = -124, value_hi = -74 }
+timeout = 900
+
+# gate-lock: vblanks
+[[step]]
+label = "stand while the HUD fades in"
+lstick = [128, 128]
+sync = "poll"
+hold = 60
+
+# gate-lock: ticks
+[[step]]
+checkpoint = "house-hud"
+golden = false
+[[step.assert]]
+kind = "not_flat"

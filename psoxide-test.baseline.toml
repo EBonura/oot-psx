@@ -1,0 +1,296 @@
+# Written by `psoxide-test bless`; edit only by blessing again (decision 4: a bar changes by editing
+# psoxide-test.toml with a reason, never by hand-editing these numbers).
+schema = 1
+blessed_commit = "1153e19e0937fda50351696e2d0803339697bd66"
+sdk_pin = "8d4ed952a8164647ea0d1b6f06b6a41f209c5744"
+
+[size.ship]
+text = 518712
+data = 97944
+bss = 226076
+free = 7404
+
+[speed.spawn-route]
+offsets = [-48, -36, -24, -12, 0, 12, 24, 36]
+flips = [352, 352, 353, 352, 352, 352, 352, 352]
+work_per_frame = [3820546, 3821246, 3820737, 3822999, 3821284, 3821690, 3821435, 3820806]
+frame_work_p99 = [4505943, 4505943, 4505943, 4505943, 4505943, 4505759, 4505759, 4505759]
+vblanks = ["6:124,7:166,8:61", "6:122,7:168,8:61", "6:124,7:167,8:61", "6:124,7:164,8:63", "6:126,7:161,8:64", "6:125,7:163,8:63", "6:124,7:164,8:63", "6:125,7:163,8:63"]
+layouts = []
+
+[speed.spawn-route.identity]
+window = 'located from {"kind":"ram","offset":8,"op":"ge","size":4,"sym":"OOT_GATE_STATE","value":400} until {"kind":"ram","offset":8,"op":"ge","size":4,"sym":"OOT_GATE_STATE","value":1200} max_polls 10700'
+offsets = [-48, -36, -24, -12, 0, 12, 24, 36]
+launch_args = ["--dualshock-pad", "--press", "1400:cross:20,1550:cross:20,2500:cross:20,2800:cross:6,2950:cross:6,3100:cross:6,3250:cross:6,3400:start:6,3600:cross:6,3900:cross:6,4200:cross:6,8200:cross:6,8350:cross:6,8500:cross:6,8650:cross:6,8800:cross:6,8950:cross:6,9100:cross:6,9250:cross:6,9400:cross:6,9550:cross:6,9700:cross:6,9850:cross:6,10000:cross:6,10150:cross:6,10300:cross:6,10450:cross:6,10600:cross:6,10750:cross:6,10900:cross:6,11050:cross:6,11200:cross:6,11350:cross:6,11500:cross:6,11650:cross:6,11800:cross:6,11950:cross:6,12100:cross:6,12250:cross:6,12400:cross:6,12550:cross:6,12700:cross:6,12850:cross:6,13000:cross:6,13150:cross:6,13300:cross:6,13450:cross:6,13600:cross:6,13750:cross:6,13900:cross:6,14050:cross:6,14200:cross:6,14350:cross:6,14500:cross:6,14650:cross:6,14800:cross:6,14950:cross:6,15100:cross:6,15250:cross:6,15400:cross:6,15550:cross:6,15700:cross:6,15850:cross:6,16000:cross:6,16150:cross:6,16300:cross:6,16450:cross:6,16600:cross:6,16750:cross:6,16900:cross:6,17050:cross:6,17200:cross:6,17350:cross:6,17500:cross:6,17650:cross:6,17800:cross:6,17950:cross:6,18100:cross:6,18250:cross:6,18400:cross:6,18550:cross:6,18700:cross:6,18850:cross:6,19000:cross:6,19150:cross:6,19300:cross:6,19450:cross:6,19600:cross:6,19750:cross:6,19900:cross:6,20050:cross:6,20200:cross:6,20350:cross:6,20500:cross:6,20650:cross:6,20800:cross:6,20950:cross:6,21100:cross:6,21250:cross:6,21400:cross:6,21550:cross:6,21700:cross:6,21850:cross:6,22000:cross:6,22150:cross:6,22300:cross:6,22450:cross:6,22600:cross:6,22750:cross:6,22900:cross:6,23050:cross:6,23200:cross:6,23350:cross:6,23500:cross:6,23650:cross:6,23800:cross:6,23950:cross:6,24100:cross:6,24250:cross:6,24400:cross:6,24550:cross:6,24700:cross:6,24850:cross:6,25000:cross:6,25150:cross:6,25300:cross:6,25450:cross:6,25600:cross:6,25750:cross:6,25900:cross:6,26050:cross:6,26200:cross:6,26350:cross:6,26500:cross:6,26650:cross:6,26800:cross:6,26950:cross:6,27100:cross:6,27250:cross:6,27400:cross:6,27550:cross:6,27700:cross:6,27850:cross:6,28000:cross:6,28150:cross:6,28300:cross:6,28450:cross:6,28600:cross:6,28750:cross:6,28900:cross:6,29050:cross:6,29200:cross:6,29350:cross:6,29500:cross:6,29650:cross:6,29800:cross:6,29950:cross:6,30100:cross:6,30250:cross:6,30400:cross:6,30550:cross:6,30700:cross:6,30850:cross:6,31000:cross:6,31150:cross:6,31300:cross:6,31450:cross:6,31600:cross:6,31750:cross:6,31900:cross:6,32050:cross:6,32200:cross:6,32350:cross:6,32500:cross:6,32650:cross:6,32800:cross:6,32950:cross:6,33100:cross:6,33250:cross:6,33400:cross:6,33550:cross:6,33700:cross:6,33850:cross:6,34000:cross:6,34150:cross:6,34300:cross:6,34450:cross:6,34600:cross:6,34750:cross:6,34900:cross:6,35050:cross:6,35200:cross:6,35350:cross:6,35500:cross:6,35650:cross:6,35800:cross:6,35950:cross:6,36100:cross:6,36250:cross:6,36400:cross:6,36550:cross:6,36700:cross:6,36850:cross:6,37000:cross:6,37150:cross:6,37300:cross:6,37450:cross:6,37600:cross:6,37750:cross:6,37900:cross:6,38050:cross:6,38200:cross:6,38350:cross:6,38500:cross:6,38650:cross:6,38800:cross:6,38950:cross:6,39100:cross:6,39250:cross:6,39400:cross:6,39550:cross:6,39700:cross:6,39850:cross:6,40000:cross:6,40150:cross:6,40300:cross:6,40450:cross:6,40600:cross:6,40750:cross:6,40900:cross:6,41050:cross:6,41200:cross:6,41350:cross:6,41500:cross:6,41650:cross:6"]
+gate_revision = "97cd078f9d2a33eb6aff274541bccc118f5b12e8"
+
+[journeys.journey-arrow-pause-kokiri]
+ticks = 2021
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-boulder-kokiri]
+ticks = 2400
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-deku-door-navi]
+ticks = 10800
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-deku-entry]
+ticks = 839217
+open_loop = 1065
+clock_waits = 0
+
+[journeys.journey-deku-pause]
+ticks = 5360
+open_loop = 3
+clock_waits = 0
+
+[journeys.journey-deku-pause-held]
+ticks = 13140
+open_loop = 4
+clock_waits = 0
+
+[journeys.journey-deku-pause-room1]
+ticks = 19200
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-deku-sounds]
+ticks = 8380
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-earned-sword-equipment]
+ticks = 73759
+open_loop = 154
+clock_waits = 0
+
+[journeys.journey-file-select-name]
+ticks = 1123
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-file-select-window]
+ticks = 605
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-gohma-audio]
+ticks = 85660
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-hits-seed-baba]
+ticks = 3921
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-hover-arrow-kokiri]
+ticks = 2760
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-hover-arrow-sign]
+ticks = 2360
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-items-stick]
+ticks = 29379
+open_loop = 107
+clock_waits = 0
+
+[journeys.journey-kokiri-shop-entry]
+ticks = 24483
+open_loop = 91
+clock_waits = 0
+
+[journeys.journey-kokiri-shop-goods]
+ticks = 18440
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-kokiri-shopkeeper]
+ticks = 29042
+open_loop = 116
+clock_waits = 0
+
+[journeys.journey-kokiri-sounds]
+ticks = 12661
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-ledge-climb]
+ticks = 31060
+open_loop = 98
+clock_waits = 0
+
+[journeys.journey-ledge-hang-hit]
+ticks = 25300
+open_loop = 94
+clock_waits = 0
+
+[journeys.journey-ledge-hit]
+ticks = 24400
+open_loop = 94
+clock_waits = 0
+
+[journeys.journey-ledge-pause]
+ticks = 26180
+open_loop = 96
+clock_waits = 0
+
+[journeys.journey-lift-bush-kokiri]
+ticks = 3000
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-lift-rock-kokiri]
+ticks = 4680
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-link-crawl]
+ticks = 35080
+open_loop = 104
+clock_waits = 0
+
+[journeys.journey-message-button-glyph]
+ticks = 41940
+open_loop = 117
+clock_waits = 0
+
+[journeys.journey-message-continuation]
+ticks = 31600
+open_loop = 118
+clock_waits = 0
+
+[journeys.journey-message-fill]
+ticks = 27960
+open_loop = 94
+clock_waits = 0
+
+[journeys.journey-mido-denial]
+ticks = 40460
+open_loop = 104
+clock_waits = 0
+
+[journeys.journey-minimap-kokiri]
+ticks = 2700
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-navi-hint-kokiri]
+ticks = 19721
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-nightmare-closeup]
+ticks = 5670
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-nightmare-sfx]
+ticks = 6073
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-oc-kokiri]
+ticks = 2240
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-oc-signpost]
+ticks = 2220
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-pause-brightness]
+ticks = 16220
+open_loop = 38
+clock_waits = 0
+
+[journeys.journey-pause-shop-restore]
+ticks = 27223
+open_loop = 93
+clock_waits = 0
+
+[journeys.journey-sign-cut-kokiri]
+ticks = 3420
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk-ko-emerald]
+ticks = 5960
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk-ko-repeat]
+ticks = 13340
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk-ko1b]
+ticks = 8240
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk-midob]
+ticks = 14261
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk-saria]
+ticks = 11160
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk-signb]
+ticks = 2681
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-talk2-navi-kokiri]
+ticks = 5260
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-through-gohma]
+ticks = 101125
+open_loop = 90
+clock_waits = 0
+
+[journeys.journey-wonder-free-kokiri]
+ticks = 3020
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-wonder-ordered-kokiri]
+ticks = 3280
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-wonder-proximity-kokiri]
+ticks = 2220
+open_loop = 0
+clock_waits = 0
+
+[journeys.journey-wonder-slash-kokiri]
+ticks = 3360
+open_loop = 0
+clock_waits = 0
+
+[journeys.smoke-boot-play]
+ticks = 9344
+open_loop = 0
+clock_waits = 0
+
+[host]
+perf-gate = 8800
+
+[maps]
+ship = "3e665b1ea2146c53307357fa56764e4ee589dc2eae9a99280eb9654558c6365a"

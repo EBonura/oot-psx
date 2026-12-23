@@ -1,0 +1,307 @@
+# Inside the Deku Tree, room 0 (the lobby): the Map chest (En_Box 0823 at 333, 360, 253, yaw 8374, get-item 0x41, treasure flag 3) through the room
+# kit, admitted with the lobby when the scene starts there; its solid is a box of the Dyna pool beside the floor web's cooked collision. A build with
+# `skipfront,skipprologue,nomusic,chestroom,gatelock,gateseed`: R2 sets Link 38 units in front of the room's chest, facing it; R1 sets him before
+# door 5 on the room 2 side and requests room 2. OOT_CHEST_STATE words: 0 room, 1 chest (1 closed, 2 opening, 3 open), 2 treasure flag,
+# 3 item phase + 1, 7 Slingshot (item 6) | seeds << 8 | the Deku Tree's dungeon items << 16 (the map is bit 2).
+
+name = "oot-deku-map-chest"
+title = "Inside the Deku Tree: the lobby's Map chest opens through the room kit"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-map-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the lobby's chest kit (bundle 253: chest set, map model and text) is resident"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "room 0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Map chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 255
+note = "no Slingshot, no dungeon item"
+
+[[step]]
+label = "R2: Link stands in front of the Map chest, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "before-map-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "ge"
+value = 355
+note = "Link stands on the chest's floor (y 360), not fallen and not on the lid"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "le"
+value = 365
+note = "and not on the chest's top (y 404)"
+
+[[step]]
+label = "fresh action button opens the chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "map-chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+note = "the chest is opening"
+
+[[step]]
+label = "the item textbox opens on the map's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+checkpoint = "map-textbox"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 262399
+note = "the Deku Tree's map (dungeon item bit 2: 4 << 16) and still no Slingshot (255)"
+
+[[step]]
+label = "A: 1"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 2"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 3"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 4"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 5"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 6"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 7"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 8"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "the item flow is over and the chest stays open"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+checkpoint = "map-obtained"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+note = "its treasure flag (3) is set"
+
+[[step]]
+label = "the stick back for half a second: Link walks away from the chest towards the camera, which keeps the open chest in view"
+lstick = [128, 255]
+hold = 20
+
+[[step]]
+lstick = [128, 128]
+wait = 30
+
+[[step]]
+checkpoint = "open-map-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is still open"
+
+[[step]]
+label = "R1: Link before door 5 on the room 2 side: room 2 is requested, the lobby's kit leaves and the Slingshot's comes"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 900
+
+[[step]]
+wait = 60
+
+[[step]]
+checkpoint = "room2-after-map"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 2's kit is live"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Slingshot chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 262399
+note = "the map is still held"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

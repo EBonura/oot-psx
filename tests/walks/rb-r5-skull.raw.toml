@@ -1,0 +1,105 @@
+# Room 5 has one En_St in slot zero. A room reset on death also clears the live count.
+[[step]]
+checkpoint = "room5-skulltula-engaged"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+op = "eq"
+value = 5
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 16
+op = "eq"
+value = 2
+
+[[step]]
+label = "first exposed back"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 76, signed = true, op = "eq", value = 6 }
+timeout = 90
+
+[[step]]
+label = "press square"
+press = ["square"]
+lstick = [128, 128]
+hold = 2
+wait = 0
+
+[[step]]
+label = "first hit confirmed"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 16, signed = true, op = "eq", value = 1 }
+timeout = 40
+
+[[step]]
+label = "wait for return"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 4, signed = true, op = "eq", value = 4 }
+timeout = 100
+
+[[step]]
+label = "back exposed again"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 76, signed = true, op = "eq", value = 6 }
+timeout = 130
+
+[[step]]
+label = "press square"
+press = ["square"]
+lstick = [128, 128]
+hold = 2
+wait = 0
+
+[[step]]
+label = "finishing hit"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 16, signed = true, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+label = "wait for defeat"
+wait_until = { kind = "ram", sym = "OOT_SKULLTULA_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 160
+
+[[step]]
+checkpoint = "room5-skulltula-defeated"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREE_ROOM"
+op = "eq"
+value = 5
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SKULLTULA_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = -1
+[[step.assert]]
+kind = "ram"
+sym = "__psx_rt_fault_count"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0

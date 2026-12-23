@@ -1,0 +1,70 @@
+# ---- Build output ----
+/target/
+**/target/
+build/
+dist/
+*.bin
+*.cue
+*.exe
+*.elf
+*.map
+
+# ---- BRING YOUR OWN ROM ----
+# Never commit the ROM, an ISO, or ANYTHING derived from Nintendo assets.
+# Drop your OoT NTSC 1.2 ROM at rom/baserom.z64 -- it stays local only.
+rom/*
+!rom/.gitkeep
+*.z64
+*.n64
+*.v64
+*.zip
+# Extracted game data (rooms, skeletons, audio, fonts, textures, ...).
+data/
+# Belt-and-suspenders: every ROM-derived asset blob, wherever it lands (the
+# extractor writes a default-named PRM to the CWD when given a room positional).
+*.prm
+*.prma
+*.prmk
+*.bg
+*.otcm
+*.skm
+*.osfx
+*.osky
+*.oenv
+*.col
+*.trn
+*.spawn
+*.ttl
+*.fnt
+*.psxt
+
+# ---- Pinned shared components (make components) ----
+.psoxide/
+
+# ---- OoT decompilation ----
+# Build-time dependency only (segment tables for extraction). Fetched on
+# demand via `make decomp`; never vendored into this repo.
+third_party/oot/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- Local-only material (kept on disk, never committed) ----
+# The committed repo is the clean Rust renderer + build system. The old C++
+# prototype (algorithmic reference only), the design / format notes, and the
+# non-Rust asset tooling all stay local. tools/ becomes Rust-only once the
+# extractor is ported; the patterns below leave room for future tools/*.rs.
+reference/
+docs/
+tools/*.py
+tools/*.sh
+!tools/newgame-gate.sh
+!tools/check-no64.sh
+tools/modconv
+tools/pcsx-mcp/
+tools/tex_pipeline/
+
+# ---- OS / editor cruft ----
+.DS_Store
+/.psoxide-emulator/

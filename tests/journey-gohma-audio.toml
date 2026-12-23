@@ -1,0 +1,254 @@
+# Gohma's lair's music and sounds (build `skipfront,skipprologue,dekutest,bosstest,bosspilot,gatelock,gateseed`), on journey-gohma-fight's route
+# and bot. The lair has a bank of its own: it is silent when Link arrives (the boss song waits in RAM, read with the scene), Boss_Goma starts
+# NA_BGM_BOSS (27) as she drops (BossGoma_Encounter), stops it as she dies (BossGoma_SetupDefeated), starts NA_BGM_BOSS_CLEAR (33) in the
+# defeat cutscene (BossGoma_Defeated, timer 80), and the heart container's item get plays NA_BGM_HEART_GET (36, func_8084DFF4).
+# OOT_MUSIC_SEQ is the sequence playing (0 none), OOT_MUSIC_HISTORY the last four started (newest in the low byte). Every sound asked for
+# must be in a table (OOT_SFX_UNKNOWN 0). OOT_GOHMA_STATE as in journey-gohma-fight.
+name = "oot-gohma-audio"
+title = "Gohma's lair: silence, the boss theme, the boss-clear theme and the heart container's fanfare"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the hook then loads the lair"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 17 }
+timeout = 1500
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 60
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "lair-silent"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "the lair is silent until Gohma drops (its bank is loaded, the boss song waits)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "the lair's bank and its boss song loaded"
+
+[[step]]
+label = "walk forward until the encounter takes Link over (cutscene state 1)"
+lstick = [128, 0]
+hold_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "ge", value = 1 }
+timeout = 400
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+hold = 1
+lstick = [128, 128]
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+label = "the meeting plays and gives Link back (cutscene state 0)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 36, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+[[step]]
+checkpoint = "fight-begins"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "Gohma is alive when Link is his own again"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "still silent: Link looked up, Gohma has not dropped yet"
+
+[[step]]
+label = "her encounter cutscene ends in her drop, the title card's moment: NA_BGM_BOSS starts (BossGoma_Encounter, frame 40)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, signed = true, op = "eq", value = 27 }
+timeout = 8000
+
+[[step]]
+checkpoint = "boss-theme"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GOHMA_STATE"
+offset = 44
+signed = true
+op = "ge"
+value = 15
+note = "the title-card and boss-music events were raised (bits 1 and 2)"
+
+[[step]]
+label = "Gohma falls to the floor and the nut stuns it (FloorStunned)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 8 }
+timeout = 4000
+
+[[step]]
+checkpoint = "stunned"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the sword takes its health down"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 8, signed = true, op = "le", value = 5 }
+timeout = 4000
+
+[[step]]
+checkpoint = "half-health"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Gohma is defeated (the death sequence, action Defeated)"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 4, signed = true, op = "eq", value = 1 }
+timeout = 6000
+
+[[step]]
+label = "her death stops the boss theme (BossGoma_SetupDefeated)"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 30
+
+[[step]]
+label = "the defeat cutscene starts NA_BGM_BOSS_CLEAR"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, signed = true, op = "eq", value = 33 }
+timeout = 3000
+
+[[step]]
+checkpoint = "defeated"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the heart container floats where Gohma fell"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+checkpoint = "heart"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the heart container's item get plays NA_BGM_HEART_GET"
+wait_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", offset = 0, signed = true, op = "eq", value = 36 }
+timeout = 3000
+
+[[step]]
+label = "the item get plays out (Cross turns its text) and the heart is gone"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 68, signed = true, op = "eq", value = 0 }
+timeout = 3000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 30
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "heart-taken"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+signed = true
+op = "ge"
+value = 64
+note = "a fourth heart"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_HISTORY"
+offset = 0
+signed = true
+op = "eq"
+value = 471540004
+note = "the last four songs: the tree's theme (28), the boss theme (27), the boss-clear theme (33), the heart fanfare (36)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SFX_UNKNOWN"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "every sound Gohma, her larvae, the nut and the doorway block asked for is in the lair's set or the resident bank"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ENEMY_SFX"
+offset = 0
+signed = true
+op = "ge"
+value = 20
+note = "Gohma and her larvae asked for their sounds"
+
+[[step]]
+label = "the blue warp waits for Link"
+wait_until = { kind = "ram", sym = "OOT_GOHMA_STATE", offset = 72, signed = true, op = "ge", value = 2 }
+timeout = 3000
+
+[[step]]
+checkpoint = "warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "Link steps in and the white fade takes him to Kokiri Forest"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 85 }
+timeout = 4000
+
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+wait = 120
+
+# gate-lock: ticks
+
+[[step]]
+checkpoint = "kokiri-after-warp"
+golden = false
+[[step.assert]]
+kind = "not_flat"

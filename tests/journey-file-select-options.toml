@@ -1,0 +1,262 @@
+# Cold file select, using a fresh emulator memory card in the ordinary route build.
+# The first Cancel precedes any settings file. The second Cancel follows
+# reboot, with a modified sound choice still pending. Both must leave the
+# card byte-identical to the prior snapshot. Presses are physical PS1 inputs.
+# OOT_OPTIONS has sound in byte 0 and target mode in byte 1.
+name = "oot-file-select-options"
+title = "File Select settings, Cancel and a cold restart"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 18000
+pad = "dualshock"
+
+
+[[step]]
+label = "power on, wait for the title"
+wait = 1000
+
+[[step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+checkpoint = "default-switch"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "i32(OOT_OPTIONS) == 0"
+
+[[step]]
+card = { action = "snapshot" }
+
+[[step]]
+press = ["up"]
+hold = 5
+wait = 12
+
+[[step]]
+press = ["cross"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "options"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 0"
+
+[[step]]
+press = ["down"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "target-switch"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 8"
+
+[[step]]
+press = ["right"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "target-hold"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 24"
+
+[[step]]
+press = ["square"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "discard"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "i32(OOT_OPTIONS) == 0"
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+
+[[step]]
+press = ["cross"]
+hold = 5
+wait = 12
+
+[[step]]
+press = ["down"]
+hold = 5
+wait = 12
+
+[[step]]
+press = ["left"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "ready-to-save"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 24"
+
+[[step]]
+press = ["down"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "sound-row"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 80"
+
+[[step]]
+press = ["right"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "select-mono"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE + 2) == 1 && i32(OOT_OPTIONS) == 0"
+
+[[step]]
+press = ["cross"]
+hold = 5
+wait = 340
+
+[[step]]
+checkpoint = "saved-hold"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "i32(OOT_OPTIONS) == 257"
+[[step.assert]]
+kind = "card_writes"
+min_count = 1
+
+[[step]]
+card = { action = "snapshot" }
+
+[[step]]
+card = { action = "reboot" }
+
+[[step]]
+label = "power on, wait for the title"
+wait = 1000
+
+[[step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+checkpoint = "cold-hold"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "i32(OOT_OPTIONS) == 257"
+
+[[step]]
+press = ["up"]
+hold = 5
+wait = 12
+
+[[step]]
+press = ["cross"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "persisted-setting"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && u8(OOT_FILE_SELECT_MODE + 3) == 16"
+
+[[step]]
+press = ["up"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "restored-mono"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE + 2) == 1 && u8(OOT_FILE_SELECT_MODE + 3) == 80"
+
+[[step]]
+press = ["left"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "pending-stereo"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE + 2) == 0 && i32(OOT_OPTIONS) == 257"
+
+[[step]]
+press = ["square"]
+hold = 5
+wait = 12
+
+[[step]]
+press = ["down"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "unchanged-after-cancel"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "i32(OOT_OPTIONS) == 257 && u8(OOT_FILE_SELECT_MODE) == 0"
+[[step.assert]]
+kind = "card_unchanged_since_snapshot"
+
+[[step]]
+label = "Opening File 1 still offers the new game control card"
+press = ["cross"]
+hold = 5
+wait = 12
+
+[[step]]
+checkpoint = "new-game-controls"
+golden = false
+[[step.assert]]
+kind = "expr"
+expr = "u8(OOT_FILE_SELECT_MODE) == 9 && (u8(OOT_FILE_SELECT_MODE + 3) & 2) == 2"

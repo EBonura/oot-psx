@@ -1,0 +1,2199 @@
+# Inside the Deku Tree: the nine Door_Shutters (actor 0x2e of the scene's transition list). A build with `dekutest,doortest` (test-only,
+# with `skipfront,skipprologue,nomusic` so the route starts in Kokiri): Link goes through the Mouth exit as soon as Kokiri is live, then a
+# tour of every door in both directions. R1 sets Link 40 units in front of the next door on the side of the room he is leaving,
+# facing it (crossing n is door n/2, from its front room when n is even, from its back room when odd; the room is requested like a
+# joint would). The pad does the rest: A opens the door (Opening, Link's sliding-door walk), the room he walks into streams in, the door
+# drops behind him; a FRONT_CLEAR or FRONT_SWITCH door entered from its back room bars when that room is not clear / its switch not
+# set (Link's surprise, then the door waits), and SELECT stands for the room's unported puzzles (clear flag, door switches).
+# OOT_DOOR_STATE (the door nearest to Link): action (0 idle, 1 waiting, 2 unbarring, 3 opening, 4 closing, 5 surprise), bars in fifths,
+# height, the room it belongs to, Link walking, the surprise frame (-1 none), Open offered, A accepted.
+# The scene id word is 85 (spot04) in Kokiri and 0 (ydan) inside.
+
+name = "oot-deku-door"
+title = "Inside the Deku Tree: the nine door shutters, both directions"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+# ---- crossing 0: door 0 (rooms 0|1, type 1, flag 63) from room 0 to room 1
+[[step]]
+label = "R1: Link is set 40 units in front of door 0 on the room 0 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 0 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+label = "Navi's spot by the door (Elf_Msg 0x103, forced: z_elf_msg.c, forceTalkToNavi): Link talks to her at once"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 259 }
+timeout = 60
+
+[[step]]
+label = "A turns each page of her text as it finishes printing until the box closes (its switch flag 0x0A then silences both 0x103 spots)"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+wait = 20
+
+[[step]]
+checkpoint = "door0-0-to-1-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door0-0-to-1-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 1 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door0-0-to-1-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 1
+note = "the door belongs to room 1"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "room 1 is not clear: the bars are down and Link sees them (surprise)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+checkpoint = "door0-0-to-1-4-surprise"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 5
+note = "the bars are down"
+
+[[step]]
+label = "32 updates later Link is his own again and the door waits"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 80
+
+[[step]]
+wait = 2
+
+[[step]]
+checkpoint = "door0-0-to-1-5-barred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = -1
+note = "Link is free again"
+
+[[step]]
+label = "SELECT: the puzzles of room 1 are done (clear flag, door switches)"
+press = ["select"]
+lstick = [128, 128]
+hold = 1
+
+# DoorShutter_WaitClear asks for two attention shots (OnePointCutscene_Attention 5010): the door's, then Link's. Link's category is the
+# lower, so his shot plays first and the door's waits; the bars wait for the door's shot (DoorShutter_Unbar, func_8005B198).
+[[step]]
+label = "an attention shot starts"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 5010 }
+timeout = 10
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door0-0-to-1-5b-link-shot"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+note = "the first shot looks at Link (ACTORCAT_PLAYER)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+note = "the door's shot waits behind it"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 5
+note = "the bars wait for the door's shot"
+
+[[step]]
+label = "the door's shot follows Link's"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 4, signed = true, op = "eq", value = 10 }
+timeout = 60
+
+[[step]]
+wait = 12
+
+[[step]]
+checkpoint = "door0-0-to-1-5c-door-shot"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 0
+signed = true
+op = "eq"
+value = 5010
+note = "the door's attention shot runs"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+note = "nothing waits behind it"
+
+[[step]]
+label = "the bars lift"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 80
+
+[[step]]
+label = "idle again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+label = "the attention shots are over (the next hook resets the camera)"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "door0-0-to-1-6-unbarred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 1: door 0 (rooms 0|1, type 1, flag 63) from room 1 to room 0
+[[step]]
+label = "R1: Link is set 40 units in front of door 0 on the room 1 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 1 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door0-1-to-0-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door0-1-to-0-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 0 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door0-1-to-0-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 0
+note = "the door belongs to room 0"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door0-1-to-0-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 2: door 1 (rooms 5|6, type 2, flag 3) from room 5 to room 6
+[[step]]
+label = "R1: Link is set 40 units in front of door 1 on the room 5 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 5 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door1-5-to-6-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door1-5-to-6-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 6 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 6 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door1-5-to-6-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 6
+note = "the door belongs to room 6"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "room 6 is not clear: the bars are down and Link sees them (surprise)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+checkpoint = "door1-5-to-6-4-surprise"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 5
+note = "the bars are down"
+
+[[step]]
+label = "32 updates later Link is his own again and the door waits"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 80
+
+[[step]]
+wait = 2
+
+[[step]]
+checkpoint = "door1-5-to-6-5-barred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = -1
+note = "Link is free again"
+
+[[step]]
+label = "SELECT: the puzzles of room 6 are done (clear flag, door switches)"
+press = ["select"]
+lstick = [128, 128]
+hold = 1
+
+# Both of room 6's FRONT_SWITCH doors (flag 3) unbar: DoorShutter_BarAndWaitSwitchFlag asks each for an attention shot; the second is of
+# the first's category and is skipped (OnePointCutscene_Attention).
+[[step]]
+label = "the door's attention shot starts"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 5010 }
+timeout = 10
+
+[[step]]
+wait = 12
+
+[[step]]
+checkpoint = "door1-5-to-6-5b-door-shot"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 0
+signed = true
+op = "eq"
+value = 5010
+note = "the door's attention shot runs"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+note = "the second door's shot was skipped"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ONEPOINT"
+offset = 4
+signed = true
+op = "eq"
+value = 10
+note = "it looks at a door (ACTORCAT_DOOR)"
+
+[[step]]
+label = "the bars lift"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 80
+
+[[step]]
+label = "idle again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+label = "the attention shots are over (the next hook resets the camera)"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "door1-5-to-6-6-unbarred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 3: door 1 (rooms 5|6, type 2, flag 3) from room 6 to room 5
+[[step]]
+label = "R1: Link is set 40 units in front of door 1 on the room 6 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 6 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 6 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door1-6-to-5-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door1-6-to-5-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 5 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door1-6-to-5-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 5
+note = "the door belongs to room 5"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door1-6-to-5-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 4: door 2 (rooms 3|4, type 0, flag 63) from room 3 to room 4
+[[step]]
+label = "R1: Link is set 40 units in front of door 2 on the room 3 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 3 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door2-3-to-4-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door2-3-to-4-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 4 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door2-3-to-4-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 4
+note = "the door belongs to room 4"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door2-3-to-4-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 5: door 2 (rooms 3|4, type 0, flag 63) from room 4 to room 3
+[[step]]
+label = "R1: Link is set 40 units in front of door 2 on the room 4 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 4 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door2-4-to-3-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door2-4-to-3-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 3 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door2-4-to-3-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 3
+note = "the door belongs to room 3"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door2-4-to-3-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 6: door 3 (rooms 8|7, type 0, flag 63) from room 8 to room 7
+[[step]]
+label = "R1: Link is set 40 units in front of door 3 on the room 8 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 8 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 8 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door3-8-to-7-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door3-8-to-7-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 7 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door3-8-to-7-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 7
+note = "the door belongs to room 7"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door3-8-to-7-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 7: door 3 (rooms 8|7, type 0, flag 63) from room 7 to room 8
+[[step]]
+label = "R1: Link is set 40 units in front of door 3 on the room 7 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 7 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door3-7-to-8-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door3-7-to-8-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 8 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 8 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door3-7-to-8-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 8
+note = "the door belongs to room 8"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door3-7-to-8-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 8: door 4 (rooms 11|9, type 1, flag 63) from room 11 to room 9
+[[step]]
+label = "R1: Link is set 40 units in front of door 4 on the room 11 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 11 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 11 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door4-11-to-9-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door4-11-to-9-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 9 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 9 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door4-11-to-9-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 9
+note = "the door belongs to room 9"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "room 9 is not clear: the bars are down and Link sees them (surprise)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+checkpoint = "door4-11-to-9-4-surprise"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 5
+note = "the bars are down"
+
+[[step]]
+label = "32 updates later Link is his own again and the door waits"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 80
+
+[[step]]
+wait = 2
+
+[[step]]
+checkpoint = "door4-11-to-9-5-barred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = -1
+note = "Link is free again"
+
+[[step]]
+label = "SELECT: the puzzles of room 9 are done (clear flag, door switches)"
+press = ["select"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "an attention shot starts"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 5010 }
+timeout = 10
+
+[[step]]
+label = "the bars lift"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 80
+
+[[step]]
+label = "idle again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+label = "the attention shots are over (the next hook resets the camera)"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "door4-11-to-9-6-unbarred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 9: door 4 (rooms 11|9, type 1, flag 63) from room 9 to room 11
+[[step]]
+label = "R1: Link is set 40 units in front of door 4 on the room 9 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 9 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 9 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door4-9-to-11-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door4-9-to-11-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 11 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 11 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door4-9-to-11-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 11
+note = "the door belongs to room 11"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door4-9-to-11-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 10: door 5 (rooms 2|1, type 1, flag 63) from room 2 to room 1
+[[step]]
+label = "R1: Link is set 40 units in front of door 5 on the room 2 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 2 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door5-2-to-1-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door5-2-to-1-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 1 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door5-2-to-1-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 1
+note = "the door belongs to room 1"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door5-2-to-1-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 11: door 5 (rooms 2|1, type 1, flag 63) from room 1 to room 2
+[[step]]
+label = "R1: Link is set 40 units in front of door 5 on the room 1 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 1 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door5-1-to-2-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door5-1-to-2-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 2 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door5-1-to-2-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 2
+note = "the door belongs to room 2"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door5-1-to-2-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 12: door 6 (rooms 0|10, type 2, flag 60) from room 0 to room 10
+[[step]]
+label = "R1: Link is set 40 units in front of door 6 on the room 0 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 0 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door6-0-to-10-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door6-0-to-10-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 10 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 10 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door6-0-to-10-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 10
+note = "the door belongs to room 10"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "room 10 is not clear: the bars are down and Link sees them (surprise)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+checkpoint = "door6-0-to-10-4-surprise"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 5
+note = "the bars are down"
+
+[[step]]
+label = "32 updates later Link is his own again and the door waits"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 80
+
+[[step]]
+wait = 2
+
+[[step]]
+checkpoint = "door6-0-to-10-5-barred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = -1
+note = "Link is free again"
+
+[[step]]
+label = "SELECT: the puzzles of room 10 are done (clear flag, door switches)"
+press = ["select"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "an attention shot starts"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 5010 }
+timeout = 10
+
+[[step]]
+label = "the bars lift"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 80
+
+[[step]]
+label = "idle again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+label = "the attention shots are over (the next hook resets the camera)"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "door6-0-to-10-6-unbarred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 13: door 6 (rooms 0|10, type 2, flag 60) from room 10 to room 0
+[[step]]
+label = "R1: Link is set 40 units in front of door 6 on the room 10 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 10 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 10 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door6-10-to-0-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door6-10-to-0-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 0 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door6-10-to-0-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 0
+note = "the door belongs to room 0"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door6-10-to-0-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 14: door 7 (rooms 7|6, type 2, flag 3) from room 7 to room 6
+[[step]]
+label = "R1: Link is set 40 units in front of door 7 on the room 7 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 7 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door7-7-to-6-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door7-7-to-6-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 6 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 6 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door7-7-to-6-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 6
+note = "the door belongs to room 6"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door7-7-to-6-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 15: door 7 (rooms 7|6, type 2, flag 3) from room 6 to room 7
+[[step]]
+label = "R1: Link is set 40 units in front of door 7 on the room 6 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 6 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 6 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door7-6-to-7-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door7-6-to-7-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 7 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 7 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door7-6-to-7-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 7
+note = "the door belongs to room 7"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door7-6-to-7-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 16: door 8 (rooms 5|4, type 2, flag 4) from room 5 to room 4
+[[step]]
+label = "R1: Link is set 40 units in front of door 8 on the room 5 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 5 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door8-5-to-4-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door8-5-to-4-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 4 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door8-5-to-4-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 4
+note = "the door belongs to room 4"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "room 4 is not clear: the bars are down and Link sees them (surprise)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 60
+
+[[step]]
+checkpoint = "door8-5-to-4-4-surprise"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 5
+note = "the bars are down"
+
+[[step]]
+label = "32 updates later Link is his own again and the door waits"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 1 }
+timeout = 80
+
+[[step]]
+wait = 2
+
+[[step]]
+checkpoint = "door8-5-to-4-5-barred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = -1
+note = "Link is free again"
+
+[[step]]
+label = "SELECT: the puzzles of room 4 are done (clear flag, door switches)"
+press = ["select"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "an attention shot starts"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 5010 }
+timeout = 10
+
+[[step]]
+label = "the bars lift"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 4, signed = true, op = "eq", value = 0 }
+timeout = 80
+
+[[step]]
+label = "idle again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 40
+
+[[step]]
+label = "the attention shots are over (the next hook resets the camera)"
+wait_until = { kind = "ram", sym = "OOT_ONEPOINT", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 120
+
+[[step]]
+checkpoint = "door8-5-to-4-6-unbarred"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+# ---- crossing 17: door 8 (rooms 5|4, type 2, flag 4) from room 4 to room 5
+[[step]]
+label = "R1: Link is set 40 units in front of door 8 on the room 4 side, facing it"
+press = ["r1"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "room 4 is resident"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 400
+
+[[step]]
+wait = 40
+
+[[step]]
+checkpoint = "door8-4-to-5-1-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A: the door is accepted, Link starts the walk, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold = 1
+
+[[step]]
+label = "the door rises (Opening)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 10
+
+[[step]]
+wait = 8
+
+[[step]]
+checkpoint = "door8-4-to-5-2-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 1
+note = "Link walks through the door"
+
+[[step]]
+label = "Link stands past the door plane: room 5 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 5 }
+timeout = 300
+
+[[step]]
+wait = 10
+
+[[step]]
+checkpoint = "door8-4-to-5-3-crossed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 12
+signed = true
+op = "eq"
+value = 5
+note = "the door belongs to room 5"
+
+[[step]]
+label = "the door drops behind Link (Closing)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 4 }
+timeout = 200
+
+[[step]]
+label = "the door is shut again (Idle)"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 200
+
+[[step]]
+checkpoint = "door8-4-to-5-4-closed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-talk-ko1b.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

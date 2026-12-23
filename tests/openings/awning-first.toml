@@ -1,0 +1,105 @@
+# Keep the two neutral waits poll-synced without an implicit extra stick hold.
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "Release L1 and Cross after Navi, allow hover selection to settle"
+lstick = [128,128]
+wait = 20
+# gate-lock: ticks
+[[step]]
+checkpoint = "awning-ground"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 0
+[[step]]
+label = "Acquire focus on En_Ko slot 13 on the awning"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_HEALTH", offset = 12, op = "eq", value = 14 }
+timeout = 30
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+lstick = [128,128]
+wait = 24
+# gate-lock: ticks
+[[step]]
+checkpoint = "awning-focus"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 14
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ACTION_LABEL"
+op = "eq"
+value = 2
+[[step]]
+label = "Press Cross once with focus and wait for 0x100C"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 4108 }
+timeout = 30
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 100
+[[step]]
+checkpoint = "awning-first-line"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+op = "eq"
+value = 4108
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 5
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step]]
+label = "Finish the awning conversation without moving"
+block = "awning-next"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", op = "eq", value = 0 }
+max_iter = 32
+timeout = 700

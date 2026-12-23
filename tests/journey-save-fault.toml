@@ -1,0 +1,137 @@
+# Diagnostic build: skipfront skipprologue scenetest cdfault savecheck.
+name = "oot-wp03-save-fault"
+title = "Scene flags remain active after failed load and survive safe retry"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 20000
+# gate-lock: ticks
+[[step]]
+label = "the first House read is interrupted and its Pause completes"
+wait_until = { kind = "ram", sym = "OOT_TEST_CD_PAUSE_PROVED", op = "eq", value = 1 }
+timeout = 1000
+[[step]]
+checkpoint = "fault-after-pause"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SAVE_FLAG_RECEIPT"
+op = "eq"
+value = 3
+note = "failed load has not published or reset source flags"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EXIT_CONTACTS"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 7
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEST_CD_FAULT_FIRED"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TEST_CD_PAUSE_PROVED"
+op = "eq"
+value = 1
+[[step]]
+press = ["cross"]
+hold = 2
+[[step]]
+label = "the retry enters the House"
+wait_until = { kind = "ram", sym = "OOT_SCENE_HANDOFFS", op = "ge", value = 1 }
+timeout = 1000
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "house-after-retry"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SAVE_FLAG_RECEIPT"
+op = "eq"
+value = 0
+note = "successful retry activates independent House flags"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 52
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 31
+note = "Link's House (NA_BGM_LINK_HOUSE) plays the original's sequence 31"
+
+[[step]]
+label = "the round trip returns to Kokiri"
+wait_until = { kind = "ram", sym = "OOT_SCENE_HANDOFFS", op = "ge", value = 2 }
+timeout = 1000
+[[step]]
+wait = 4
+[[step]]
+checkpoint = "kokiri-after-retry-roundtrip"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SAVE_FLAG_RECEIPT"
+op = "eq"
+value = 1
+note = "persistent source flag restored with temporary flag reset"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_ID"
+op = "eq"
+value = 85
+[[step.assert]]
+kind = "ram"
+sym = "OOT_EXIT_CONTACTS"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCENE_HANDOFFS"
+op = "eq"
+value = 2
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+note = "the stack watermark ran (gate builds paint the free RAM at boot)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864
+note = "the deepest stack word is inside STACK_RESERVE (0xB040 in game/build_layout.rs) with 256 bytes to spare"

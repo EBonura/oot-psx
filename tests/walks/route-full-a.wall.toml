@@ -1,0 +1,39 @@
+# From (225,360,280), clear the two Skullwalltulas on the climb.
+# route-aim 6700 3 70
+[[step]]
+wait = 14
+[[step]]
+label = "B (cross): the Slingshot is put away if the view is still up"
+until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 32, op = "eq", value = 0 }
+max_iter = 3
+timeout = 60
+[[step.body]]
+press = ["cross"]
+hold = 2
+[[step.body]]
+wait = 10
+[[step]]
+wait = 14
+[[step]]
+label = "the Skullwalltula on this part of the climb is down"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 16, signed = true, op = "le", value = 0 }
+timeout = 5
+# route-aim 12100 6 99
+[[step]]
+wait = 14
+[[step]]
+label = "B (cross): the Slingshot is put away if the view is still up"
+until = { kind = "ram", sym = "OOT_ITEMS_STATE", offset = 32, op = "eq", value = 0 }
+max_iter = 3
+timeout = 60
+[[step.body]]
+press = ["cross"]
+hold = 2
+[[step.body]]
+wait = 10
+[[step]]
+wait = 14
+[[step]]
+label = "the Skullwalltula on this part of the climb is down"
+wait_until = { kind = "ram", sym = "OOT_SKULLWALL_STATE", offset = 24, signed = true, op = "le", value = 0 }
+timeout = 5

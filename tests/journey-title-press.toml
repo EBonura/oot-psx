@@ -1,0 +1,54 @@
+# The title screen (z_en_mag.c EnMag_Update): the first press while the logo is still fading in only shows it settled and stays on the title;
+# a press 20 game ticks later leaves for the file select. Default-feature disc.
+
+name = "oot-title-press"
+title = "Title: the first press shows the logo, the second leaves"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+pad = "dualshock"
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 30
+note = "the title screen plays sequence 30"
+[[step.assert]]
+# NTSC 1.2 song_title.psq bytes 4096..4100 are 62 6e 29 80. This
+# location holds the fanfare header in other areas, never on the title.
+kind = "ram"
+sym = "oot_psx::music::SONG"
+offset = 4096
+op = "eq"
+value = 2150198882
+note = "the third sector of sequence 30 survives loading"
+
+[[step]]
+label = "first press, before the logo has faded in"
+press = ["cross"]
+hold = 20
+wait = 20
+
+[[step]]
+label = "the title stays: its music keeps playing and the file select's has not started"
+wait = 400
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 30
+note = "still the title (the old code left on the first press)"
+
+[[step]]
+label = "second press leaves"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MUSIC_SEQ", op = "eq", value = 87 }
+timeout = 2000

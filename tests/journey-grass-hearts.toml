@@ -1,0 +1,3617 @@
+# The same route and seed as journey-grass-drops.toml on a gatehearts build, where Link counts as hurt whenever a drop
+# is chosen or a heart is picked up: the heart-table results of this seed stay recovery hearts, fall, are collected
+# and fill the heart row back to its capacity. The build also holds a heart's pickup until it is full size, so a drop
+# stays on the ground long enough to be seen; that changes the random stream, hence more hearts than the plain route.
+name = "oot-grass-hearts"
+title = "Cut grass: recovery hearts fall and heal"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 30
+note = "the title screen (NA_BGM_TITLE) plays the original's sequence 30"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "ne", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the logo's 20 tick delay runs out: the next press leaves"
+wait_until = { kind = "ram", sym = "OOT_TITLE_LOGO", op = "eq", value = 2 }
+timeout = 600
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+label = "wait for the original File 1 label pulse phase"
+wait_until = { kind = "pixels", color = [40,70,100], color_tol = 30, region = { x = 68, y = 77, w = 42, h = 12 }, min_count = 40 }
+timeout = 180
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 87
+note = "the file select (NA_BGM_FILE_SELECT) plays the original's sequence 87"
+
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# Nothing is pressed from here on: every beat plays out unskipped.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "the narration, the nightmare and the gray hand-off to the Deku Tree"
+wait_until = { kind = "pixels", color = [165, 165, 165], color_tol = 6, region = { x = 40, y = 50, w = 240, h = 130 }, min_count = 25000 }
+timeout = 9000
+[[step]]
+checkpoint = "navi-gray-void"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step]]
+label = "advance dialogue: A every 120 ticks through the Deku Tree and Navi pages"
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+# gate-lock: ticks
+[[step]]
+label = "gameplay starts when the heart strip shows"
+wait_until = { kind = "pixels", color = [200, 30, 30], color_tol = 60, region = { x = 20, y = 18, w = 50, h = 14 }, min_count = 12 }
+timeout = 1200
+
+[[step]]
+label = "shared gameplay camera anchor"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 8, op = "ge", value = 80 }
+timeout = 800
+
+[[step]]
+label = "published stable gameplay camera"
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 4, op = "eq", value = 1 }
+timeout = 200
+
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GATE_STATE", offset = 64, signed = true, op = "eq", value = 808 }
+timeout = 200
+
+[[step]]
+checkpoint = "kokiri-start"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 40
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step.assert]]
+kind = "pixels"
+color = [200, 30, 30]
+color_tol = 60
+region = { x = 20, y = 18, w = 50, h = 14 }
+min_count = 12
+note = "HUD hearts"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_SEQ"
+op = "eq"
+value = 60
+note = "Kokiri Forest after the prologue (NA_BGM_KOKIRI) plays the original's sequence 60"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_HISTORY"
+op = "eq"
+value = 1263148860
+note = "the prologue played the Deku Tree theme (75), the Navi opening (74), Link's House (31) and Kokiri Forest (60), in that order"
+
+[[step]]
+label = "align the parallel camera to the original spawn heading"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = 25386, value_hi = 25586 }
+timeout = 200
+
+[[step]]
+label = "settle native Parallel1 initialization before movement"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "northwest lower floor"
+press = ["l1"]
+lstick = [23, 57]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 480 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north village ramp"
+press = ["l1"]
+lstick = [10, 81]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 110 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "north ramp bend"
+press = ["l1"]
+lstick = [6, 92]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = -70 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "west ramp"
+press = ["l1"]
+lstick = [39, 219]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -710 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south upper ramp"
+press = ["l1"]
+lstick = [210, 225]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 510 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "east upper floor"
+press = ["l1"]
+lstick = [255, 123]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -580 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south upper bend"
+press = ["l1"]
+lstick = [184, 242]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 650 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "west training approach"
+press = ["l1"]
+lstick = [91, 249]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -790 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south tunnel approach"
+press = ["l1"]
+lstick = [210, 225]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1030 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "align west of native tunnel center"
+press = ["l1"]
+lstick = [30, 210]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -820 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "center at native tunnel"
+press = ["l1"]
+lstick = [164, 98]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -792 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+# Closed-loop alignment on the crawlspace wall polygon (a 16-unit zone, x -793..-777 once the approach
+# has drifted about -3). Each step is a no-op when its condition already holds, so the route reaches the
+# zone from either side whatever the build's timing put Link at: +x until x >= -785, then -x until x <= -779.
+[[step]]
+label = "settle on the crawlspace zone from the west"
+press = ["l1"]
+lstick = [148,111]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -785 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "settle on the crawlspace zone from the east"
+press = ["l1"]
+lstick = [108,145]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -779 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "release L1 and let the Normal camera settle"
+lstick = [128,128]
+hold = 50
+[[step]]
+label = "approach the original crawl wall heading south"
+lstick = [211,183]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1043 }
+timeout = 67
+[[step]]
+label = "stop at the wall"
+lstick = [128,128]
+hold = 10
+[[step]]
+checkpoint = "native-enter-prompt"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -793
+value_hi = -777
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1040
+value_hi = 1059
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step]]
+label = "fresh A enters the original crawlspace"
+press = ["cross"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 1 }
+timeout = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 2 }
+timeout = 234
+[[step]]
+checkpoint = "native-held-crawl-pose"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -801
+value_hi = -769
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1059
+value_hi = 1379
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+label = "held tunnel state owns movement and grass input"
+press = ["square"]
+lstick = [255,128]
+hold = 60
+[[step]]
+checkpoint = "held-crawl-isolation"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -801
+value_hi = -769
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1059
+value_hi = 1379
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+op = "eq"
+value = 0
+[[step]]
+wait = 7
+[[step]]
+label = "crawl forward using original raw stick input"
+lstick = [128,0]
+hold_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 3 }
+timeout = 400
+[[step]]
+checkpoint = "native-tunnel-exit"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CRAWL_STATE"
+offset = 8
+op = "eq"
+value = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CRAWL_STATE", op = "eq", value = 0 }
+timeout = 234
+[[step]]
+checkpoint = "training-area-after-crawl"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = 1379
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -801
+value_hi = -769
+[[step.assert]]
+kind = "pc_not_stuck"
+window = 40
+[[step]]
+label = "settle the camera behind native tunnel exit facing"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "native-training-heading"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "follow original clear floor beyond the tunnel"
+press = ["l1"]
+lstick = [83,27]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1490 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "cross original training ground to the sword path"
+press = ["l1"]
+lstick = [23,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -238 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "walk the original path toward the sword chest"
+press = ["l1"]
+lstick = [128,0]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2210 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+# Full native wall precision resolves this approach at X=-212, exactly outside
+# the chest's strict 20-unit side bound. Center with ordinary low-stick input.
+[[step]]
+label = "center on the original chest front"
+press = ["l1"]
+lstick = [178,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", signed = true, op = "le", value = -232 }
+timeout = 60
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "step back so the forward turn requires ordinary movement"
+press = ["l1"]
+lstick = [128,178]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2215 }
+timeout = 60
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "face the original chest from its front (the chest is solid: the push stops at z 2211)"
+press = ["l1"]
+lstick = [128,78]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "original-sword-chest-before-opening"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -251
+value_hi = -213
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 2196
+value_hi = 2244
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "eq"
+value = 178
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "fresh native action button opens the original chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 60
+[[step]]
+checkpoint = "native-chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 0
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 400
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 200
+[[step]]
+checkpoint = "original-kokiri-sword-message-page-one"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 164
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+[[step]]
+wait = 7
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 60
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 200
+[[step]]
+checkpoint = "original-kokiri-sword-message-page-two"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 164
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MESSAGE_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+[[step]]
+wait = 7
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 100
+[[step]]
+checkpoint = "earned-sword-after-original-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+[[step]]
+wait = 7
+[[step]]
+press = ["cross"]
+hold = 7
+[[step]]
+wait = 40
+[[step]]
+checkpoint = "original-chest-awards-exactly-once"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+signed = true
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+
+# Equipment comes from the original chest above, never seeded inventory.
+[[step]]
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 1 }
+timeout = 300
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 100
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "native-pause-items"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 0
+[[step]]
+press = ["l1"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 3 }
+timeout = 100
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 100
+[[step]]
+press = ["left"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", offset = 8, op = "eq", value = 1 }
+timeout = 100
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "native-earned-sword-cursor"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 4
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 8
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 20
+op = "eq"
+value = 4352
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 24
+op = "eq"
+value = 4353
+[[step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 4 }
+timeout = 100
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 2 }
+timeout = 100
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "native-earned-sword-equipped"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 20
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 24
+op = "eq"
+value = 4353
+[[step]]
+press = ["start"]
+hold_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 5 }
+timeout = 100
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_PAUSE_STATE", op = "eq", value = 0 }
+timeout = 100
+[[step]]
+wait = 7
+[[step]]
+label = "wait for restored-world equipment snapshot after cold clip admission"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 20, op = "eq", value = 4353 }
+timeout = 600
+[[step]]
+checkpoint = "native-resume-keeps-earned-sword"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PAUSE_STATE"
+offset = 20
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 16
+op = "eq"
+value = 4353
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 20
+op = "eq"
+value = 4353
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 24
+op = "eq"
+value = 1
+
+# Sword selection alone cannot trigger the native Sword+Shield gate pass.
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MIDO_FLAGS"
+offset = 8
+op = "eq"
+value = 0
+
+[[step]]
+label = "after the item text the original turns Link to face away from the chest; walk him back toward it (the camera still looks at the chest from the north, 15 degrees off south, so the stick leans right to cancel it)"
+lstick = [161,0]
+hold = 60
+
+[[step]]
+label = "retain original northward training camera"
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", signed = true, op = "between", value = -64, value_hi = 64 }
+timeout = 300
+[[step]]
+label = "finish Parallel1 native sixteen-update entry before movement"
+press = ["l1"]
+lstick = [128,128]
+hold = 18
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+signed = true
+op = "eq"
+value = 0
+[[step]]
+label = "follow original chest-side corridor to axis8 2215"
+press = ["l1"]
+lstick = [128, 178]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2215 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-1"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+label = "follow original chest-side corridor to axis0 -248"
+press = ["l1"]
+lstick = [178, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -260 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-2"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+label = "follow original chest-side corridor to axis8 2235"
+press = ["l1"]
+lstick = [128, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2235 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-3"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+label = "follow original chest-side corridor to axis0 -268"
+press = ["l1"]
+lstick = [178, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -280 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-4"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+label = "follow original chest-side corridor to axis8 2255"
+press = ["l1"]
+lstick = [128, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2255 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-5"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+label = "follow original chest-side corridor to axis0 -292"
+press = ["l1"]
+lstick = [178, 128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -296 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-6"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+label = "follow original chest-side corridor to axis8 2275"
+press = ["l1"]
+lstick = [128, 78]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 2275 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+checkpoint = "grass-corridor-state-7"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only route state; these broad bounds do not establish aim"
+[[step]]
+wait = 7
+[[step]]
+checkpoint = "original-regenerating-grass-approach"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+signed = true
+op = "between"
+value = -306
+value_hi = -286
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 2270
+value_hi = 2283
+[[step]]
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 1 }
+timeout = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 2 }
+timeout = 40
+[[step]]
+wait = 7
+[[step]]
+press = ["square"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 20
+[[step]]
+wait_until = { kind = "ram", sym = "OOT_GRASS_CUTS", op = "ge", value = 1 }
+timeout = 40
+[[step]]
+checkpoint = "native-regenerating-grass-cut"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+wait = 160
+[[step]]
+checkpoint = "native-regenerating-grass-after-drop-wait-wallet-observed"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+op = "between"
+value = 0
+value_hi = 99
+
+[[step]]
+checkpoint = "native-departure-before-first-segment"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only endpoint observation; does not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only endpoint observation; does not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only endpoint observation; does not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only endpoint observation; does not establish aim"
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [128,237]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2280 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+checkpoint = "native-departure-before-prior-stall"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1100
+value_hi = -180
+note = "Read-only endpoint observation; does not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 0
+value_hi = 300
+note = "Read-only endpoint observation; does not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1300
+value_hi = 2340
+note = "Read-only endpoint observation; does not establish aim"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+signed = true
+op = "between"
+value = -32768
+value_hi = 32767
+note = "Read-only endpoint observation; does not establish aim"
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [128,237]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2255 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [19,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -270 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+# Chest-side corridor, first corner: the coast after the x push is 5 to 20 units, and an x above -256 blocks the next south push. Low-stick pair, each step a no-op when already satisfied.
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [128,237]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2236 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+# Along the chest front the platform path must start at z 2192..2200 (the passing builds were at 2195 here):
+# the south push coasts to about 2210 on some builds, and the +x leg at that z catches the chest's
+# south-west corner and is thrown round to its far side (z 2278). Low-stick pair, each a no-op when satisfied.
+[[step]]
+label = "settle z 2192..2200 before the chest-front leg from the north"
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2200 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [19,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -250 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+# Second corridor corner: x -252..-248; low-stick pair, each a no-op when already satisfied.
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "settle x -252..-248 from the east"
+press = ["l1"]
+lstick = [160,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -248 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [128,237]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 2213 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [19,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -232 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [128,237]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1550 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [237,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -788 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "south of actual grass2 cylinder before west alignment"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1572 }
+timeout = 300
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+# The westward leg runs between a rock/bush near z 1586 and the grass: z must be 1564..1570 when it
+# starts. The south push above overshoots by 7 to 14 units depending on the build's tick phase, so settle
+# with low stick (each step is a no-op when already satisfied): +z until z >= 1564, then -z until z <= 1570.
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "settle z for the westward leg from the south"
+press = ["l1"]
+lstick = [128,144]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1570 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [205,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -987 }
+timeout = 600
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+label = "step south with Parallel held to prepare a facing turn"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1563 }
+timeout = 20
+[[step]]
+label = "release L1 and run north so Link faces the grass"
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 34
+[[step]]
+label = "original room2 grass2 approach"
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -990 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+checkpoint = "native-grass2-income-start"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+size = 2
+signed = false
+op = "between"
+value = 30500
+value_hi = 35000
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1010
+value_hi = -955
+note = "Read-only actual income approach observation"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 120
+value_hi = 120
+note = "Read-only actual income approach observation"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1545
+value_hi = 1562
+note = "Read-only actual income approach observation"
+
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 3 }
+timeout = 40
+
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-01-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SHOP_STATE", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+[[step]]
+checkpoint = "targeted-forward-cycle-1-actual-cut-pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+size = 2
+signed = false
+op = "between"
+value = 30500
+value_hi = 35000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1010
+value_hi = -955
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 120
+value_hi = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1480
+value_hi = 1580
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 10000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 99
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-02-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+[[step]]
+checkpoint = "targeted-forward-cycle-2-actual-cut-pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+size = 2
+signed = false
+op = "between"
+value = 30500
+value_hi = 35000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1010
+value_hi = -955
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 120
+value_hi = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1480
+value_hi = 1580
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 10000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 99
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-03-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+[[step]]
+checkpoint = "targeted-forward-cycle-3-actual-cut-pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+size = 2
+signed = false
+op = "between"
+value = 30500
+value_hi = 35000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1010
+value_hi = -955
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 120
+value_hi = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1480
+value_hi = 1580
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 10000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 99
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-04-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-05-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-06-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-07-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-08-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-09-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinary west refresh outside grass2 radius before north approach"
+press = ["l1"]
+lstick = [51,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -972 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "ordinaryNorth grass approach"
+press = ["l1"]
+lstick = [128,80]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1558 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+press = ["l1"]
+lstick = [150,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "ge", value = -1010 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [106,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 0, signed = true, op = "le", value = -970 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "ge", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 4, signed = true, op = "le", value = 120 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,150]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1545 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,106]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "le", value = 1562 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 4
+[[step]]
+press = ["l1"]
+lstick = [128,93]
+hold = 8
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 20
+[[step]]
+press = ["l1","square"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", op = "eq", value = 3 }
+timeout = 40
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 3
+[[step]]
+checkpoint = "grass-cut-10-drop-after-3-ticks"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 167
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_SWORD_STATE", offset = 0, signed = true, op = "eq", value = 2 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_GRASS_CUTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "ge", value = 30500 }
+timeout = 20
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold_until = { kind = "ram", sym = "OOT_CAMERA_YAW", offset = 0, size = 2, signed = false, op = "le", value = 35000 }
+timeout = 20
+[[step]]
+checkpoint = "targeted-forward-cycle-10-actual-cut-pickup"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CAMERA_YAW"
+offset = 0
+size = 2
+signed = false
+op = "between"
+value = 30500
+value_hi = 35000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 0
+signed = true
+op = "between"
+value = -1010
+value_hi = -955
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "between"
+value = 120
+value_hi = 120
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "between"
+value = 1480
+value_hi = 1580
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 10000
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SHOP_STATE"
+offset = 0
+signed = true
+op = "between"
+value = 1
+value_hi = 99
+
+[[step]]
+label = "ordinarySouth pickup retreat"
+press = ["l1"]
+lstick = [128,176]
+hold_until = { kind = "ram", sym = "OOT_PLAYER_POS", offset = 8, signed = true, op = "ge", value = 1562 }
+timeout = 100
+[[step]]
+press = ["l1"]
+lstick = [128,128]
+hold = 7
+[[step]]
+label = "what the cuts dropped and Link collected"
+checkpoint = "grass-drop-receipts"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_GRASS_CUTS"
+offset = 0
+size = 4
+op = "eq"
+value = 11
+note = "eleven cuts of grass so far"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+note = "green rupee drops spawned"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 4
+size = 4
+op = "eq"
+value = 0
+note = "blue rupee drops spawned"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 8
+size = 4
+op = "eq"
+value = 0
+note = "red rupee drops spawned"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 12
+size = 4
+op = "eq"
+value = 4
+note = "recovery heart drops spawned"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 16
+size = 4
+op = "eq"
+value = 5
+note = "rupees collected (5 of them a placed blue rupee of the field)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 20
+size = 4
+op = "eq"
+value = 3
+note = "recovery hearts collected"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DROPS"
+offset = 24
+size = 4
+op = "eq"
+value = 4
+note = "pickups that played their sound"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+size = 4
+op = "eq"
+value = 48
+note = "health after the pickups (a heart fills up to the capacity, 0x30)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_UNSUPPORTED"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_MUSIC_LOAD_ERROR"
+offset = 0
+size = 4
+op = "eq"
+value = 0
+
+[[step]]
+label = "the stack stayed inside the reserve the link guarantees"
+checkpoint = "stack-depth"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "ge"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_STACK_DEPTH"
+op = "le"
+value = 44864

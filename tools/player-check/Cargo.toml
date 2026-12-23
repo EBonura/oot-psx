@@ -1,0 +1,33 @@
+[package]
+name = "oot-player-check"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[features]
+# Requires the optional --crouch-guard-bank fixture at OOT_CROUCH_BANK.
+crouch-check = ["guard-stab"]
+guard-stab = []
+moving-guard = ["guard-stab"]
+# The guest builds the climb camera by default (game/Cargo.toml); the host harness matches it.
+default = ["climbcam", "startcam", "doorcam", "crawlcam", "onepointcam"]
+climbcam = []
+# The spawns' start cameras (CAM_SET_START0/START1, Camera_Unique0): reads the cooked bgCamFuncData in the scene collision.
+startcam = []
+# The door camera (Camera_Special9) and the crawlspace camera (Camera_Subj4).
+doorcam = []
+crawlcam = []
+# The one-point cutscene shots (game/src/onepoint.rs).
+onepointcam = []
+scenetest = []
+focusedconsumer = []
+scene-bundle = ["focusedconsumer"]
+[dependencies]
+psx-gte = { path = "../../.psoxide/sdk/crates/psx-gte" }
+psx-math = { path = "../../.psoxide/sdk/crates/psx-math" }
+psx-asset = { path = "../../.psoxide/sdk/crates/psx-asset" }
+psx-fx = { path = "../../.psoxide/sdk/crates/psx-fx" }
+psx-pad = { path = "../../.psoxide/sdk/crates/psx-pad" }
+
+psx-mc = { path = "../../.psoxide/sdk/crates/psx-mc" }
+psx-pack = { path = "../../.psoxide/sdk/crates/psx-pack" }
+psx-hw = { path = "../../.psoxide/crates/psx-hw" }

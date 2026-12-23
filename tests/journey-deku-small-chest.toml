@@ -1,0 +1,585 @@
+# Inside the Deku Tree, room 10 (3F): the room's second chest, the small one (En_Box 5906 at -1082, 820, 387, yaw 0: ENBOX_TYPE_SMALL,
+# GI_RECOVERY_HEART 0x48, treasure flag 6), beside the Compass chest. Both are built with the room (`tree_chest_init`: every admitted En_Box of
+# the list, each with its own Dyna pool box); the Compass's kit bundle (254) carries the heart's model and text 0x55 after the room's models.
+# The small chest is the big chest's skeleton drawn at 0.005 (EnBox_Init: Actor_SetScale). The heart opens short (Item_CheckObtainability
+# never returns ITEM_NONE for it): Link kicks the lid (z_player.c Player_ActionHandler_2: gPlayerAnim_link_normal_box_kick, the universal
+# clip bank's clip 91), then holds the heart up with gPlayerAnim_link_demo_get_itemB turning toward the camera (Player_Action_8084E6D4);
+# no light, no fanfare (EnBox_WaitOpen: unk_1F4 < 0).
+# Same route and build as journey-deku-compass-chest.toml (`skipfront,skipprologue,nomusic,chestroom,gateseed` + `gatelock` + `devram`); after
+# the Compass, a second R2 in the room sets Link 38 units in front of the small chest, facing it.
+# OOT_CHEST_STATE words: 0 room, 1 the current chest (the one nearest Link: 1 closed, 2 opening, 3 open), 2 its treasure flag, 3 item phase + 1.
+# OOT_CHEST_CLIP (gatelock): Link's clip in the opening (word 0) and in the get-item (word 1), | 0x100 when posed from the universal clip bank.
+
+name = "oot-deku-small-chest"
+title = "Inside the Deku Tree: room 10's small chest opens beside the Compass chest and gives a recovery heart"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 2000000
+
+# gate-lock: ticks
+[[step]]
+label = "the test hook drops Link on the mouth exit polygon as soon as Kokiri gameplay is live: the scene exit starts"
+wait_until = { kind = "ram", sym = "OOT_EXIT_CONTACTS", offset = 0, signed = true, op = "ge", value = 1 }
+timeout = 3000
+
+[[step]]
+label = "the scene id word switches to the Deku Tree (ydan 0)"
+wait_until = { kind = "ram", sym = "OOT_SCENE_ID", offset = 0, signed = true, op = "eq", value = 0 }
+timeout = 600
+
+[[step]]
+label = "the Deku Tree is live: room 0 has its first door (home height 400) in the door set"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 8, signed = true, op = "eq", value = 400 }
+timeout = 900
+
+[[step]]
+wait = 30
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "room0-map-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "the lobby's chest kit (bundle 253: chest set, map model and text) is resident"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "room 0"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Map chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 255
+note = "no Slingshot, no dungeon item"
+
+[[step]]
+label = "DOWN, held until the hook has read it (OOT_TEST_HOOK word 1: a real-time frame can fall over a short press whole)"
+press = ["down"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "DOWN released: the hook sets Link 40 units in front of door 6 on the lobby side, facing it"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "Navi's spot by the door (Elf_Msg 0x103 at -513, 800, 10, forced: z_elf_msg.c, forceTalkToNavi): Link talks to her at once"
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 4, op = "eq", value = 259 }
+timeout = 60
+
+[[step]]
+label = "A turns each page of her text as it finishes printing until the box closes (its switch flag 0x0A then silences both 0x103 spots)"
+block = "turn-page"
+until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 0, op = "eq", value = 0 }
+max_iter = 40
+timeout = 12000
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "SELECT: the lobby's puzzles are done (its door switches: door 6's flag 0x3c, which the N64 sets with the lobby's timed torch)"
+press = ["select"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 8, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+wait = 20
+
+[[step]]
+label = "DOWN again, held until the hook has read it"
+press = ["down"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "released: Link is set before door 6 facing it once more"
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 4, op = "eq", value = 0 }
+timeout = 60
+
+[[step]]
+label = "the barred-free door offers Open"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 24, signed = true, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "door6-before"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 24
+signed = true
+op = "eq"
+value = 1
+note = "Open is offered"
+
+[[step]]
+label = "A, held until the door is accepted: Link walks through, the door rises"
+press = ["cross"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 16, signed = true, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+label = "Link stands past the door plane: room 10 is requested and streamed in"
+wait_until = { kind = "ram", sym = "OOT_TREE_ROOM", offset = 0, signed = true, op = "eq", value = 10 }
+timeout = 300
+
+[[step]]
+label = "the door drops behind Link and is barred, then he is his own again"
+wait_until = { kind = "ram", sym = "OOT_DOOR_STATE", offset = 20, signed = true, op = "eq", value = -1 }
+timeout = 400
+
+[[step]]
+wait = 4
+
+[[step]]
+checkpoint = "room10-compass-kit"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_ROOM_KIT"
+offset = 0
+signed = true
+op = "eq"
+value = 1
+note = "room 10's chest kit (bundle 254: chest set, compass model and text, the room's two models) is resident"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 0
+signed = true
+op = "eq"
+value = 10
+note = "room 10"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the Compass chest is closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+[[step]]
+label = "SELECT: the puzzles of room 10 are done (its door switch): the bars lift"
+press = ["select"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 8, op = "eq", value = 2 }
+timeout = 60
+
+[[step]]
+wait = 60
+
+[[step]]
+label = "R2: Link stands in front of the Compass chest, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 12, op = "eq", value = 1 }
+timeout = 60
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "before-compass-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "ge"
+value = 835
+note = "Link stands on the chest's floor (y 840), not fallen and not on the lid"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "le"
+value = 845
+note = "and not on the chest's top"
+
+[[step]]
+label = "fresh action button opens the chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "compass-chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+note = "the chest is opening"
+
+[[step]]
+label = "the item textbox opens on the compass's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+checkpoint = "compass-textbox"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 28
+signed = true
+op = "eq"
+value = 131327
+note = "the Deku Tree's compass (dungeon item bit 1: 2 << 16) and still no Slingshot (255)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 0
+op = "eq"
+value = 21
+note = "the Compass chest opens long: Link's own chest_open_child (ageProperties->unk_98)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 4
+op = "eq"
+value = 22
+note = "then get_itemA"
+
+[[step]]
+label = "A: 1"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 2"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 3"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 4"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 5"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 6"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 7"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 8"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "the item flow is over and the chest stays open"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+checkpoint = "compass-obtained"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+note = "its treasure flag (2) is set"
+
+[[step]]
+label = "the stick back for half a second: Link walks away from the chest towards the camera, which keeps the open chest in view"
+lstick = [128, 255]
+hold = 20
+
+[[step]]
+lstick = [128, 128]
+wait = 30
+
+[[step]]
+checkpoint = "open-compass-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the chest is still open"
+
+[[step]]
+label = "R2 again in room 10: Link stands in front of the small chest, facing it"
+press = ["r2"]
+lstick = [128, 128]
+hold_until = { kind = "ram", sym = "OOT_TEST_HOOK", offset = 12, op = "eq", value = 2 }
+timeout = 60
+
+[[step]]
+wait = 30
+
+[[step]]
+checkpoint = "before-small-chest"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 1
+note = "the current chest is the small one, closed"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 0
+note = "its treasure flag (6) is clear"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "ge"
+value = 815
+note = "Link stands on the small chest's floor (y 820)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 4
+signed = true
+op = "le"
+value = 825
+note = "and not on its lid"
+
+[[step]]
+label = "fresh action button opens the small chest"
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 1 }
+timeout = 120
+
+[[step]]
+checkpoint = "small-chest-opening"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 2
+note = "the small chest is opening"
+
+[[step]]
+label = "the item textbox opens on the heart's message"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 3 }
+timeout = 600
+
+[[step]]
+checkpoint = "heart-textbox"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_TREASURE_LIGHT_STATE"
+offset = 0
+op = "eq"
+value = 1
+note = "no second light child: only the Compass chest's opening spawned one"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 0
+op = "eq"
+value = 347
+note = "the short opening: box_kick from the universal clip bank (0x100 | 91)"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_CLIP"
+offset = 4
+op = "eq"
+value = 23
+note = "then get_itemB from Link's own model"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "ge"
+value = 356
+note = "Link stays where the chest set him, 29.4 units in front of it (387): the kick has no movement and the half-size chest does not push him"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_POS"
+offset = 8
+signed = true
+op = "le"
+value = 359
+note = "and no nearer"
+
+[[step]]
+label = "A: 1"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 2"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 3"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "A: 4"
+press = ["cross"]
+hold = 6
+wait = 100
+
+[[step]]
+label = "the item flow is over and the small chest stays open"
+wait_until = { kind = "ram", sym = "OOT_CHEST_STATE", offset = 12, op = "eq", value = 0 }
+timeout = 900
+
+[[step]]
+checkpoint = "heart-obtained"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 4
+signed = true
+op = "eq"
+value = 3
+note = "the small chest is open"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_CHEST_STATE"
+offset = 8
+signed = true
+op = "eq"
+value = 1
+note = "its treasure flag (6) is set"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_LOAD_ERROR"
+offset = 0
+signed = true
+op = "eq"
+value = 0
+note = "no load error"
+
+# gate-lock expands only the [[step]] keys, so the block's timings are the bound journey's (as in journey-deku-door.toml).
+[[block]]
+name = "turn-page"
+
+[[block.step]]
+wait_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 1 }
+timeout = 120000
+[[block.step]]
+press = ["cross"]
+hold_until = { kind = "ram", sym = "OOT_MESSAGE_STATE", offset = 20, op = "eq", value = 0 }
+timeout = 200

@@ -1,0 +1,308 @@
+# The New Game's prologue beats that the shared opening passes without a look (gate build, gatelock,gateseed): the Hyrule Field
+# nightmare's raised drawbridge as the script lowers it (Bg_Spot00_Hanebasi, CS_MISC_SET_CSFLAG_0 at frame 10) and its rain
+# (Environment_DrawRain), then the Great Deku Tree's speech with its mouth in the shot (Bg_Treemouth on layer 7). Checkpoints at
+# fixed cutscene frames (OOT_CS_FRAME: beat 1 the nightmare, beat 2 the flight) for side-by-side frames with the retail captures.
+
+name = "oot-prologue-shots"
+title = "New Game: the nightmare's drawbridge and rain, the Deku Tree's speech with its mouth"
+disc = ["dist/oot-psx.cue"]
+symbols = ["dist/oot-psx.map"]
+max_ticks = 40000
+
+
+# ---- title and file select ------------------------------------------------
+
+[[step]]
+label = "boot, wait for the title"
+wait = 1000
+
+[[step]]
+checkpoint = "title"
+golden = false
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "first press: the logo shows (z_en_mag.c EnMag_Update), the title stays"
+press = ["cross"]
+hold = 20
+wait = 100
+
+[[step]]
+label = "leave the title"
+press = ["cross"]
+hold = 20
+wait = 880
+
+[[step]]
+checkpoint = "file-select"
+golden = false
+# File 1 pulses while the menu waits. The pulse is the only difference between
+# otherwise identical captures at different phases, so compare the still menu
+# against the golden and check the selected bar and its label separately.
+mask = [{ x = 53, y = 71, w = 73, h = 22 }]
+strict = [{ x = 36, y = 38, w = 214, h = 160 }]
+[[step.assert]]
+kind = "presenting"
+window = 120
+min_changes = 5
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "pixels"
+color = [170, 240, 255]
+color_tol = 70
+region = { x = 53, y = 71, w = 73, h = 22 }
+min_count = 250
+note = "File 1 selected bar"
+[[step.assert]]
+kind = "pixels"
+color = [40, 70, 100]
+color_tol = 30
+region = { x = 68, y = 77, w = 42, h = 12 }
+min_count = 40
+note = "File 1 label"
+
+# The pulse remains under the strict CPU/HW check at both render scales.
+[[step]]
+checkpoint = "file-select-highlight"
+golden = false
+strict = [{ x = 53, y = 71, w = 73, h = 22 }]
+
+# ---- New Game: the prologue -----------------------------------------------
+# The beats play out unskipped; cross only closes the speech's text boxes.
+
+# New Game: name the file "Link" and open it (z_file_nameset.c, z_file_choose.c).
+# gate-lock: include prelude-new-game-file1.toml
+[[step]]
+label = "beat 1 reaches cutscene frame 30"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-cs0030"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "beat 1 reaches cutscene frame 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 50" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-cs0050"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "beat 1 reaches cutscene frame 120"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 120" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-cs0120"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "beat 1 reaches cutscene frame 240"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 240" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-cs0240"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "beat 1 reaches cutscene frame 360"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 1 && u32(OOT_CS_FRAME[1]) >= 360" }
+timeout = 12000
+
+[[step]]
+checkpoint = "nightmare-cs0360"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+
+[[step]]
+label = "the flight starts under the gray the nightmare left (frame 30); its first text box opens at 50"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 30" }
+timeout = 9000
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "beat 2 reaches cutscene frame 100"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 100" }
+timeout = 3000
+
+[[step]]
+checkpoint = "speech-cs0100"
+golden = false
+[[step.assert]]
+kind = "not_flat"
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SPEECH_MOUTH"
+offset = 4
+op = "ge"
+value = 1
+note = "the Deku Tree's mouth (Bg_Treemouth) drew triangles in the speech"
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+press = ["cross"]
+hold = 6
+wait = 114
+
+[[step]]
+label = "beat 2 reaches cutscene frame 180"
+wait_until = { kind = "expr", expr = "u32(OOT_CS_FRAME[0]) == 2 && u32(OOT_CS_FRAME[1]) >= 180" }
+timeout = 3000
+
+[[step]]
+checkpoint = "speech-cs0180"
+golden = false
+[[step.assert]]
+kind = "not_flat"

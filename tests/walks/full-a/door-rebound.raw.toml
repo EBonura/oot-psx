@@ -1,0 +1,182 @@
+# gate-lock: vblanks
+[[step]]
+sync = "poll"
+label = "Enemy frozen while the barred door owns Link"
+lstick = [128, 128]
+hold = 20
+checkpoint = "door-pause"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 28
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 48
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 20
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "ge"
+value = 0
+[[step]]
+sync = "poll"
+wait = 28
+checkpoint = "after-surprise"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_DOOR_STATE"
+offset = 20
+signed = true
+op = "eq"
+value = -1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 28
+op = "eq"
+value = 0
+[[step]]
+sync = "poll"
+label = "Draw the earned sword before the room 1 scrub"
+press = ["square"]
+hold = 2
+[[step]]
+sync = "poll"
+wait = 18
+checkpoint = "drawn-lowering"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 2
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 0
+
+[[step]]
+label = "Hold R until first grounded recoil update (-18 plus 8 deceleration or the following update)"
+press = ["r1"]
+hold_until = { kind = "ram", sym = "OOT_SWORD_MOVE", offset = 16, signed = true, op = "le", value = -8192 }
+timeout = 8000
+checkpoint = "first-recoil"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 24
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 28
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 48
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 20
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 12
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 4
+op = "eq"
+value = 1
+[[step]]
+label = "Release R while recoil advances from 1.5 through 3 to 4.5"
+sync = "poll"
+wait = 2
+[[step]]
+label = "One fresh Square on the first interruptible recoil frame"
+sync = "poll"
+press = ["square"]
+hold = 1
+[[step]]
+sync = "poll"
+wait = 2
+checkpoint = "attack-after-bounce"
+golden = false
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 0
+op = "eq"
+value = 3
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SWORD_STATE"
+offset = 12
+op = "eq"
+value = 1
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 8
+op = "eq"
+value = 19
+[[step.assert]]
+kind = "expr"
+expr = "((u32(OOT_SWORD_MOVE + 8) >> 27) & 1) == 1"
+
+[[step.assert]]
+kind = "ram"
+sym = "OOT_SCRUB_STATE"
+offset = 28
+op = "eq"
+value = 0
+[[step.assert]]
+kind = "ram"
+sym = "OOT_PLAYER_HEALTH"
+offset = 0
+op = "eq"
+value = 48
+[[step]]
+sync = "poll"
+label = "Complete the counterattack before walking the normal scrub approach"
+wait = 16
+# gate-lock: ticks nested

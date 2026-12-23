@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "components": {
+    "sdk": {
+      "repository": "EBonura/PSoXide",
+      "revision": "5a8bd645dedce8c1a2b6ea507824c923320a68c9",
+      "guest_tree": "970a1f78aa47e6a7ee3c55decc1771dd7588da17cd8fa57bd2537f4b3b93fe0d",
+      "paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "sdk",
+        "crates",
+        "tools/mkisopsx",
+        "tools/psoxide-hazard",
+        "tools/psoxide-link",
+        "tools/psoxide-pgo",
+        "tools/psoxide-size",
+        "tools/psoxide-test",
+        "tools/guest_symbol_gate.sh",
+        "tools/xtask",
+        "rust-toolchain.toml",
+        "engine",
+        "assets/audio",
+        "assets/textures",
+        "tools/psoxide-dev",
+        "tools/psoxide-hwtest",
+        "tools/psoxide-perf",
+        "tools/build_guest_staged.sh",
+        "tools/engine-examples.mk",
+        "tools/sdk-examples.mk"
+      ]
+    }
+  }
+}
